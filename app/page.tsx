@@ -36,7 +36,7 @@ const milestones = [
     date: "Nov 2026",
     short: "Joined Resonance",
     title: "Space Market Intelligence Analyst, Resonance",
-    text: "Researching the companies, funding rounds and partnerships shaping the space industry for Space Insider.",
+    text: "Translating data into insights on the companies, funding rounds and partnerships shaping the space industry, for Space Insider.",
   },
 ]
 
