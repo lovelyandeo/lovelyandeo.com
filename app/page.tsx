@@ -111,8 +111,8 @@ function OrbitPortrait() {
       </svg>
       <div className="absolute inset-[18%] rounded-full overflow-hidden ring-[6px] ring-[#fffdf9] shadow-[0_20px_50px_-20px_rgba(20,26,77,0.45)]">
         <img
-          src="/lovely-portrait.jpg"
-          alt="Portrait of Lovely Andeo"
+          src="/lovely-porthole.jpg"
+          alt="Lovely Andeo in a space station porthole exhibit at the Canada Aviation and Space Museum"
           className="w-full h-full object-cover"
         />
       </div>
