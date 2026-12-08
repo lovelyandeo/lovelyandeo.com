@@ -1,366 +1,227 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect } from "react"
 import {
+  ArrowRight,
+  ArrowUpRight,
+  Award,
   ChevronUp,
-  Download,
+  ExternalLink,
+  Instagram,
+  Linkedin,
   Mail,
   MapPin,
-  Github,
-  Linkedin,
   Menu,
-  X,
-  Moon,
-  Sun,
-  Star,
-  Rocket,
-  Mountain,
-  Book,
+  Sparkle,
   Users,
-  Microscope,
-  Award,
-  Plane,
-  Instagram,
-  Facebook,
-  ExternalLink,
-  Dumbbell,
-  Camera,
-  GraduationCap,
+  Wallet,
+  X,
 } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Badge } from "@/components/ui/badge"
 
-// Navigation links (Tools opens its own page)
+// Orbital editorial palette
+// paper #f6f1ea · paper-2 #efe7dc · card #fffdf9 · line #e4dccf · ink #141a4d · ink-soft #4a5080
+// royal #2d3aa6 · salmon #e8957e · salmon text #a84a2a · gold #c78b22 · gold text #8a5d0f
+
+const LINKEDIN = "https://www.linkedin.com/in/lovely-a-17b889206/"
+const INSTAGRAM = "https://www.instagram.com/thlvely/"
+
 const navItems = [
-  ...["Updates", "Research", "Outreach", "Interests"].map((label) => ({ label, href: `#${label.toLowerCase()}` })),
+  { label: "Now", href: "#now" },
+  { label: "Research", href: "#research" },
+  { label: "Leadership", href: "#leadership" },
+  { label: "Recognition", href: "#recognition" },
   { label: "Tools", href: "/tools" },
   { label: "Contact", href: "#contact" },
 ]
 
-// Recent updates/ventures
-const recentUpdates = [
+const facts = [
+  ["MASc", "Aerospace, University of Toronto"],
+  ["Magna Cum Laude", "BS Physics, UP Diliman"],
+  ["1,000+", "students reached by SEDS Philippines"],
+  ["Gawad Tsanselor", "UP Diliman's highest student award"],
+]
+
+const milestones = [
+  { date: "Nov 2026", text: "Joined Resonance as a Space Market Intelligence Analyst" },
+  { date: "Oct 2026", text: "Completed my MASc in Aerospace Science and Engineering, University of Toronto" },
+  { date: "Jun 2024", text: "BS Physics, Magna Cum Laude, and the Gawad Tsanselor award, UP Diliman" },
+  { date: "Apr 2021", text: "Founded SEDS Philippines, the country's first nationwide student space organization" },
+]
+
+const research = [
   {
-    date: "September 2024",
-    title: "Started space robotics research",
-    description:
-      "Began my Master's research on AI-powered anomaly detection for space robotics at University of Toronto under Prof. Steven Waslander (TRAILab)",
-    type: "research",
-    icon: Rocket,
+    title: "Anomaly detection for space robotic inspection",
+    where: "Toronto Robotics and AI Laboratory (TRAILab), University of Toronto",
+    when: "2024 – 2026",
+    label: "Master's research",
+    text: "Built an anomaly detection pipeline for space robotic inspection, specifically for Canadarm3, supervised by Prof. Steven Waslander.",
+    tags: ["Deep learning", "Computer vision", "Space robotics"],
   },
   {
-    date: "November 2024",
-    title: "SGAC ACHIEVED Academy completion",
-    description:
-      "Successfully managed educational programs for 60 talented students worldwide, focusing on advanced space topics.",
-    type: "outreach",
-    icon: Users,
+    title: "Tracking resident space objects with event-based vision",
+    where: "Data and Computation Research Group, UP Diliman",
+    when: "2024",
+    label: "Undergraduate research",
+    text: "Simulated resident space object tracking for space situational awareness using neuromorphic, event-based vision sensors.",
+    tags: ["Event-based vision", "Space situational awareness"],
   },
   {
-    date: "Agust 2024",
-    title: "Moved to Toronto",
-    description: "Started my new chapter in Canada for my Master's degree in Aerospace Science & Engineering.",
-    type: "personal",
-    icon: Plane,
-  },
-  {
-    date: "July 2024",
-    title: "Graduated Magna Cum Laude",
-    description:
-      "Completed my Bachelor's in Physics at University of the Philippines Diliman and recieved the Gawad Tsanselor para sa Natatanging Mag-aaral 2025 award.",
-    type: "academic",
-    icon: Award,
+    title: "Mapping household wealth from satellite data",
+    where: "Data and Computation Research Group, UP Diliman",
+    when: "2023",
+    label: "Undergraduate research",
+    text: "Used machine learning on MOSAIKS satellite features to predict wealth indices of Philippine household clusters.",
+    tags: ["Machine learning", "Remote sensing", "Social impact"],
   },
 ]
 
-// Research projects with publication links
-const researchProjects = [
+const awards = [
   {
-    id: 1,
-    title: "Anomaly Detection",
-    description:
-      "Developing deep learning models for autonomous space robotics perception and anomaly detection.",
-    status: "Active",
-    institution: "University of Toronto",
-    tags: ["Deep Learning", "Computer Vision", "Space Robotics", "Anomaly Detection"],
-    year: "2024-Present",
-    //links: [
-      //{ type: "Research Proposal", url: "#", icon: ExternalLink },
-      //{ type: "Progress Report", url: "#", icon: ExternalLink },
-    //],
+    name: "Gawad Tsanselor para sa Natatanging Mag-aaral",
+    by: "University of the Philippines Diliman · 2024",
+    text: "The university's highest honour for students, recognising academic excellence, leadership and service.",
   },
   {
-    id: 2,
-    title: "Simulation of Resident Space Object Tracking for Space Situational Awareness using Event-based Vision",
-    description:
-      "Investigating potential applications of event-based vision sensors in space technology and situational awareness.",
-    status: "SPP 2024",
-    institution: "Data and Computation Laboratory, UP Diliman",
-    tags: ["Neuromorphic Computing", "Event-based Vision", "Space Technology"],
+    name: "Magna Cum Laude, BS Physics",
+    by: "University of the Philippines Diliman · 2024",
+    text: "Graduated with high honours from the National Institute of Physics.",
   },
   {
-    id: 3,
-    title: "Predicting Wealth Indices of Philippine Household Clusters with Machine Learning Using MOSAIKS Features",
-    description:
-      "Using machine learning to predict socioeconomic indicators from satellite imagery for Philippine household clusters.",
-    status: "SPP 2023",
-    institution: "Data and Computation Laboratory, UP Diliman",
-    tags: ["Machine Learning", "Satellite Data", "Geospatial Analysis", "Social Impact"],
+    name: "Angelo King Scholarship",
+    by: "Angelo King Foundation · 2021",
+    text: "Merit scholarship supporting my undergraduate studies.",
   },
 ]
 
-// Outreach activities with images
-const outreachActivities = [
-  {
-    organization: "SEDSPH (Students for the Exploration and Development of Space in the Philippines)",
-    role: "Founder & Former Chairperson",
-    period: "June 2021 - Present",
-    description:
-      "Established the first-ever nationwide space organization in the Philippines, providing opportunities to 1000+ students across 15 universities.",
-    achievements: [
-      "Founded and led organization for 3 years",
-      "Reached 1000+ students nationwide",
-      "Established partnerships with local and international organizations",
-      "Created SEDSPH Upskill Groups initiative",
-    ],
-    image: "/sedsph.JPG?height=300&width=500",
-    socialLinks: [
-      { platform: "Instagram", url: "#https://www.instagram.com/seds.ph/", icon: Instagram },
-      { platform: "Facebook", url: "#https://www.facebook.com/SEDSPH/", icon: Facebook },
-      { platform: "LinkedIn", url: "#https://www.linkedin.com/company/seds-philippines/", icon: Linkedin },
-    ],
-  },
-  {
-    organization: "Space Generation Advisory Council (SGAC)",
-    role: "ACHIEVED Academy Students Manager",
-    period: "February 2024 - November 2024",
-    description:
-      "Coordinated virtual educational programs for 60 talented students worldwide, focusing on advanced space topics.",
-    achievements: [
-      "Managed cohort of 60 international students",
-      "Facilitated discussions on Systems Engineering, Launch Operations",
-      "Primary liaison for student inquiries and engagement",
-    ],
-    image: "/sgac.png?height=300&width=500",
-    socialLinks: [{ platform: "Website", url: "#https://spacegeneration.org/epd", icon: ExternalLink }],
-  },
-]
+function SectionHeader({ n, kicker, title, intro }: { n: string; kicker: string; title: string; intro?: string }) {
+  return (
+    <div className="mb-10 md:mb-14 max-w-3xl">
+      <div className="font-mono-x text-xs sm:text-sm text-[#a84a2a] mb-3 flex items-center gap-3">
+        <span>{n}</span>
+        <span className="h-px w-10 bg-[#e8957e]" />
+        <span>{kicker}</span>
+      </div>
+      <h2 className="font-display text-4xl sm:text-5xl text-[#141a4d] mb-4">{title}</h2>
+      {intro && <p className="text-base sm:text-lg text-[#4a5080] leading-relaxed">{intro}</p>}
+    </div>
+  )
+}
 
-// Simplified other interests
-const otherInterests = [
-  {
-    name: "Hiking",
-    icon: Mountain,
-    color: "#6B7280",
-    description: "Exploring trails and finding perspective in nature's heights",
-    image: "/placeholder.svg?height=200&width=300",
-  },
-  {
-    name: "Fitness",
-    icon: Dumbbell,
-    color: "#8B5A3C",
-    description: "Staying active and maintaining physical and mental well-being",
-    image: "/placeholder.svg?height=200&width=300",
-  },
-  {
-    name: "Photography",
-    icon: Camera,
-    color: "#6366F1",
-    description: "Capturing moments, landscapes, and cultural scenes",
-    image: "/placeholder.svg?height=200&width=300",
-  },
-  {
-    name: "Reading",
-    icon: Book,
-    color: "#059669",
-    description: "Exploring universes through words, from sci-fi to cultural literature",
-    image: "/placeholder.svg?height=200&width=300",
-  },
-]
+function OrbitPortrait() {
+  return (
+    <div className="relative w-[300px] h-[300px] sm:w-[420px] sm:h-[420px]">
+      <svg viewBox="0 0 420 420" className="absolute inset-0 w-full h-full" aria-hidden="true">
+        <ellipse cx="210" cy="210" rx="205" ry="88" fill="none" stroke="#e8957e" strokeWidth="1.2" transform="rotate(-24 210 210)" />
+        <circle cx="210" cy="210" r="196" fill="none" stroke="#141a4d" strokeOpacity="0.12" strokeDasharray="2 7" />
+        <g className="animate-orbit">
+          <circle cx="210" cy="14" r="9" fill="#c78b22" />
+        </g>
+        <g className="animate-orbit-slow">
+          <circle cx="406" cy="210" r="6" fill="#2d3aa6" />
+          <circle cx="40" cy="300" r="4" fill="#e8957e" />
+        </g>
+      </svg>
+      <div className="absolute inset-[18%] rounded-full overflow-hidden ring-[6px] ring-[#fffdf9] shadow-[0_20px_50px_-20px_rgba(20,26,77,0.45)]">
+        <img
+          src="/lovely-graduation.jpg"
+          alt="Lovely Andeo holding her University of Toronto Master of Applied Science diploma"
+          className="w-full h-full object-cover object-[60%_38%] scale-[1.6] origin-[60%_38%]"
+        />
+      </div>
+    </div>
+  )
+}
+
+function Sparkles() {
+  const pts = [
+    [8, 22, 3], [18, 70, 2], [32, 12, 2], [46, 84, 3], [58, 30, 2], [92, 18, 2], [88, 76, 3], [70, 92, 2],
+  ]
+  return (
+    <svg className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+      {pts.map(([x, y, r], i) => (
+        <circle key={i} cx={`${x}%`} cy={`${y}%`} r={r} fill={i % 3 === 0 ? "#c78b22" : "#141a4d"} opacity={i % 3 === 0 ? 0.7 : 0.18} />
+      ))}
+    </svg>
+  )
+}
 
 export default function Portfolio() {
-  const [darkMode, setDarkMode] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [scrollProgress, setScrollProgress] = useState(0)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [scrolled, setScrolled] = useState(false)
 
-  // Constellation animation for hero section only
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-
-    const ctx = canvas.getContext("2d")
-    if (!ctx) return
-
-    const resizeCanvas = () => {
-      canvas.width = window.innerWidth
-      canvas.height = 600 // Fixed height for hero section
-    }
-
-    resizeCanvas()
-
-    const stars: Array<{ x: number; y: number; size: number; opacity: number; vx: number; vy: number }> = []
-
-    // Create constellation pattern
-    for (let i = 0; i < 40; i++) {
-      stars.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        size: Math.random() * 1.5 + 0.5,
-        opacity: Math.random() * 0.6 + 0.2,
-        vx: (Math.random() - 0.5) * 0.1,
-        vy: (Math.random() - 0.5) * 0.1,
-      })
-    }
-
-    const animate = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
-
-      stars.forEach((star, index) => {
-        // Gentle movement
-        star.x += star.vx
-        star.y += star.vy
-
-        // Wrap around edges
-        if (star.x < 0) star.x = canvas.width
-        if (star.x > canvas.width) star.x = 0
-        if (star.y < 0) star.y = canvas.height
-        if (star.y > canvas.height) star.y = 0
-
-        // Subtle twinkling
-        star.opacity += (Math.random() - 0.5) * 0.01
-        star.opacity = Math.max(0.1, Math.min(0.6, star.opacity))
-
-        // Draw star
-        ctx.beginPath()
-        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(139, 90, 60, ${star.opacity})`
-        ctx.fill()
-
-        // Connect nearby stars with subtle lines
-        stars.forEach((otherStar, otherIndex) => {
-          if (index !== otherIndex) {
-            const distance = Math.sqrt(Math.pow(star.x - otherStar.x, 2) + Math.pow(star.y - otherStar.y, 2))
-            if (distance < 100) {
-              ctx.beginPath()
-              ctx.moveTo(star.x, star.y)
-              ctx.lineTo(otherStar.x, otherStar.y)
-              ctx.strokeStyle = `rgba(139, 90, 60, ${0.2 * (1 - distance / 100)})`
-              ctx.lineWidth = 0.5
-              ctx.stroke()
-            }
-          }
-        })
-      })
-
-      requestAnimationFrame(animate)
-    }
-
-    animate()
-
-    window.addEventListener("resize", resizeCanvas)
-    return () => window.removeEventListener("resize", resizeCanvas)
-  }, [])
-
-  // Scroll progress
   useEffect(() => {
     const handleScroll = () => {
-      const totalScroll = document.documentElement.scrollTop
-      const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight
-      const scroll = `${totalScroll / windowHeight}`
-      setScrollProgress(Number.parseFloat(scroll) * 100)
+      const top = document.documentElement.scrollTop
+      const h = document.documentElement.scrollHeight - document.documentElement.clientHeight
+      setScrollProgress(h > 0 ? (top / h) * 100 : 0)
+      setScrolled(top > 40)
     }
-
+    handleScroll()
     window.addEventListener("scroll", handleScroll)
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" })
-  }
-
-  const toggleDarkMode = () => {
-    setDarkMode(!darkMode)
-  }
+  const year = new Date().getFullYear()
 
   return (
-    <div
-      className={`min-h-screen transition-colors duration-300 ${darkMode ? "dark" : ""} bg-[#FEFCF9] dark:bg-[#1A1B23]`}
-    >
-      {/* Animated Progress Bar */}
-      <div className="fixed top-0 left-0 w-full h-1 bg-gray-200 dark:bg-gray-800 z-50">
-        <div
-          className="h-full bg-gradient-to-r from-[#8B5A3C] via-[#2C3E50] to-[#8B5A3C] transition-all duration-300 relative"
-          style={{ width: `${scrollProgress}%` }}
-        >
-          <div className="absolute right-0 top-0 w-4 h-4 bg-[#8B5A3C] rounded-full transform translate-x-2 -translate-y-1.5 shadow-lg">
-            <Rocket className="w-3 h-3 text-white absolute top-0.5 left-0.5" />
-          </div>
-        </div>
+    <div className="orbital min-h-screen bg-[#f6f1ea] text-[#141a4d] font-body">
+      {/* Progress line */}
+      <div className="fixed top-0 left-0 w-full h-[3px] z-50">
+        <div className="h-full bg-[#e8957e] transition-[width] duration-150" style={{ width: `${scrollProgress}%` }} />
       </div>
 
       {/* Navigation */}
-      <nav className="fixed top-1 left-0 right-0 bg-[#2C3E50]/95 dark:bg-[#FEFCF9]/95 backdrop-blur-sm z-40 transition-colors duration-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            {/* LA Logo */}
-            <div className="flex items-center">
-              <div className="w-10 h-10 bg-[#8B5A3C] rounded-full flex items-center justify-center">
-                <span className="text-white font-playfair font-bold text-lg">LA</span>
-              </div>
-            </div>
+      <nav
+        className={`fixed top-[3px] left-0 right-0 z-40 transition-colors duration-300 ${
+          scrolled || mobileMenuOpen ? "bg-[#f6f1ea]/90 backdrop-blur-md border-b border-[#e4dccf]" : "bg-transparent"
+        }`}
+      >
+        <div className="max-w-6xl mx-auto px-5 sm:px-8">
+          <div className="flex justify-between items-center h-16">
+            <a href="#" className="flex items-center gap-3" aria-label="Lovely Andeo, home">
+              <span className="relative w-10 h-10 rounded-full bg-[#141a4d] flex items-center justify-center">
+                <span className="font-display text-[#f6f1ea] text-lg">LA</span>
+                <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#c78b22] ring-2 ring-[#f6f1ea]" />
+              </span>
+              <span className="hidden sm:block font-display text-lg">Lovely Andeo</span>
+            </a>
 
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center space-x-8">
-              {navItems.map(({ label: item, href }) => (
+            <div className="hidden lg:flex items-center gap-7">
+              {navItems.map(({ label, href }) => (
                 <a
-                  key={item}
+                  key={label}
                   href={href}
-                  className="text-[#FEFCF9] dark:text-[#2C3E50] hover:text-[#8B5A3C] transition-colors duration-200 font-crimson relative group"
+                  className={`text-[15px] transition-colors ${
+                    label === "Tools"
+                      ? "px-4 py-1.5 rounded-full border border-[#2d3aa6] text-[#2d3aa6] hover:bg-[#2d3aa6] hover:text-white"
+                      : "text-[#4a5080] hover:text-[#141a4d]"
+                  }`}
                 >
-                  {item}
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#8B5A3C] transition-all duration-300 group-hover:w-full"></span>
+                  {label}
                 </a>
               ))}
-              <Button
-                onClick={toggleDarkMode}
-                variant="ghost"
-                size="sm"
-                className="text-[#FEFCF9] dark:text-[#2C3E50] hover:text-[#8B5A3C]"
-              >
-                {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              </Button>
             </div>
 
-            {/* Mobile Menu Button */}
-            <div className="md:hidden flex items-center space-x-2">
-              <Button onClick={toggleDarkMode} variant="ghost" size="sm" className="text-[#FEFCF9] dark:text-[#2C3E50]">
-                {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              </Button>
-              <Button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                variant="ghost"
-                size="sm"
-                className="text-[#FEFCF9] dark:text-[#2C3E50]"
-              >
-                {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-              </Button>
-            </div>
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="lg:hidden p-2 -mr-2 text-[#141a4d]"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            >
+              {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
           </div>
 
-          {/* Mobile Menu */}
           {mobileMenuOpen && (
-            <div className="md:hidden pb-4 border-t border-[#8B5A3C]/20">
-              {navItems.map(({ label: item, href }) => (
+            <div className="lg:hidden pb-4">
+              {navItems.map(({ label, href }) => (
                 <a
-                  key={item}
+                  key={label}
                   href={href}
-                  className="block py-2 text-[#FEFCF9] dark:text-[#2C3E50] hover:text-[#8B5A3C] transition-colors duration-200"
+                  className="block py-3 text-lg border-t border-[#e4dccf] text-[#141a4d]"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  {item}
+                  {label}
                 </a>
               ))}
             </div>
@@ -368,418 +229,347 @@ export default function Portfolio() {
         </div>
       </nav>
 
-      {/* Hero Section with Unique Background */}
-      <section className="relative pt-24 pb-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-[#F5F1EB] via-[#F0EBE3] to-[#EBE4DB] dark:from-[#2C3E50] dark:via-[#34495E] dark:to-[#2C3E50] overflow-hidden">
-        {/* Constellation Background for Hero Only */}
-        <canvas ref={canvasRef} className="absolute inset-0 z-0 pointer-events-none" />
-
-        <div className="max-w-6xl mx-auto relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            {/* Left side - Introduction */}
-            <div>
-              <h1 className="text-4xl sm:text-5xl font-bold text-[#2C3E50] dark:text-[#FEFCF9] mb-4 font-playfair">
-                Hi, I'm Lovely
+      {/* Hero */}
+      <section className="relative pt-28 sm:pt-32 pb-16 sm:pb-20 px-5 sm:px-8 overflow-hidden">
+        <Sparkles />
+        <div className="max-w-6xl mx-auto relative">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-8 items-center">
+            <div className="order-2 lg:order-1">
+              <div className="font-mono-x text-xs sm:text-sm text-[#a84a2a] mb-5">space economy · aerospace · outreach</div>
+              <h1 className="font-display text-5xl sm:text-7xl leading-[1.02] text-[#141a4d] mb-5">
+                Hi, I'm <span className="italic text-[#2d3aa6]">Lovely</span>
               </h1>
-              <div className="text-lg text-[#6B7280] dark:text-[#9CA3AF] mb-2 font-crimson">
-                Space Robotics & AI Researcher
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[#4a5080] mb-6">
+                <span className="text-lg">Space Market Intelligence Analyst at Resonance</span>
+                <span className="flex items-center gap-1.5 text-sm">
+                  <MapPin className="w-4 h-4 text-[#e8957e]" />
+                  Toronto, Canada
+                </span>
               </div>
-              <div className="text-sm text-[#8B5A3C] font-crimson flex items-center space-x-2 mb-6">
-                <MapPin className="w-4 h-4" />
-                <span>Toronto, Canada</span>
-              </div>
-
-              <p className="text-lg text-[#4B5563] dark:text-[#D1D5DB] font-crimson leading-relaxed mb-8">
-                I'm a Master's student in Aerospace Science & Engineering at the University of Toronto, working on AI
-                for space robotics. I founded SEDSPH, the first nationwide space organization in the Philippines, and
-                I'm passionate about making space accessible to everyone.
+              <p className="text-lg leading-relaxed text-[#2e3566] mb-8 max-w-xl">
+                I track where the space industry is heading. Before that, I built AI for Canadarm3 inspection during my
+                Master's at the University of Toronto, and I founded SEDS Philippines to open space careers to students
+                across the country.
               </p>
-
-              {/* Social Links */}
-              <div className="flex space-x-4">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="border-[#8B5A3C] text-[#8B5A3C] hover:bg-[#8B5A3C] hover:text-white rounded-full"
+              <div className="flex flex-wrap items-center gap-3 mb-8">
+                <a
+                  href="#now"
+                  className="inline-flex items-center gap-2 bg-[#2d3aa6] hover:bg-[#232e8a] text-white px-6 py-3 rounded-full transition-colors"
                 >
-                  <Instagram className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="border-[#8B5A3C] text-[#8B5A3C] hover:bg-[#8B5A3C] hover:text-white rounded-full"
+                  See my work <ArrowRight className="w-4 h-4" />
+                </a>
+                <a
+                  href="#contact"
+                  className="inline-flex items-center gap-2 border border-[#141a4d]/25 hover:border-[#141a4d] px-6 py-3 rounded-full transition-colors"
                 >
-                  <Linkedin className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="border-[#8B5A3C] text-[#8B5A3C] hover:bg-[#8B5A3C] hover:text-white rounded-full"
-                >
-                  <Github className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="border-[#8B5A3C] text-[#8B5A3C] hover:bg-[#8B5A3C] hover:text-white rounded-full"
-                >
-                  <GraduationCap className="w-4 h-4" />
-                </Button>
+                  Get in touch
+                </a>
+              </div>
+              <div className="flex gap-2">
+                {[
+                  { label: "LinkedIn", href: LINKEDIN, icon: Linkedin },
+                  { label: "Instagram", href: INSTAGRAM, icon: Instagram },
+                ].map(({ label, href, icon: Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="w-10 h-10 rounded-full border border-[#e4dccf] bg-[#fffdf9] flex items-center justify-center text-[#4a5080] hover:text-[#2d3aa6] hover:border-[#2d3aa6] transition-colors"
+                  >
+                    <Icon className="w-4 h-4" />
+                  </a>
+                ))}
               </div>
             </div>
-
-            {/* Right side - Photo */}
-            <div className="flex justify-center lg:justify-end">
-              <div className="w-80 h-80 rounded-2xl overflow-hidden shadow-2xl border-4 border-[#8B5A3C]/20">
-                <img
-                  src="/lovely.jpg"
-                  alt="Lovely Andeo"
-                  className="w-full h-full object-cover"
-                />
-              </div>
+            <div className="order-1 lg:order-2 flex justify-center lg:justify-end">
+              <OrbitPortrait />
             </div>
           </div>
         </div>
       </section>
 
-      {/* Updates Section */}
-      <section id="updates" className="py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-[#2C3E50] dark:text-[#FEFCF9] mb-4 font-playfair">Recent Updates</h2>
-            <p className="text-lg text-[#6B7280] dark:text-[#9CA3AF] font-crimson max-w-2xl mx-auto">
-              Here's what I've been up to lately - from research milestones to new adventures!
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {recentUpdates.map((update, index) => (
-              <Card
-                key={index}
-                className="bg-white/80 dark:bg-[#2C3E50]/80 backdrop-blur-sm border-[#8B5A3C]/20 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 group"
-              >
-                <CardContent className="p-6">
-                  <div className="flex items-start space-x-4">
-                    <div className="flex-shrink-0">
-                      <div className="w-12 h-12 bg-[#8B5A3C]/20 rounded-full flex items-center justify-center">
-                        <update.icon className="w-6 h-6 text-[#8B5A3C]" />
-                      </div>
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between mb-2">
-                        <Badge className="bg-[#8B5A3C] text-white font-crimson text-xs">{update.type}</Badge>
-                        <span className="text-sm text-[#6B7280] dark:text-[#9CA3AF] font-crimson">{update.date}</span>
-                      </div>
-                      <h3 className="text-lg font-semibold text-[#2C3E50] dark:text-[#FEFCF9] mb-2 font-playfair group-hover:text-[#8B5A3C] transition-colors duration-200">
-                        {update.title}
-                      </h3>
-                      <p className="text-[#4B5563] dark:text-[#D1D5DB] font-crimson leading-relaxed">
-                        {update.description}
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+      {/* Credentials strip */}
+      <section className="px-5 sm:px-8">
+        <div className="max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 border-y border-[#e4dccf]">
+          {facts.map(([big, small], i) => (
+            <div
+              key={i}
+              className={`py-6 px-4 border-[#e4dccf] ${i % 2 ? "border-l" : ""} ${i === 2 ? "lg:border-l" : ""} ${
+                i > 1 ? "border-t lg:border-t-0" : ""
+              }`}
+            >
+              <div className="font-display text-2xl sm:text-3xl text-[#2d3aa6] leading-tight">{big}</div>
+              <div className="text-sm text-[#4a5080] mt-1">{small}</div>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Research Section */}
-      <section id="research" className="py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-[#2C3E50] dark:text-[#FEFCF9] mb-4 font-playfair">Research</h2>
-            <p className="text-lg text-[#6B7280] dark:text-[#9CA3AF] font-crimson max-w-3xl mx-auto">
-              My research focuses on the intersection of AI and space technology, with a particular interest in making
-              space systems more autonomous and reliable.
+      {/* Now */}
+      <section id="now" className="py-20 sm:py-24 px-5 sm:px-8 scroll-mt-16">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-10 lg:gap-16 items-start">
+          <div className="relative">
+            <div className="absolute -top-4 -left-4 w-24 h-24 rounded-full border border-dashed border-[#e8957e]" aria-hidden="true" />
+            <img
+              src="/lovely-aviation.jpg"
+              alt="Lovely Andeo at an aerospace museum, in front of a Canadian delta-wing aircraft"
+              className="relative w-full max-w-md mx-auto lg:mx-0 aspect-[4/5] object-cover object-[50%_45%] rounded-2xl"
+            />
+          </div>
+          <div>
+            <SectionHeader n="01" kicker="now" title="Making sense of the space economy" />
+            <p className="text-lg text-[#2e3566] leading-relaxed mb-5">
+              I'm a Space Market Intelligence Analyst at Resonance, working on Space Insider. I research the companies,
+              funding rounds and partnerships shaping the space industry, and turn them into analysis people can act on.
             </p>
-          </div>
-
-          <div className="space-y-8">
-            {researchProjects.map((project, index) => (
-              <Card
-                key={project.id}
-                className="bg-white/80 dark:bg-[#2C3E50]/80 backdrop-blur-sm border-[#8B5A3C]/20 shadow-xl overflow-hidden group"
-              >
-                <CardContent className="p-8">
-                  <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6">
-                    <div className="flex-1">
-                      <div className="flex items-center space-x-3 mb-3">
-                        <Badge
-                          className={`font-crimson ${
-                            project.status === "Active"
-                              ? "bg-green-600 text-white"
-                              : project.status === "Published"
-                                ? "bg-blue-600 text-white"
-                                : "bg-[#8B5A3C] text-white"
-                          }`}
-                        >
-                          {project.status}
-                        </Badge>
-                        <span className="text-sm text-[#6B7280] dark:text-[#9CA3AF] font-crimson">{project.year}</span>
-                      </div>
-                      <h3 className="text-2xl font-bold text-[#2C3E50] dark:text-[#FEFCF9] mb-2 font-playfair group-hover:text-[#8B5A3C] transition-colors duration-200">
-                        {project.title}
-                      </h3>
-                      <p className="text-[#4B5563] dark:text-[#D1D5DB] mb-4 font-crimson leading-relaxed">
-                        {project.description}
-                      </p>
-                      <div className="text-sm text-[#8B5A3C] font-medium font-crimson mb-4">{project.institution}</div>
-
-                      {/* Publication Links */}
-                      <div className="flex flex-wrap gap-2 mb-4">
-                        {(project.links ?? []).map((link, i) => ( // edit when links are added
-                          <Button
-                            key={i}
-                            variant="outline"
-                            size="sm"
-                            className="border-[#8B5A3C] text-[#8B5A3C] hover:bg-[#8B5A3C] hover:text-white font-crimson"
-                          >
-                            <link.icon className="w-3 h-3 mr-1" />
-                            {link.type}
-                          </Button>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="lg:ml-8">
-                      <div className="w-24 h-24 bg-[#8B5A3C]/20 rounded-full flex items-center justify-center">
-                        <Microscope className="w-12 h-12 text-[#8B5A3C]" />
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {project.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="px-3 py-1 bg-[#F3F4F6] dark:bg-[#374151] text-[#2C3E50] dark:text-[#FEFCF9] text-sm rounded-full font-crimson"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Outreach Section */}
-      <section id="outreach" className="py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-[#2C3E50] dark:text-[#FEFCF9] mb-4 font-playfair">Outreach</h2>
-            <p className="text-lg text-[#6B7280] dark:text-[#9CA3AF] font-crimson max-w-3xl mx-auto">
-              I believe in the power of community and education. Through SEDSPH and other initiatives, I work to make
-              space science accessible to students everywhere.
+            <p className="text-lg text-[#2e3566] leading-relaxed mb-10">
+              My background spans physics, AI and space robotics, so I like getting into the technical detail behind
+              the headlines.
             </p>
-          </div>
-
-          <div className="space-y-12">
-            {outreachActivities.map((activity, index) => (
-              <Card
-                key={index}
-                className="bg-white/80 dark:bg-[#2C3E50]/80 backdrop-blur-sm border-[#8B5A3C]/20 shadow-xl overflow-hidden"
-              >
-                <CardContent className="p-8">
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    <div className="lg:col-span-2">
-                      <div className="flex items-center space-x-3 mb-4">
-                        <Users className="w-6 h-6 text-[#8B5A3C]" />
-                        <Badge className="bg-[#8B5A3C] text-white font-crimson">{activity.role}</Badge>
-                      </div>
-                      <h3 className="text-xl font-bold text-[#2C3E50] dark:text-[#FEFCF9] mb-2 font-playfair">
-                        {activity.organization}
-                      </h3>
-                      <div className="text-[#8B5A3C] font-medium mb-4 font-crimson">{activity.period}</div>
-                      <p className="text-[#4B5563] dark:text-[#D1D5DB] mb-6 font-crimson leading-relaxed">
-                        {activity.description}
-                      </p>
-
-                      {/* Social Links */}
-                      <div className="flex space-x-3 mb-6">
-                        {activity.socialLinks.map((social, i) => (
-                          <Button
-                            key={i}
-                            variant="outline"
-                            size="sm"
-                            className="border-[#8B5A3C] text-[#8B5A3C] hover:bg-[#8B5A3C] hover:text-white"
-                          >
-                            <social.icon className="w-4 h-4 mr-1" />
-                            {social.platform}
-                          </Button>
-                        ))}
-                      </div>
-
-                      <div className="bg-[#F9FAFB] dark:bg-[#1F2937] p-4 rounded-lg">
-                        <h4 className="font-semibold text-[#2C3E50] dark:text-[#FEFCF9] mb-3 font-playfair">
-                          Key Achievements:
-                        </h4>
-                        <ul className="space-y-2">
-                          {activity.achievements.map((achievement, i) => (
-                            <li key={i} className="flex items-start space-x-2">
-                              <Star className="w-4 h-4 text-[#8B5A3C] mt-0.5 flex-shrink-0" />
-                              <span className="text-[#4B5563] dark:text-[#D1D5DB] font-crimson text-sm">
-                                {achievement}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-
-                    {/* Image instead of quote */}
-                    <div className="flex flex-col justify-center">
-                      <div className="aspect-square overflow-hidden rounded-lg mb-4">
-                        <img
-                          src={activity.image || "/placeholder.svg"}
-                          alt={activity.organization}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <div className="text-center">
-                        <div className="text-[#8B5A3C] font-semibold font-crimson italic">"{activity.impact}"</div>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Other Interests Section */}
-      <section id="interests" className="py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-[#2C3E50] dark:text-[#FEFCF9] mb-4 font-playfair">
-              Other Interests
-            </h2>
-            <p className="text-lg text-[#6B7280] dark:text-[#9CA3AF] font-crimson max-w-3xl mx-auto">
-              Beyond research and outreach, I love staying active and exploring the world through different lenses.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {otherInterests.map((interest, index) => (
-              <Card
-                key={index}
-                className="bg-white/80 dark:bg-[#2C3E50]/80 backdrop-blur-sm border-[#8B5A3C]/20 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 group overflow-hidden"
-              >
-                <div className="aspect-video overflow-hidden">
-                  <img
-                    src={interest.image || "/placeholder.svg"}
-                    alt={interest.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            <ol className="relative border-l border-dashed border-[#e8957e] ml-2 space-y-6">
+              {milestones.map((m, i) => (
+                <li key={i} className="pl-7 relative">
+                  <span
+                    className={`absolute -left-[8px] top-1 w-[15px] h-[15px] rounded-full border-2 border-[#2d3aa6] ${
+                      i === 0 ? "bg-[#2d3aa6] animate-pulse-dot" : "bg-[#f6f1ea]"
+                    }`}
                   />
+                  <div className="font-mono-x text-sm text-[#a84a2a] mb-0.5">{m.date}</div>
+                  <div className="text-[#141a4d] leading-snug">{m.text}</div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      {/* Research */}
+      <section id="research" className="py-20 sm:py-24 px-5 sm:px-8 bg-[#efe7dc] scroll-mt-16">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            n="02"
+            kicker="research"
+            title="Research"
+            intro="AI and space technology, from robotic inspection in orbit to reading the Earth from satellite data."
+          />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {research.map((p, i) => (
+              <article
+                key={i}
+                className={`bg-[#fffdf9] border border-[#e4dccf] rounded-2xl p-6 sm:p-7 flex flex-col hover:border-[#2d3aa6]/40 transition-colors ${
+                  i === 0 ? "lg:col-span-2 lg:p-10" : ""
+                }`}
+              >
+                <div className="flex flex-wrap items-center gap-3 mb-4">
+                  <span
+                    className={`text-xs px-3 py-1 rounded-full ${
+                      i === 0 ? "bg-[#2d3aa6] text-white" : "bg-[#141a4d]/[0.07] text-[#141a4d]"
+                    }`}
+                  >
+                    {p.label}
+                  </span>
+                  <span className="font-mono-x text-sm text-[#4a5080]">{p.when}</span>
                 </div>
-                <CardContent className="p-6">
-                  <div className="flex items-center space-x-3 mb-4">
-                    <div
-                      className="w-12 h-12 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-300"
-                      style={{ backgroundColor: `${interest.color}20` }}
-                    >
-                      <interest.icon className="w-6 h-6" style={{ color: interest.color }} />
-                    </div>
-                    <h3 className="text-lg font-bold text-[#2C3E50] dark:text-[#FEFCF9] font-playfair group-hover:text-[#8B5A3C] transition-colors duration-200">
-                      {interest.name}
-                    </h3>
-                  </div>
-                  <p className="text-[#4B5563] dark:text-[#D1D5DB] text-sm font-crimson">{interest.description}</p>
-                </CardContent>
-              </Card>
+                <h3 className={`font-display text-[#141a4d] mb-3 leading-snug ${i === 0 ? "text-3xl sm:text-4xl" : "text-2xl"}`}>
+                  {p.title}
+                </h3>
+                <p className={`text-[#4a5080] leading-relaxed mb-4 ${i === 0 ? "text-lg max-w-3xl" : ""}`}>{p.text}</p>
+                <div className="text-sm text-[#a84a2a] mb-5">{p.where}</div>
+                <div className="flex flex-wrap gap-2 mt-auto">
+                  {p.tags.map((tag) => (
+                    <span key={tag} className="px-3 py-1 text-sm rounded-full border border-[#e4dccf] text-[#2e3566]">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Compact Contact Section */}
-      <section id="contact" className="py-16 px-4 sm:px-6 lg:px-8 bg-[#F9FAFB] dark:bg-[#1F2937]">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-[#2C3E50] dark:text-[#FEFCF9] mb-4 font-playfair">Let's Connect</h2>
-            <p className="text-[#6B7280] dark:text-[#9CA3AF] font-crimson">
-              Whether you want to collaborate on research or discuss space education, I'd love to hear from you!
-            </p>
-          </div>
-
-          <Card className="bg-white/90 dark:bg-[#2C3E50]/90 backdrop-blur-sm border-[#8B5A3C]/20 shadow-lg">
-            <CardContent className="p-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div>
-                  <h3 className="text-xl font-semibold text-[#2C3E50] dark:text-[#FEFCF9] mb-4 font-playfair">
-                    Get in Touch
-                  </h3>
-                  <div className="space-y-3 mb-6">
-                    <div className="flex items-center space-x-3">
-                      <Mail className="w-4 h-4 text-[#8B5A3C]" />
-                      <span className="text-[#4B5563] dark:text-[#D1D5DB] font-crimson text-sm">
-                        lovely.andeo@mail.utoronto.ca
-                      </span>
-                    </div>
-                    <div className="flex items-center space-x-3">
-                      <MapPin className="w-4 h-4 text-[#8B5A3C]" />
-                      <span className="text-[#4B5563] dark:text-[#D1D5DB] font-crimson text-sm">Toronto, Canada</span>
-                    </div>
-                  </div>
-
-                  <Button className="w-full bg-[#8B5A3C] hover:bg-[#7A4F35] text-white font-crimson">
-                    <Download className="w-4 h-4 mr-2" />
-                    Download CV
-                  </Button>
-                </div>
-
-                <div>
-                  <form className="space-y-3">
-                    <Input
-                      placeholder="Your Name"
-                      className="bg-[#F9FAFB] dark:bg-[#374151] border-[#8B5A3C]/30 focus:border-[#8B5A3C] font-crimson text-sm"
-                    />
-                    <Input
-                      type="email"
-                      placeholder="Your Email"
-                      className="bg-[#F9FAFB] dark:bg-[#374151] border-[#8B5A3C]/30 focus:border-[#8B5A3C] font-crimson text-sm"
-                    />
-                    <Textarea
-                      placeholder="Your Message"
-                      rows={3}
-                      className="bg-[#F9FAFB] dark:bg-[#374151] border-[#8B5A3C]/30 focus:border-[#8B5A3C] font-crimson text-sm"
-                    />
-                    <Button
-                      type="submit"
-                      className="w-full bg-[#8B5A3C] hover:bg-[#7A4F35] text-white transition-all duration-300 font-crimson"
-                    >
-                      Send Message
-                    </Button>
-                  </form>
-                </div>
+      {/* Leadership */}
+      <section id="leadership" className="py-20 sm:py-24 px-5 sm:px-8 scroll-mt-16">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            n="03"
+            kicker="leadership"
+            title="Building space communities"
+            intro="I believe more people should get a shot at space careers, so I build the programs that make that possible."
+          />
+          <article className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] bg-[#fffdf9] border border-[#e4dccf] rounded-2xl overflow-hidden mb-6">
+            <div className="p-6 sm:p-10">
+              <div className="flex items-center gap-2 text-sm text-[#a84a2a] mb-3">
+                <Users className="w-4 h-4" />
+                Founder · Chairperson 2021 – 2024
               </div>
-            </CardContent>
-          </Card>
+              <h3 className="font-display text-3xl text-[#141a4d] mb-1 leading-snug">SEDS Philippines</h3>
+              <div className="font-mono-x text-sm text-[#4a5080] mb-5">Apr 2021 – present</div>
+              <p className="text-[#4a5080] leading-relaxed mb-6 text-lg">
+                Founded the Philippines' first nationwide student space organization, giving 1,000+ students across 15
+                universities a way into the space sector.
+              </p>
+              <ul className="space-y-2.5 mb-7">
+                {[
+                  "Led the organization as chairperson for three years",
+                  "Built partnerships with local and international space organizations",
+                  "Created the SEDSPH Upskill Groups program",
+                ].map((t, j) => (
+                  <li key={j} className="flex items-start gap-3 text-[#2e3566]">
+                    <Sparkle className="w-4 h-4 text-[#c78b22] mt-1 shrink-0" />
+                    <span>{t}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { label: "Instagram", href: "https://www.instagram.com/seds.ph/", icon: Instagram },
+                  { label: "LinkedIn", href: "https://www.linkedin.com/company/seds-philippines/", icon: Linkedin },
+                ].map(({ label, href, icon: Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-full border border-[#e4dccf] text-[#2e3566] hover:border-[#2d3aa6] hover:text-[#2d3aa6] transition-colors"
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    {label}
+                  </a>
+                ))}
+              </div>
+            </div>
+            <div className="relative min-h-[260px] bg-[#141a4d]">
+              <img src="/sedsph.JPG" alt="SEDS Philippines members" className="absolute inset-0 w-full h-full object-cover" />
+            </div>
+          </article>
+          <article className="flex flex-col sm:flex-row gap-5 sm:items-center bg-[#fffdf9] border border-[#e4dccf] rounded-2xl p-6 sm:p-8">
+            <img src="/sgac.png" alt="Space Generation Advisory Council logo" className="w-20 h-20 rounded-xl object-cover border border-[#e4dccf]" />
+            <div className="flex-1">
+              <div className="font-mono-x text-sm text-[#4a5080] mb-1">Feb – Nov 2024</div>
+              <h3 className="font-display text-2xl text-[#141a4d] mb-1">Space Generation Advisory Council</h3>
+              <p className="text-[#4a5080] leading-relaxed">
+                ACHIEVED Academy Students Manager: ran a virtual program for 60 students worldwide, covering systems
+                engineering and launch operations.
+              </p>
+            </div>
+            <a
+              href="https://spacegeneration.org/epd"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-full border border-[#e4dccf] text-[#2e3566] hover:border-[#2d3aa6] hover:text-[#2d3aa6] transition-colors self-start sm:self-center"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              Website
+            </a>
+          </article>
+        </div>
+      </section>
+
+      {/* Recognition */}
+      <section id="recognition" className="py-20 sm:py-24 px-5 sm:px-8 bg-[#efe7dc] scroll-mt-16">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader n="04" kicker="recognition" title="Honours and awards" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {awards.map((a, i) => (
+              <div key={i} className="bg-[#fffdf9] border border-[#e4dccf] rounded-2xl p-6 sm:p-7">
+                <div className="relative w-14 h-14 mb-5">
+                  <span className="absolute inset-0 rounded-full bg-[#c78b22]/15" />
+                  <span className="absolute -inset-1.5 rounded-full border border-dashed border-[#c78b22]/60" />
+                  <Award className="absolute inset-0 m-auto w-6 h-6 text-[#8a5d0f]" />
+                </div>
+                <h3 className="font-display text-xl text-[#141a4d] mb-1.5 leading-snug">{a.name}</h3>
+                <div className="font-mono-x text-xs text-[#a84a2a] mb-3">{a.by}</div>
+                <p className="text-[15px] text-[#4a5080] leading-relaxed">{a.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Tools teaser */}
+      <section className="py-20 sm:py-24 px-5 sm:px-8">
+        <div className="max-w-6xl mx-auto">
+          <a
+            href="/tools"
+            className="group grid md:grid-cols-[1fr_auto] gap-6 items-center bg-[#fffdf9] border border-[#e4dccf] rounded-2xl p-6 sm:p-10 hover:border-[#2d3aa6] transition-colors"
+          >
+            <div>
+              <div className="font-mono-x text-xs sm:text-sm text-[#a84a2a] mb-3">05 · tools</div>
+              <h2 className="font-display text-3xl sm:text-4xl text-[#141a4d] mb-3">Free tools I've built</h2>
+              <p className="text-[#4a5080] leading-relaxed max-w-2xl">
+                Start with the Budget, Save, Invest planner: plan every pay, see when your savings goals are done, then
+                project your investments. It runs in your browser, so your numbers stay on your device.
+              </p>
+            </div>
+            <span className="flex items-center gap-4">
+              <span className="w-14 h-14 rounded-full bg-[#c78b22]/15 flex items-center justify-center">
+                <Wallet className="w-6 h-6 text-[#8a5d0f]" />
+              </span>
+              <span className="inline-flex items-center gap-2 bg-[#2d3aa6] group-hover:bg-[#232e8a] text-white px-5 py-3 rounded-full transition-colors">
+                Open tools <ArrowUpRight className="w-4 h-4" />
+              </span>
+            </span>
+          </a>
+        </div>
+      </section>
+
+      {/* Contact */}
+      <section id="contact" className="relative py-20 sm:py-24 px-5 sm:px-8 bg-[#141a4d] text-[#f6f1ea] overflow-hidden scroll-mt-16">
+        <svg className="absolute -right-40 -top-40 w-[560px] h-[560px] opacity-60 pointer-events-none" viewBox="0 0 560 560" aria-hidden="true">
+          <circle cx="280" cy="280" r="270" fill="none" stroke="#2d3aa6" strokeWidth="1" />
+          <circle cx="280" cy="280" r="190" fill="none" stroke="#2d3aa6" strokeWidth="1" strokeDasharray="3 8" />
+          <g className="animate-orbit">
+            <circle cx="280" cy="10" r="8" fill="#c78b22" />
+          </g>
+        </svg>
+        <div className="max-w-6xl mx-auto relative">
+          <div className="font-mono-x text-xs sm:text-sm text-[#e8957e] mb-3">06 · contact</div>
+          <h2 className="font-display text-4xl sm:text-6xl mb-5">Let's connect</h2>
+          <p className="text-lg text-[#c9cdea] leading-relaxed mb-10 max-w-xl">
+            Want to talk about the space industry, research, or space education? I'd love to hear from you.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href={LINKEDIN}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 bg-[#c78b22] hover:bg-[#b37b1b] text-[#1f1400] px-6 py-3 rounded-full transition-colors"
+            >
+              <Linkedin className="w-4 h-4" />
+              Message me on LinkedIn
+            </a>
+            <a
+              href="mailto:lovely.andeo@mail.utoronto.ca"
+              className="inline-flex items-center gap-2 border border-[#f6f1ea]/30 hover:border-[#f6f1ea] px-6 py-3 rounded-full transition-colors"
+            >
+              <Mail className="w-4 h-4" />
+              Email me
+            </a>
+          </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-[#2C3E50] dark:bg-[#1A1B23] text-[#D1D5DB] py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <p className="text-sm font-crimson mb-1">© 2024 Lovely Andeo</p>
-            <p className="text-xs opacity-75 font-crimson">
-              Bridging cultures, building communities, reaching for the stars.
-            </p>
-          </div>
+      <footer className="bg-[#0d1238] text-[#9aa1cf] py-8 px-5 sm:px-8">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 text-sm">
+          <p>© {year} Lovely Andeo</p>
+          <p className="font-mono-x text-xs">Bridging cultures, building communities, reaching for the stars.</p>
         </div>
       </footer>
 
-      {/* Back to Top Button */}
-      <Button
-        onClick={scrollToTop}
-        className="fixed bottom-8 right-8 bg-[#8B5A3C] hover:bg-[#7A4F35] text-white p-3 rounded-full shadow-lg transition-all duration-300 transform hover:scale-110 z-40 group"
-        size="sm"
+      {/* Back to top */}
+      <button
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        aria-label="Back to top"
+        className={`fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-[#141a4d] text-white flex items-center justify-center shadow-lg transition-opacity ${
+          scrolled ? "opacity-100" : "opacity-0 pointer-events-none"
+        }`}
       >
-        <ChevronUp className="w-5 h-5 group-hover:animate-bounce" />
-      </Button>
+        <ChevronUp className="w-5 h-5" />
+      </button>
     </div>
   )
 }
