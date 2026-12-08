@@ -109,7 +109,7 @@ export default function MissionControl() {
                 <MapPin className="w-4 h-4 text-[#e8957e]" /> Montreal, Canada
               </p>
               <p className="text-[#c9cdea] leading-relaxed max-w-lg mx-auto sm:mx-0">
-                I track where the space industry is heading. On the side, I build free tools and digital products.
+                I track where the space industry is heading. On the side, I like to create systems that make everyday life better.
               </p>
             </div>
           </div>
