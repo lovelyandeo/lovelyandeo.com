@@ -118,7 +118,7 @@ svg text{font:12.5px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:
 .tip div{display:flex;justify-content:space-between;gap:14px;white-space:nowrap}
 .tip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--c);box-shadow:0 0 0 1.5px rgba(255,255,255,.75)}
 .tip .tt{border-top:1px solid rgba(255,255,255,.2);margin-top:4px;padding-top:4px;font-weight:600}
-.sl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px;margin:14px 0 0;padding:12px 16px 4px;border-radius:14px;background:color-mix(in srgb,var(--b) 6%,transparent)}
+.sl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 20px;margin:14px 0 0;padding:12px 16px 4px;border-radius:14px;background:color-mix(in srgb,var(--b) 6%,transparent)}
 .sl label{display:flex;justify-content:space-between;color:var(--ink);font-weight:500;margin:0}
 .sl output{font-weight:700;color:var(--b);font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
@@ -140,6 +140,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 @media(max-width:760px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}}
 @media(max-width:600px){.hero{background:radial-gradient(circle at 105% -5%,rgba(232,149,126,.35) 0 120px,transparent 121px),radial-gradient(ellipse at 0% 120%,rgba(240,221,224,.16),transparent 55%),linear-gradient(135deg,var(--hero),color-mix(in srgb,var(--hero) 82%,#1a1f5c))}.r-exp{grid-template-columns:minmax(0,1fr) 6.5em 44px}.r-exp .ty{grid-column:1/3}.r-acc{grid-template-columns:1fr 5em 44px}.r-acc .lim{grid-column:1/3}.bgrid{grid-template-columns:minmax(0,1fr)}.donut{max-width:240px;margin:0 auto}.bar{grid-template-columns:7em minmax(0,1fr) 5em}.sl{grid-template-columns:minmax(0,1fr)}th,td{padding:6px 4px}.panel{padding:16px}}
+@media(max-width:600px){nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}nav a{justify-content:center;padding:8px 6px;gap:6px}.setg{grid-column:1/-1;margin:0;justify-content:space-between;padding:4px 6px 4px 14px}.setg select{flex:1;min-width:0}.navpdf{grid-column:1/-1;width:100%}.acts button{flex:1 1 calc(50% - 4px)}.acts button[data-a=efund]{flex-basis:100%}footer .acts button{flex:1 1 calc(50% - 4px)}.r-ev{grid-template-columns:repeat(2,minmax(0,1fr))}.r-ev>div:last-child{grid-column:1/-1}#iBot .scroll:first-child th:nth-child(5),#iBot .scroll:first-child td:nth-child(5){display:none}}
 @media(prefers-reduced-motion:no-preference){.bar .t i{transition:width .4s ease}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -213,7 +214,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
     <h3>One-off spending and windfalls</h3>
     <p class="mut small">Like booking a trip from your travel fund, or a tax refund or bonus coming in.</p>
     <div id="evs"></div>
-    <div class="acts"><button data-a="addSpend">+ Planned spending</button><button data-a="addIn">+ Windfall</button></div>
+    <div class="acts"><button data-a="addSpend">+ Spending</button><button data-a="addIn">+ Windfall</button></div>
   </div>
   <div class="res panel"><div id="sTop"></div><div class="legend" id="sLeg"></div><div class="fig"><svg id="saveChart" role="img" aria-label="Savings balances by month"></svg><div class="tip" hidden></div></div><div id="sBot"></div></div>
 </section>
@@ -239,7 +240,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
     <div class="acts"><button data-a="addAcc">+ Account</button></div>
     <p class="mut small">Limits shown are yearly contribution limits for 2026; check them each year, and your own available room.</p>
   </div>
-  <div class="res panel"><div id="iTop"></div><div class="sl"><div><label for="sRet">Yearly return <output id="oRet"></output></label><input type="range" id="sRet" min="0" max="12" step="0.5" data-k="inv.ret"></div><div><label for="sMon">Invest per month <output id="oMon"></output></label><input type="range" id="sMon" min="0" max="5000" step="25" data-k="inv.monthly"></div></div><div class="legend"><span class="leg" style="--c:var(--b)">Growth</span><span class="leg" style="--c:color-mix(in srgb,var(--sky) 55%,transparent)">What you put in</span><span class="leg dash" style="--c:var(--gold)">FI target</span></div><div class="fig"><svg id="invChart" role="img" aria-label="Investment growth by year"></svg><div class="tip" hidden></div></div><div id="iBot"></div></div>
+  <div class="res panel"><div id="iTop"></div><div class="sl"><div><label for="sRet">Yearly return <output id="oRet"></output></label><input type="range" id="sRet" min="0" max="12" step="0.5" data-k="inv.ret"></div><div><label for="sMon">Invest per month <output id="oMon"></output></label><input type="range" id="sMon" min="0" max="5000" step="25" data-k="inv.monthly"></div><div><label for="sInf">Inflation <output id="oInf"></output></label><input type="range" id="sInf" min="0" max="8" step="0.5" data-k="inv.infl"></div></div><div class="legend"><span class="leg" style="--c:var(--b)">Growth</span><span class="leg" style="--c:color-mix(in srgb,var(--sky) 55%,transparent)">What you put in</span><span class="leg dash" style="--c:var(--gold)">FI target</span></div><div class="fig"><svg id="invChart" role="img" aria-label="Investment growth by year"></svg><div class="tip" hidden></div></div><div id="iBot"></div></div>
 </section>
 </main>
 <footer>
@@ -271,11 +272,11 @@ const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
 
 function example(){
  const s=thisYM;
- const g=[{id:uid(),name:'Credit card',kind:'debt',bal:1200,target:0,cap:0},{id:uid(),name:'Chequing buffer',kind:'save',bal:600,target:2000,cap:0},{id:uid(),name:'Travel fund',kind:'save',bal:300,target:4000,cap:800},{id:uid(),name:'Emergency fund',kind:'save',bal:1500,target:9000,cap:0}];
- return {v:1,expPer:true,saved:0,cur:'CAD',income:{amt:0,freq:'month'},incomes:[{id:uid(),name:'Salary',amt:4000},{id:uid(),name:'Side income',amt:200}],
-  expenses:[['Rent or household',1100,'need'],['Groceries',400,'need'],['Transit',150,'need'],['Phone and subscriptions',160,'need'],['Personal care',150,'want'],['Clothing',100,'want'],['Eating out and fun',200,'want'],['Buffer',140,'want']].map(([name,amt,type])=>({id:uid(),name,amt,type})),
+ const g=[{id:uid(),name:'Emergency fund',kind:'save',bal:1000,target:6000,cap:0},{id:uid(),name:'Vacation',kind:'save',bal:0,target:2000,cap:200}];
+ return {v:1,expPer:true,saved:0,cur:'CAD',income:{amt:0,freq:'month'},incomes:[{id:uid(),name:'Salary',amt:3500}],
+  expenses:[['Rent',1200,'need'],['Groceries',400,'need'],['Transit',100,'need'],['Phone',60,'need'],['Eating out',150,'want'],['Subscriptions',30,'want']].map(([name,amt,type])=>({id:uid(),name,amt,type})),
   start:s,goals:g,
-  events:[{id:uid(),type:'spend',name:'Book trip',ym:addM(s,3),amt:2500,goal:g[2].id},{id:uid(),type:'in',name:'Tax refund',ym:addM(s,4),amt:1000,goal:g[3].id}],
+  events:[{id:uid(),type:'in',name:'Tax refund',ym:addM(s,4),amt:800,goal:g[0].id}],
   efMonths:3,
   inv:{monthly:'',start:'',current:0,ret:6,infl:2,raise:2,spend:'',wr:4,years:30,accts:PRESETS.CA.map(a=>({id:uid(),...a}))}};
 }
@@ -331,8 +332,8 @@ function project(sim){
  const fi=spend/(Math.max(0.5,num(I.wr))/100);
  const r=Math.pow((1+num(I.ret)/100)/(1+num(I.infl)/100),1/12)-1;
  const years=Math.min(50,Math.max(5,Math.round(num(I.years))||30));
- const carry=sim.done>=0?sim.extra:0,cur0=num(I.current)+carry;const pts=[{y:0,bal:cur0,con:cur0}];let bal=cur0,con=bal,c=monthly,fiAt=-1;
- for(let m=1;m<=years*12;m++){if(m>1&&(m-1)%12===0)c*=1+num(I.raise)/100;bal=bal*(1+r)+c;con+=c;if(fiAt<0&&fi>0&&bal>=fi)fiAt=m;if(m%12===0)pts.push({y:m/12,bal,con})}
+ const carry=sim.done>=0?sim.extra:0,cur0=num(I.current)+carry;const pts=[{y:0,bal:cur0,con:cur0,nom:cur0}];let bal=cur0,con=bal,c=monthly,fiAt=-1;
+ for(let m=1;m<=years*12;m++){if(m>1&&(m-1)%12===0)c*=1+num(I.raise)/100;bal=bal*(1+r)+c;con+=c;if(fiAt<0&&fi>0&&bal>=fi)fiAt=m;if(m%12===0){const f=Math.pow(1+num(I.infl)/100,m/12);pts.push({y:m/12,bal,con,nom:bal*f})}}
  return {monthly,start,auto,spend,fi,pts,fiAt,years,carry};
 }
 
@@ -441,16 +442,16 @@ function out(){
  const startsIn=Math.max(0,diffM(thisYM,pj.start));const fiYear=pj.fiAt>=0?addM(pj.start,pj.fiAt):null;
  const at=y=>pj.pts.find(p=>p.y===y);const auto=I.monthly===''||I.monthly==null;
  $('iTop').innerHTML=`<div class="mut small">${fiYear?'Financial independence reached around':'Invested after '+pj.years+' years'}</div><div class="big">${fiYear?mLabel(fiYear).split(' ')[1]:short(endPt.bal)}</div>
- <p class="small">${fiYear?`About ${Math.round(pj.fiAt/12)} years after you start, your investments reach <b>${fmt(pj.fi)}</b>: enough to cover ${fmt(pj.spend)} a year at a ${num(I.wr)}% withdrawal rate.`:`Your target of ${fmt(pj.fi)} (${fmt(pj.spend)} a year at ${num(I.wr)}%) is not reached in ${pj.years} years at these settings.`} Starting ${mLabel(pj.start)}${startsIn?`, ${startsIn} months from now`:''}, with ${fmt(pj.monthly)} a month${auto?' (all of what you save)':` <button class="x lnk" style="min-width:0;min-height:0;font-size:14px" data-a="autoInv">use all savings</button>`}${pj.carry>0.5?` and ${fmt(pj.carry)} of extra savings to begin with`:''}.</p>`;
- const sR=$('sRet'),sM=$('sMon');const mMax=Math.max(1000,Math.ceil(Math.max(cap,pj.monthly,0)*2/250)*250);sM.max=mMax;
+ <p class="small">${fiYear?`About ${Math.round(pj.fiAt/12)} years after you start, your investments reach <b>${fmt(pj.fi)}</b>: enough to cover ${fmt(pj.spend)} a year at a ${num(I.wr)}% withdrawal rate.`:`Your target of ${fmt(pj.fi)} (${fmt(pj.spend)} a year at ${num(I.wr)}%) is not reached in ${pj.years} years at these settings.`} Starting ${mLabel(pj.start)}${startsIn?`, ${startsIn} months from now`:''}, with ${fmt(pj.monthly)} a month${auto?' (all of what you save)':` <button class="x lnk" style="min-width:0;min-height:0;font-size:14px" data-a="autoInv">use all savings</button>`}${pj.carry>0.5?` and ${fmt(pj.carry)} of extra savings to begin with`:''}.</p><p class="note">Adjusted for ${num(I.infl)}% inflation: amounts are in today's money. After ${pj.years} years, ${short(endPt.bal)} in today's money is about <b>${short(endPt.nom)}</b> in future dollars.</p>`;
+ const sR=$('sRet'),sM=$('sMon'),sI=$('sInf');if(document.activeElement!==sI)sI.value=num(I.infl);sI.style.setProperty('--p',num(I.infl)/8*100+'%');$('oInf').textContent=num(I.infl)+'%';const mMax=Math.max(1000,Math.ceil(Math.max(cap,pj.monthly,0)*2/250)*250);sM.max=mMax;
  if(document.activeElement!==sR)sR.value=num(I.ret);if(document.activeElement!==sM)sM.value=pj.monthly;
  sR.style.setProperty('--p',num(I.ret)/12*100+'%');sM.style.setProperty('--p',Math.min(100,pj.monthly/mMax*100)+'%');
  $('oRet').textContent=num(I.ret)+'%';$('oMon').textContent=fmt(pj.monthly);
- $('iBot').innerHTML=`<div class="scroll"><table><thead><tr><th>After</th><th>Put in</th><th>Worth</th><th>Growth</th></tr></thead><tbody>${[5,10,15,20,25,30,40,50].filter(y=>y<=pj.years).map(y=>{const p=at(y);return `<tr><td>${y} years</td><td>${short(p.con)}</td><td>${short(p.bal)}</td><td>${short(p.bal-p.con)}</td></tr>`}).join('')}</tbody></table></div>
+ $('iBot').innerHTML=`<div class="scroll"><table><thead><tr><th>After</th><th>Put in</th><th>Worth today</th><th>Future $</th><th>Growth</th></tr></thead><tbody>${[5,10,15,20,25,30,40,50].filter(y=>y<=pj.years).map(y=>{const p=at(y);return `<tr><td>${y} years</td><td>${short(p.con)}</td><td>${short(p.bal)}</td><td>${short(p.nom)}</td><td>${short(p.bal-p.con)}</td></tr>`}).join('')}</tbody></table></div>
  <h3>This year by account</h3>
  <div class="scroll"><table><thead><tr><th>Account</th><th>Per month</th><th>Per year</th><th>Limit</th></tr></thead><tbody>${I.accts.map(a=>{const m=pj.monthly*num(a.share)/100,yr=m*12,over=num(a.limit)>0&&yr>num(a.limit);return `<tr><td>${esc(a.name)}</td><td>${fmt(m)}</td><td class="${over?'neg':''}">${fmt(yr)}</td><td>${num(a.limit)?fmt(num(a.limit)):'–'}</td></tr>`}).join('')}</tbody></table></div>
  ${Math.round(sh)!==100?`<p class="note warn">Account shares add up to ${Math.round(sh)}%, not 100%.</p>`:''}${I.accts.some(a=>num(a.limit)>0&&pj.monthly*num(a.share)/100*12>num(a.limit))?'<p class="note warn">An account in red goes over its yearly limit. Move some of its share to another account.</p>':''}
- <p class="mut small">Assumes a steady ${num(I.ret)}% return and ${num(I.infl)}% inflation; real markets rise and fall. Taxes and fees not included.</p>`;
+ <p class="mut small">Assumes a steady ${num(I.ret)}% return and ${num(I.infl)}% inflation. Worth today and the chart are in today's money (what it would buy now); Future $ is the number you would see on your statement. Real markets rise and fall. Taxes and fees not included.</p>`;
  const iC=$('invChart');const y0=+pj.start.slice(0,4);
  chart('invChart',(Wd,H)=>{const L=Wd<520?46:60,R=14,T=24,B=26,iw=Wd-L-R,ih=H-T-B,Pt=pj.pts,n=Pt.length;
   const mxv=Math.max(Pt[n-1].bal,Math.min(pj.fi,Pt[n-1].bal*1.6),1);const tk=ticks(mxv,4),top=tk[tk.length-1];
@@ -466,7 +467,7 @@ function out(){
   const step=Wd<520?10:5;Pt.forEach((p,i)=>{if(p.y%step===0)svg+=`<text x="${x(i)}" y="${H-6}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${p.y===0?'Start':'Yr '+p.y}</text>`});
   svg+=`<line class="xh" y1="${T}" y2="${T+ih}" stroke="var(--ink)" stroke-opacity=".35" style="visibility:hidden"/><g class="dots"></g>`;
   iC._h={xs:Pt.map((p,i)=>x(i)),dots:i=>[[y(Pt[i].con),'var(--sky)'],[y(Pt[i].bal),'var(--b)']],
-   tip:i=>{const p=Pt[i];return `<b>${p.y===0?'Start':`Year ${p.y} | ${y0+p.y}`}</b>${tipRow('var(--b)','Worth',fmt(p.bal))}${tipRow('var(--sky)','You put in',fmt(p.con))}${tipRow('','Growth',fmt(p.bal-p.con))}${pj.fi>0?`<div class="tt"><span>Of FI target</span><span>${Math.min(100,Math.round(p.bal/pj.fi*100))}%</span></div>`:''}`}};
+   tip:i=>{const p=Pt[i];return `<b>${p.y===0?'Start':`Year ${p.y} | ${y0+p.y}`}</b>${tipRow('var(--b)','Worth (today\'s money)',fmt(p.bal))}${p.y>0?tipRow('','In future dollars',fmt(p.nom)):''}${tipRow('var(--sky)','You put in',fmt(p.con))}${tipRow('','Growth',fmt(p.bal-p.con))}${pj.fi>0?`<div class="tt"><span>Of FI target</span><span>${Math.min(100,Math.round(p.bal/pj.fi*100))}%</span></div>`:''}`}};
   return svg});
 }
 
