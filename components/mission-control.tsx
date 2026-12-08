@@ -56,7 +56,7 @@ function Backdrop() {
     <svg
       viewBox="0 0 1000 560"
       preserveAspectRatio="xMidYMid slice"
-      className="absolute inset-0 w-full h-full pointer-events-none"
+      className="absolute inset-0 w-full h-full pointer-events-none opacity-60"
       aria-hidden="true"
     >
       <defs>
@@ -208,7 +208,9 @@ export default function MissionControl() {
                 className="relative w-full h-full rounded-full object-cover ring-4 ring-[#222a68]"
               />
             </div>
-            <div className="text-center sm:text-left">
+            <div className="relative text-center sm:text-left">
+              <span className="absolute -inset-x-6 -inset-y-5 rounded-[40px] bg-[#0b0f2e]/85 blur-xl -z-0" aria-hidden="true" />
+              <div className="relative">
               <div className="font-mono-x text-xs text-[#e8957e] mb-3">incoming transmission</div>
               <h1 className="font-display text-5xl sm:text-6xl leading-[1.02] text-[#f6f1ea] mb-3">
                 Hi, I'm <span className="italic text-[#9aa6ff]">Lovely</span>
@@ -219,6 +221,7 @@ export default function MissionControl() {
               <p className="text-[#c9cdea] leading-relaxed max-w-lg mx-auto sm:mx-0">
                 I track where the space industry is heading. On the side, I like to create systems that make everyday life better.
               </p>
+              </div>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-5 sm:px-6 pb-4 font-mono-x text-[10px] sm:text-[11px] uppercase tracking-[0.12em] text-[#8f97cf]">
