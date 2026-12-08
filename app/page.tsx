@@ -72,6 +72,11 @@ const research = [
 
 const awards = [
   {
+    name: "Gawad Tsanselor para sa Natatanging Mag-aaral",
+    by: "University of the Philippines Diliman | 2024",
+    text: "The university's highest honour for students, recognising academic excellence, leadership and service.",
+  },
+  {
     name: "Magna Cum Laude, BS Physics",
     by: "University of the Philippines Diliman | 2024",
     text: "Graduated with high honours from the National Institute of Physics.",
@@ -370,7 +375,7 @@ export default function Portfolio() {
       <section id="recognition" className="py-20 sm:py-24 px-5 sm:px-8 bg-[#efe7dc] scroll-mt-16">
         <div className="max-w-6xl mx-auto">
           <SectionHeader kicker="recognition" title="Honours and awards" />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {awards.map((a, i) => (
               <div key={i} className="bg-[#fffdf9] border border-[#e4dccf] rounded-2xl p-6 sm:p-7">
                 <div className="relative w-14 h-14 mb-5">
