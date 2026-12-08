@@ -25,7 +25,7 @@ const tools = [
 
 export default function ToolsPage() {
   return (
-    <div className="orbital min-h-screen bg-[#f6f1ea] text-[#141a4d] font-body flex flex-col">
+    <div className="orbital min-h-screen bg-desk text-[#141a4d] font-body flex flex-col">
       <SiteHeader />
 
       <header className="relative px-5 sm:px-8 pt-16 sm:pt-20 pb-12 overflow-hidden">

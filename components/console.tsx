@@ -66,7 +66,7 @@ export function Panel({
   children: React.ReactNode
 }) {
   return (
-    <section id={id} className="px-4 sm:px-8 py-6 sm:py-8 scroll-mt-20">
+    <section id={id} className="px-4 sm:px-8 scroll-mt-20">
       <ConsoleBox className="max-w-6xl mx-auto">
         <div className="flex items-center justify-between gap-4 px-4 sm:px-3 mb-5 font-mono-x text-[11px] sm:text-xs uppercase tracking-[0.14em] text-[#8f97cf]">
           <span>module | {label}</span>
@@ -83,5 +83,26 @@ export function Panel({
         {children}
       </ConsoleBox>
     </section>
+  )
+}
+
+// Cables linking one module to the next, with signal lights running down them
+export function Cable() {
+  return (
+    <div className="relative max-w-6xl mx-auto h-16 sm:h-20 px-4 sm:px-8" aria-hidden="true">
+      {["left-[14%]", "right-[14%]"].map((pos, i) => (
+        <span key={pos} className={`absolute ${pos} top-0 bottom-0 flex flex-col items-center`}>
+          <span className="w-7 h-2.5 rounded-b-md bg-[#2a3170]" />
+          <span className="relative flex-1 w-3 bg-[#141a4d] ring-1 ring-[#2a3170] overflow-hidden">
+            <span
+              className="absolute left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#f2b64a] shadow-[0_0_6px_2px_rgba(242,182,74,0.7)] animate-signal"
+              style={{ animationDelay: `${i * 0.9}s` }}
+            />
+          </span>
+          <span className="w-7 h-2.5 rounded-t-md bg-[#2a3170]" />
+        </span>
+      ))}
+      <span className="absolute left-1/2 top-0 bottom-0 border-l-2 border-dashed border-[#e8957e]/70" />
+    </div>
   )
 }

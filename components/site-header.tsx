@@ -5,7 +5,6 @@ import { ChevronDown } from "lucide-react"
 
 const sections = [
   { label: "Now", id: "now" },
-  { label: "Education", id: "education" },
   { label: "Research", id: "research" },
   { label: "Outreach", id: "outreach" },
   { label: "Recognition", id: "recognition" },

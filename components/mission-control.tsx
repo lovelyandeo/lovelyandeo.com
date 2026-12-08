@@ -120,7 +120,7 @@ export default function MissionControl() {
           <div className="font-mono-x text-[11px] uppercase tracking-[0.14em] text-[#8f97cf] mb-4">explore</div>
           <div className="flex lg:flex-col justify-around lg:justify-between flex-1 gap-4">
             <Toggle label="Now" on={active === "now"} onFlip={() => flip("now", "#now")} />
-            <Toggle label="Education" on={active === "education"} onFlip={() => flip("education", "#education")} />
+            <Toggle label="Research" on={active === "research"} onFlip={() => flip("research", "#research")} />
             <Toggle label="Outreach" on={active === "outreach"} onFlip={() => flip("outreach", "#outreach")} />
           </div>
         </div>

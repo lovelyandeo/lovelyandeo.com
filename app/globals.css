@@ -276,3 +276,17 @@ h3.font-playfair {
 .animate-pulse-dot {
   animation: pulse-dot 2s ease-in-out infinite;
 }
+
+/* Mission control: dotted desk surface and signal cables */
+.bg-desk {
+  background-color: #f6f1ea;
+  background-image: radial-gradient(rgba(20, 26, 77, 0.13) 1.2px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+@keyframes signal {
+  from { top: -8px; }
+  to { top: 100%; }
+}
+.animate-signal {
+  animation: signal 1.8s linear infinite;
+}

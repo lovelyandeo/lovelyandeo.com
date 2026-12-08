@@ -3,8 +3,8 @@
 import { useState, useEffect } from "react"
 import MissionControl from "@/components/mission-control"
 import SiteHeader from "@/components/site-header"
-import { Led, Panel, meta, screen, screenGrid, sub, tag } from "@/components/console"
-import { ArrowUpRight, Award, ChevronUp, ExternalLink, GraduationCap, Instagram, Linkedin, Mail, Sparkle, Users } from "lucide-react"
+import { Cable, Led, Panel, meta, screen, screenGrid, sub, tag } from "@/components/console"
+import { ArrowUpRight, Award, ChevronUp, Instagram, Linkedin, Mail, Sparkle, Users } from "lucide-react"
 
 // Mission control palette
 // paper #f6f1ea · console #141a4d · module #1b2260 · screen #0b0f2e · rim #222a68 · line #2a3170 / #3a4290
@@ -18,23 +18,6 @@ const milestones = [
   { date: "Jun 2024", text: "BS Physics, Magna Cum Laude, UP Diliman" },
   { date: "Oct 2026", text: "Completed my MASc in Aerospace Science and Engineering, University of Toronto" },
   { date: "Nov 2026", text: "Joined Resonance as a Space Market Intelligence Analyst" },
-]
-
-const education = [
-  {
-    school: "University of Toronto",
-    degree: "Master of Applied Science, Aerospace Science and Engineering",
-    when: "Sep 2024 – Oct 2026",
-    badge: "MASc",
-    text: "Research at the Toronto Robotics and AI Laboratory (TRAILab), supervised by Prof. Steven Waslander, on anomaly detection for space robotic inspection.",
-  },
-  {
-    school: "University of the Philippines Diliman",
-    degree: "Bachelor of Science in Physics",
-    when: "Sep 2020 – Jun 2024",
-    badge: "Magna Cum Laude",
-    text: "National Institute of Physics. Gawad Tsanselor awardee and Angelo King scholar, with undergraduate research in machine learning and space situational awareness.",
-  },
 ]
 
 const research = [
@@ -117,7 +100,7 @@ export default function Portfolio() {
   const year = new Date().getFullYear()
 
   return (
-    <div className="orbital min-h-screen bg-[#f6f1ea] text-[#141a4d] font-body">
+    <div className="orbital min-h-screen bg-desk text-[#141a4d] font-body">
       {/* Progress line */}
       <div className="fixed top-0 left-0 w-full h-[3px] z-50">
         <div className="h-full bg-[#e8957e] transition-[width] duration-150" style={{ width: `${scrollProgress}%` }} />
@@ -126,7 +109,7 @@ export default function Portfolio() {
       <SiteHeader home />
 
       {/* Hero: mission control */}
-      <section className="relative pt-6 sm:pt-10 pb-8 px-4 sm:px-8 overflow-hidden">
+      <section className="relative pt-6 sm:pt-10 px-4 sm:px-8">
         <Sparkles />
         <div className="max-w-6xl mx-auto relative">
           <MissionControl />
@@ -135,6 +118,8 @@ export default function Portfolio() {
           </p>
         </div>
       </section>
+
+      <Cable />
 
       {/* Now */}
       <Panel id="now" label="now" status="transmitting" title="Making sense of the space economy">
@@ -152,8 +137,7 @@ export default function Portfolio() {
               funding rounds and partnerships shaping the space industry, and turn them into analysis people can act on.
             </p>
             <p className="text-lg text-[#c9cdea] leading-relaxed">
-              My background spans physics, AI and space robotics, so I like getting into the technical detail behind
-              the headlines.
+              I also enjoy organizing and creating systems that make everyday life run better.
             </p>
           </div>
         </div>
@@ -178,25 +162,7 @@ export default function Portfolio() {
         </div>
       </Panel>
 
-      {/* Education */}
-      <Panel id="education" label="education" status="2 degrees" title="Education">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {education.map((e) => (
-            <article key={e.school} className={`${sub} p-6 sm:p-8 flex flex-col`}>
-              <div className="flex items-start justify-between gap-4 mb-5">
-                <span className="w-14 h-14 rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] flex items-center justify-center shrink-0">
-                  <GraduationCap className="w-6 h-6 text-[#9aa6ff]" />
-                </span>
-                <span className="text-xs px-3 py-1 rounded-full bg-[#c78b22] text-[#1f1400]">{e.badge}</span>
-              </div>
-              <div className={`${meta} mb-2`}>{e.when}</div>
-              <h3 className="font-display text-2xl sm:text-3xl text-[#f6f1ea] leading-snug mb-1">{e.school}</h3>
-              <div className="text-[#e8957e] mb-4">{e.degree}</div>
-              <p className="text-[#c9cdea] leading-relaxed">{e.text}</p>
-            </article>
-          ))}
-        </div>
-      </Panel>
+      <Cable />
 
       {/* Research */}
       <Panel
@@ -236,6 +202,8 @@ export default function Portfolio() {
         </div>
       </Panel>
 
+      <Cable />
+
       {/* Outreach */}
       <Panel
         id="outreach"
@@ -244,7 +212,7 @@ export default function Portfolio() {
         title="Building space communities"
         intro="I want Filipino students to take up space in the space sector, so I build communities and programs that create opportunities for them."
       >
-        <article className={`${sub} grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] overflow-hidden mb-5`}>
+        <article className={`${sub} grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] overflow-hidden`}>
           <div className="p-6 sm:p-8">
             <div className="flex items-center gap-2 text-sm text-[#e8957e] mb-3">
               <Users className="w-4 h-4" />
@@ -281,21 +249,9 @@ export default function Portfolio() {
             <img src="/sedsph.JPG" alt="SEDS Philippines members" className="absolute inset-0 w-full h-full object-cover" />
           </div>
         </article>
-        <article className={`${sub} flex flex-col sm:flex-row gap-5 sm:items-center p-6 sm:p-8`}>
-          <img src="/sgac.png" alt="Space Generation Advisory Council logo" className="w-20 h-20 rounded-xl object-cover bg-white" />
-          <div className="flex-1">
-            <div className={`${meta} mb-1`}>Feb – Nov 2024</div>
-            <h3 className="font-display text-2xl text-[#f6f1ea] mb-1">Space Generation Advisory Council</h3>
-            <p className="text-[#c9cdea] leading-relaxed">
-              ACHIEVED Academy Students Manager: ran a virtual program for 60 students worldwide, covering systems
-              engineering and launch operations.
-            </p>
-          </div>
-          <a href="https://spacegeneration.org/" target="_blank" rel="noopener noreferrer" className={`${pill} self-start sm:self-center`}>
-            <ExternalLink className="w-3.5 h-3.5" /> Website
-          </a>
-        </article>
       </Panel>
+
+      <Cable />
 
       {/* Recognition */}
       <Panel id="recognition" label="recognition" status="3 honours" title="Honours and awards">
@@ -314,6 +270,8 @@ export default function Portfolio() {
           ))}
         </div>
       </Panel>
+
+      <Cable />
 
       {/* Tools and shop */}
       <Panel label="tools and shop" status="online" title="Things I've built">
@@ -343,6 +301,8 @@ export default function Portfolio() {
           </a>
         </div>
       </Panel>
+
+      <Cable />
 
       {/* Contact */}
       <Panel id="contact" label="comms" status="channel open" title="Let's connect">
@@ -380,7 +340,7 @@ export default function Portfolio() {
       </Panel>
 
       {/* Footer */}
-      <footer className="mt-8 bg-[#0d1238] text-[#9aa1cf] py-8 px-5 sm:px-8">
+      <footer className="mt-16 bg-[#0d1238] text-[#9aa1cf] py-8 px-5 sm:px-8">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 text-sm">
           <p>© {year} Lovely Andeo</p>
           <p className="font-mono-x text-xs">Bridging cultures, building communities, reaching for the stars.</p>
