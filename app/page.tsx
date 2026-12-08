@@ -368,7 +368,7 @@ export default function Portfolio() {
             n="03"
             kicker="leadership"
             title="Building space communities"
-            intro="I believe more people should get a shot at space careers, so I build the programs that make that possible."
+            intro="I want Filipino students to take up space in the space sector, so I build communities and programs that create opportunities for them."
           />
           <article className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] bg-[#fffdf9] border border-[#e4dccf] rounded-2xl overflow-hidden mb-6">
             <div className="p-6 sm:p-10">
@@ -379,8 +379,8 @@ export default function Portfolio() {
               <h3 className="font-display text-3xl text-[#141a4d] mb-1 leading-snug">SEDS Philippines</h3>
               <div className="font-mono-x text-sm text-[#4a5080] mb-5">Apr 2021 – present</div>
               <p className="text-[#4a5080] leading-relaxed mb-6 text-lg">
-                Founded the Philippines' first nationwide student space organization, giving 1,000+ students across 15
-                universities a way into the space sector.
+                Founded the Philippines' first nationwide student space organization, encouraging hundreds of students
+                across the Philippines to take up space in the space sector and creating opportunities for them.
               </p>
               <ul className="space-y-2.5 mb-7">
                 {[
