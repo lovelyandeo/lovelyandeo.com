@@ -236,8 +236,8 @@ export default function Portfolio() {
               </div>
               <p className="text-lg leading-relaxed text-[#2e3566] mb-8 max-w-xl">
                 I track where the space industry is heading. Before that, I built AI for Canadarm3 inspection during my
-                Master's at the University of Toronto, and I founded SEDS Philippines to open space careers to students
-                across the country.
+                Master's at the University of Toronto, and I founded SEDS Philippines to encourage Filipino students to
+                take up space in the space sector, and to create opportunities for them.
               </p>
               <div className="flex flex-wrap items-center gap-3 mb-8">
                 <a
