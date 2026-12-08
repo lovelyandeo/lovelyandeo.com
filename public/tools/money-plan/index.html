@@ -163,13 +163,17 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
 .site .lk a:hover{color:var(--ink)}
 .site .lk a.on{color:var(--b);border:1px solid var(--b);border-radius:999px;padding:6px 16px}
 .site .lk a.on:hover{background:var(--b);color:var(--bg)}
-@media(max-width:480px){.site .nm{display:none}}
+.site .tg{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:#141a4d;border:1px solid #2a3170;color:#f2b64a;display:grid;place-items:center}
+.site .tg:hover{background:#1b2260}
+.site .tg svg{width:16px;height:16px}
+@media(max-width:480px){.site .nm{display:none}.site .lk{gap:12px}}
 </style>
+<script>(function(){try{var t=localStorage.getItem('la-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}})()</script>
 </head>
 <body>
 <div class="site"><div class="wrap">
   <a class="brand" href="/" aria-label="Lovely Andeo, home"><span class="lg">LA</span><span class="nm">Lovely Andeo</span></a>
-  <div class="lk"><a href="/">Home</a><a href="/shop">Shop</a><a class="on" href="/tools">Tools</a></div>
+  <div class="lk"><a href="/">Home</a><a href="/shop">Shop</a><a class="on" href="/tools">Tools</a><button class="tg" id="themeTg" type="button"></button></div>
 </div></div>
 <header class="hero"><div class="wrap">
   <p class="kick">tools | personal finance</p>
@@ -582,6 +586,17 @@ addEventListener('hashchange',route);
 inputs();route();
 
 }
+</script>
+<script>
+(function(){
+ var b=document.getElementById('themeTg'),r=document.documentElement;
+ var moon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+ var sun='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+ function cur(){return r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+ function paint(){var d=cur()==='dark';b.innerHTML=d?sun:moon;b.setAttribute('aria-label',d?'Switch to light mode':'Switch to night mode');b.title=d?'Light mode':'Night mode'}
+ b.addEventListener('click',function(){var n=cur()==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('la-theme',n)}catch(e){}paint();window.dispatchEvent(new Event('resize'))});
+ paint();
+})();
 </script>
 </body>
 </html>

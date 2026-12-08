@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { ChevronDown } from "lucide-react"
+import ThemeToggle from "@/components/theme-toggle"
 
 const sections = [
   { label: "Now", id: "now" },
@@ -48,6 +49,8 @@ export default function SiteHeader({ home = false }: { home?: boolean }) {
           <span className="font-display text-lg text-[#141a4d]">Lovely Andeo</span>
         </a>
 
+        <div className="flex items-center gap-2">
+        <ThemeToggle />
         <div ref={ref} className="relative">
           <button
             onClick={() => setOpen(!open)}
@@ -91,6 +94,7 @@ export default function SiteHeader({ home = false }: { home?: boolean }) {
               ))}
             </div>
           )}
+        </div>
         </div>
       </div>
     </header>

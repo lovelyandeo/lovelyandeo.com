@@ -513,7 +513,7 @@ export default function Portfolio() {
                 <Linkedin className="w-4 h-4" /> Message me on LinkedIn
               </a>
               <a
-                href="mailto:lovely.andeo@mail.utoronto.ca"
+                href="mailto:lovelyandeo4@gmail.com"
                 className="inline-flex items-center gap-2 ring-1 ring-[#3a4290] hover:ring-[#f6f1ea] text-[#f6f1ea] px-6 py-3 rounded-full transition-colors"
               >
                 <Mail className="w-4 h-4" /> Email me

@@ -42,7 +42,20 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${crimsonText.variable} ${playfairDisplay.variable} ${fraunces.variable} ${inter.variable} ${mono.variable}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${crimsonText.variable} ${playfairDisplay.variable} ${fraunces.variable} ${inter.variable} ${mono.variable}`}
+    >
+      <head>
+        {/* Apply the saved or device theme before the page paints */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){try{var t=localStorage.getItem('la-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';var r=document.documentElement;if(t==='dark')r.classList.add('dark');r.style.colorScheme=t}catch(e){}})()",
+          }}
+        />
+      </head>
       <body className="font-crimson antialiased">{children}</body>
     </html>
   )

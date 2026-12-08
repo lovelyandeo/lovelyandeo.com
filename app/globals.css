@@ -291,3 +291,21 @@ h3.font-playfair {
   animation: signal 1.8s linear infinite;
 }
 @keyframes fadeUp { from { opacity:0; transform: translateY(6px) } to { opacity:1; transform:none } }
+
+/* Night mode: the desk goes dark, the consoles stay as they are */
+html.dark .bg-desk {
+  background-color: #080b26;
+  background-image: radial-gradient(rgba(154, 166, 255, 0.14) 1.2px, transparent 1.3px);
+}
+html.dark .orbital .text-\[\#141a4d\] { color: #f6f1ea; }
+html.dark .orbital .text-\[\#4a5080\] { color: #aab0dd; }
+html.dark .orbital .text-\[\#2e3566\] { color: #c9cdea; }
+html.dark .orbital .text-\[\#a84a2a\] { color: #e8957e; }
+html.dark .orbital .text-\[\#2d3aa6\] { color: #9aa6ff; }
+html.dark .orbital .bg-\[\#fffdf9\] { background-color: #12175a; }
+html.dark .orbital .border-\[\#e4dccf\] { border-color: #2a3170; }
+html.dark .orbital .hover\:border-\[\#2d3aa6\]:hover { border-color: #9aa6ff; }
+html.dark .orbital .bg-\[\#f6f1ea\]\/85 { background-color: rgba(8, 11, 38, 0.85); }
+html.dark .orbital .ring-\[\#f6f1ea\] { --tw-ring-color: #080b26; }
+html.dark .orbital .bg-\[\#141a4d\] { box-shadow: 0 0 0 1px #2a3170; }
+html.dark .orbital *:focus-visible { outline-color: #9aa6ff; }
