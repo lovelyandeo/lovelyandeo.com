@@ -367,8 +367,8 @@ export default function Portfolio() {
           <div className={`${sub} p-6 sm:p-8 flex flex-col justify-center`}>
             <p className="text-lg text-[#e1e4f5] leading-relaxed mb-5">
               I'm a Space Market Intelligence Analyst at Resonance, working on Space Insider. I analyze the
-              whole space industry, from companies, missions and funding rounds to news and market size, and build forecasts
-              people can act on.
+              whole space industry, from companies, missions, funding rounds, news to market size, then turn it into analysis
+              and forecasts people can act on.
             </p>
             <p className="text-lg text-[#c9cdea] leading-relaxed">
               I also enjoy organizing and creating systems that make everyday life run better.
