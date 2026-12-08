@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import MissionControl from "@/components/mission-control"
 import {
   ArrowRight,
   ArrowUpRight,
@@ -30,6 +31,7 @@ const navItems = [
   { label: "Research", href: "#research" },
   { label: "Leadership", href: "#leadership" },
   { label: "Recognition", href: "#recognition" },
+  { label: "Shop", href: "/shop" },
   { label: "Tools", href: "/tools" },
   { label: "Contact", href: "#contact" },
 ]
@@ -87,31 +89,6 @@ function SectionHeader({ kicker, title, intro }: { kicker?: string; title: strin
       {kicker && <div className="font-mono-x text-xs sm:text-sm text-[#a84a2a] mb-3">{kicker}</div>}
       <h2 className="font-display text-4xl sm:text-5xl text-[#141a4d] mb-4">{title}</h2>
       {intro && <p className="text-base sm:text-lg text-[#4a5080] leading-relaxed">{intro}</p>}
-    </div>
-  )
-}
-
-function OrbitPortrait() {
-  return (
-    <div className="relative w-[300px] h-[300px] sm:w-[420px] sm:h-[420px]">
-      <svg viewBox="0 0 420 420" className="absolute inset-0 w-full h-full" aria-hidden="true">
-        <ellipse cx="210" cy="210" rx="205" ry="88" fill="none" stroke="#e8957e" strokeWidth="1.2" transform="rotate(-24 210 210)" />
-        <circle cx="210" cy="210" r="196" fill="none" stroke="#141a4d" strokeOpacity="0.12" strokeDasharray="2 7" />
-        <g className="animate-orbit">
-          <circle cx="210" cy="14" r="9" fill="#c78b22" />
-        </g>
-        <g className="animate-orbit-slow">
-          <circle cx="406" cy="210" r="6" fill="#2d3aa6" />
-          <circle cx="40" cy="300" r="4" fill="#e8957e" />
-        </g>
-      </svg>
-      <div className="absolute inset-[18%] rounded-full overflow-hidden ring-[6px] ring-[#fffdf9] shadow-[0_20px_50px_-20px_rgba(20,26,77,0.45)]">
-        <img
-          src="/lovely-porthole.jpg"
-          alt="Lovely Andeo in a space station porthole exhibit at the Canada Aviation and Space Museum"
-          className="w-full h-full object-cover"
-        />
-      </div>
     </div>
   )
 }
@@ -177,7 +154,7 @@ export default function Portfolio() {
                   key={label}
                   href={href}
                   className={`text-[15px] transition-colors ${
-                    label === "Tools"
+                    label === "Shop"
                       ? "px-4 py-1.5 rounded-full border border-[#2d3aa6] text-[#2d3aa6] hover:bg-[#2d3aa6] hover:text-white"
                       : "text-[#4a5080] hover:text-[#141a4d]"
                   }`}
@@ -213,64 +190,14 @@ export default function Portfolio() {
         </div>
       </nav>
 
-      {/* Hero */}
-      <section className="relative pt-28 sm:pt-32 pb-16 sm:pb-20 px-5 sm:px-8 overflow-hidden">
+      {/* Hero: mission control */}
+      <section className="relative pt-24 sm:pt-28 pb-16 sm:pb-20 px-4 sm:px-8 overflow-hidden">
         <Sparkles />
         <div className="max-w-6xl mx-auto relative">
-          <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-8 items-center">
-            <div className="order-2 lg:order-1">
-              <div className="font-mono-x text-xs sm:text-sm text-[#a84a2a] mb-5">space economy | aerospace | outreach</div>
-              <h1 className="font-display text-5xl sm:text-7xl leading-[1.02] text-[#141a4d] mb-5">
-                Hi, I'm <span className="italic text-[#2d3aa6]">Lovely</span>
-              </h1>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[#4a5080] mb-6">
-                <span className="text-lg">Space Market Intelligence Analyst at Resonance</span>
-                <span className="flex items-center gap-1.5 text-sm">
-                  <MapPin className="w-4 h-4 text-[#e8957e]" />
-                  Montreal, Canada
-                </span>
-              </div>
-              <p className="text-lg leading-relaxed text-[#2e3566] mb-8 max-w-xl">
-                I track where the space industry is heading. Before that, I built AI for Canadarm3 inspection during my
-                Master's at the University of Toronto, and I founded SEDS Philippines to encourage Filipino students to
-                take up space in the space sector, and to create opportunities for them.
-              </p>
-              <div className="flex flex-wrap items-center gap-3 mb-8">
-                <a
-                  href="#now"
-                  className="inline-flex items-center gap-2 bg-[#2d3aa6] hover:bg-[#232e8a] text-white px-6 py-3 rounded-full transition-colors"
-                >
-                  See my work <ArrowRight className="w-4 h-4" />
-                </a>
-                <a
-                  href="#contact"
-                  className="inline-flex items-center gap-2 border border-[#141a4d]/25 hover:border-[#141a4d] px-6 py-3 rounded-full transition-colors"
-                >
-                  Get in touch
-                </a>
-              </div>
-              <div className="flex gap-2">
-                {[
-                  { label: "LinkedIn", href: LINKEDIN, icon: Linkedin },
-                  { label: "Instagram", href: INSTAGRAM, icon: Instagram },
-                ].map(({ label, href, icon: Icon }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    className="w-10 h-10 rounded-full border border-[#e4dccf] bg-[#fffdf9] flex items-center justify-center text-[#4a5080] hover:text-[#2d3aa6] hover:border-[#2d3aa6] transition-colors"
-                  >
-                    <Icon className="w-4 h-4" />
-                  </a>
-                ))}
-              </div>
-            </div>
-            <div className="order-1 lg:order-2 flex justify-center lg:justify-end">
-              <OrbitPortrait />
-            </div>
-          </div>
+          <MissionControl />
+          <p className="mt-5 text-center font-mono-x text-xs sm:text-sm text-[#4a5080]">
+            Flip a switch, turn the dial or press a button to explore.
+          </p>
         </div>
       </section>
 

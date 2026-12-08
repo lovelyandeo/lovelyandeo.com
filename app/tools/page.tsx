@@ -34,9 +34,12 @@ export default function ToolsPage() {
             </span>
             <span className="hidden sm:block font-display text-lg">Lovely Andeo</span>
           </a>
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-5 sm:gap-6">
             <a href="/" className="text-[15px] text-[#4a5080] hover:text-[#141a4d] transition-colors">
               Home
+            </a>
+            <a href="/shop" className="text-[15px] text-[#4a5080] hover:text-[#141a4d] transition-colors">
+              Shop
             </a>
             <a href="/tools" className="text-[15px] px-4 py-1.5 rounded-full border border-[#2d3aa6] text-[#2d3aa6]">
               Tools
