@@ -290,3 +290,4 @@ h3.font-playfair {
 .animate-signal {
   animation: signal 1.8s linear infinite;
 }
+@keyframes fadeUp { from { opacity:0; transform: translateY(6px) } to { opacity:1; transform:none } }

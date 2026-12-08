@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import MissionControl from "@/components/mission-control"
 import SiteHeader from "@/components/site-header"
 import { Cable, Led, Panel, meta, screen, screenGrid, sub, tag } from "@/components/console"
-import { ArrowUpRight, Award, ChevronUp, Instagram, Linkedin, Mail, Sparkle, Users } from "lucide-react"
+import { ArrowUpRight, Award, ChevronLeft, ChevronRight, ChevronUp, Instagram, Linkedin, Mail, Sparkle, Users } from "lucide-react"
 
 // Mission control palette
 // paper #f6f1ea · console #141a4d · module #1b2260 · screen #0b0f2e · rim #222a68 · line #2a3170 / #3a4290
@@ -14,10 +14,37 @@ const LINKEDIN = "https://www.linkedin.com/in/lovely-a-17b889206/"
 const INSTAGRAM = "https://www.instagram.com/thlvely/"
 
 const milestones = [
-  { date: "Apr 2021", text: "Founded SEDS Philippines, the country's first nationwide student space organization" },
-  { date: "Jun 2024", text: "BS Physics, Magna Cum Laude, UP Diliman" },
-  { date: "Oct 2026", text: "Completed my MASc in Aerospace Science and Engineering, University of Toronto" },
-  { date: "Nov 2026", text: "Joined Resonance as a Space Market Intelligence Analyst" },
+  {
+    date: "Apr 2021",
+    short: "Founded SEDS Philippines",
+    title: "Founded SEDS Philippines",
+    text: "Started the Philippines' first nationwide student space organization, to encourage Filipino students to take up space in the space sector and create opportunities for them.",
+  },
+  {
+    date: "Jun 2024",
+    short: "BS Physics, UP Diliman",
+    title: "BS Physics, Magna Cum Laude",
+    text: "Graduated from the National Institute of Physics, UP Diliman, with the Gawad Tsanselor award and undergraduate research in machine learning and space situational awareness.",
+  },
+  {
+    date: "Oct 2026",
+    short: "MASc, University of Toronto",
+    title: "MASc in Aerospace Science and Engineering",
+    text: "Completed my master's at the University of Toronto, building an anomaly detection pipeline for Canadarm3 inspection at TRAILab with Prof. Steven Waslander.",
+  },
+  {
+    date: "Nov 2026",
+    short: "Joined Resonance",
+    title: "Space Market Intelligence Analyst, Resonance",
+    text: "Researching the companies, funding rounds and partnerships shaping the space industry for Space Insider.",
+  },
+]
+
+const sedsPhotos = [
+  { src: "/seds/seds-4.jpg", caption: "Opening remarks, SEDSPH Upskill Groups" },
+  { src: "/seds/seds-1.jpg", caption: "Upskill Groups culminating event" },
+  { src: "/seds/seds-2.jpg", caption: "Closing remarks, SEDSPH Career and Space Talk" },
+  { src: "/seds/seds-3.jpg", caption: "Career and Space Talk" },
 ]
 
 const research = [
@@ -78,6 +105,212 @@ function Sparkles() {
         <circle key={i} cx={`${x}%`} cy={`${y}%`} r={r} fill={i % 3 === 0 ? "#c78b22" : "#141a4d"} opacity={i % 3 === 0 ? 0.7 : 0.18} />
       ))}
     </svg>
+  )
+}
+
+const arrowBtn =
+  "w-10 h-10 rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] text-[#c9cdea] hover:ring-[#f2b64a] hover:text-[#f6f1ea] flex items-center justify-center transition-colors"
+
+function Dots({ count, active, onPick, label }: { count: number; active: number; onPick: (i: number) => void; label: string }) {
+  return (
+    <div className="flex items-center gap-2">
+      {Array.from({ length: count }).map((_, i) => (
+        <button
+          key={i}
+          onClick={() => onPick(i)}
+          aria-label={`${label} ${i + 1}`}
+          aria-current={i === active}
+          className={`h-2 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-[#f2b64a]" : "w-2 bg-[#3a4290] hover:bg-[#8f97cf]"}`}
+        />
+      ))}
+    </div>
+  )
+}
+
+function MissionTimeline() {
+  const [sel, setSel] = useState(milestones.length - 1)
+  const m = milestones[sel]
+  const fill = milestones.length > 1 ? (sel / (milestones.length - 1)) * 100 : 0
+  return (
+    <div className={`${sub} mt-5 p-5 sm:p-7`}>
+      <div className="flex items-center justify-between mb-5">
+        <div className={`${meta} uppercase tracking-[0.14em] text-[11px] sm:text-xs`}>mission timeline</div>
+        <div className={`${meta} text-[11px] sm:text-xs`}>select a milestone</div>
+      </div>
+      <div className="relative">
+        {/* track */}
+        <span className="absolute left-[12.5%] right-[12.5%] top-[19px] border-t border-dashed border-[#3a4290]" aria-hidden="true" />
+        <span
+          className="absolute left-[12.5%] top-[18px] h-[3px] bg-[#e8957e] rounded-full transition-[width] duration-500"
+          style={{ width: `${fill * 0.75}%` }}
+          aria-hidden="true"
+        />
+        <ol className="relative grid grid-cols-4">
+          {milestones.map((x, i) => {
+            const active = i === sel
+            const reached = i <= sel
+            return (
+              <li key={x.date} className="flex justify-center">
+                <button
+                  onClick={() => setSel(i)}
+                  aria-pressed={active}
+                  className="group flex flex-col items-center text-center px-1 focus:outline-none"
+                >
+                  <span
+                    className={`w-10 h-10 rounded-full flex items-center justify-center ring-2 transition-all duration-300 ${
+                      active
+                        ? "bg-[#0b0f2e] ring-[#f2b64a] scale-110 shadow-[0_0_14px_rgba(242,182,74,0.45)]"
+                        : reached
+                          ? "bg-[#0b0f2e] ring-[#e8957e] group-hover:ring-[#f2b64a]"
+                          : "bg-[#0b0f2e] ring-[#3a4290] group-hover:ring-[#8f97cf]"
+                    } group-focus-visible:ring-[#f2b64a]`}
+                  >
+                    <Led on={reached} blink={active} />
+                  </span>
+                  <span className={`mt-2 font-mono-x text-xs sm:text-sm transition-colors ${active ? "text-[#f2b64a]" : "text-[#e8957e]"}`}>
+                    {x.date}
+                  </span>
+                  <span
+                    className={`hidden sm:block mt-1 text-sm leading-snug max-w-[12rem] transition-colors ${
+                      active ? "text-[#f6f1ea]" : "text-[#8f97cf] group-hover:text-[#c9cdea]"
+                    }`}
+                  >
+                    {x.short}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      </div>
+      {/* readout */}
+      <div className={`${screen} mt-6 p-5 sm:p-7`} style={screenGrid}>
+        <div key={sel} className="relative animate-[fadeUp_0.4s_ease-out]">
+          <div className="flex items-center gap-2 font-mono-x text-xs text-[#9aa6ff] mb-2">
+            <Led /> readout | {m.date}
+          </div>
+          <h3 className="font-display text-2xl sm:text-3xl text-[#f6f1ea] mb-2 leading-snug">{m.title}</h3>
+          <p className="text-[#c9cdea] leading-relaxed max-w-3xl">{m.text}</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function ResearchSlides() {
+  const [i, setI] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const n = research.length
+  const go = (d: number) => setI((v) => (v + d + n) % n)
+  useEffect(() => {
+    if (paused) return
+    const t = setTimeout(() => setI((v) => (v + 1) % n), 7000)
+    return () => clearTimeout(t)
+  }, [i, paused, n])
+  return (
+    <div
+      className={`${screen} p-6 sm:p-10`}
+      style={screenGrid}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div className="relative grid">
+        {research.map((p, k) => {
+          const on = k === i
+          return (
+            <article
+              key={p.title}
+              aria-hidden={!on}
+              className={`[grid-area:1/1] flex flex-col transition-all duration-700 ease-out ${
+                on ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3 pointer-events-none"
+              }`}
+            >
+              <div className="flex flex-wrap items-center gap-3 mb-4">
+                <span className="text-xs px-3 py-1 rounded-full bg-[#9aa6ff] text-[#0b0f2e]">{p.label}</span>
+                <span className={meta}>{p.when}</span>
+              </div>
+              <h3 className="font-display text-[#f6f1ea] mb-3 leading-snug text-3xl sm:text-4xl max-w-3xl">{p.title}</h3>
+              <p className="text-[#c9cdea] leading-relaxed mb-4 text-lg max-w-3xl">{p.text}</p>
+              <div className="text-sm text-[#e8957e] mb-5">{p.where}</div>
+              <div className="flex flex-wrap gap-2 mt-auto">
+                {p.tags.map((t) => (
+                  <span key={t} className={tag}>
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </article>
+          )
+        })}
+      </div>
+      <div className="relative mt-8 pt-5 border-t border-dashed border-[#2a3170] flex items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <span className="font-mono-x text-sm text-[#8f97cf]">
+            {String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
+          </span>
+          <Dots count={n} active={i} onPick={setI} label="Show study" />
+        </div>
+        <div className="flex gap-2">
+          <button onClick={() => go(-1)} aria-label="Previous study" className={arrowBtn}>
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button onClick={() => go(1)} aria-label="Next study" className={arrowBtn}>
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function SedsSlides() {
+  const [i, setI] = useState(0)
+  const n = sedsPhotos.length
+  const go = (d: number) => setI((v) => (v + d + n) % n)
+  return (
+    <div className="lg:m-4 flex flex-col">
+      <div className="relative aspect-[3/2] lg:aspect-auto lg:flex-1 lg:min-h-[320px] lg:rounded-xl overflow-hidden ring-[6px] ring-[#222a68] bg-[#0b0f2e]">
+        <button onClick={() => go(1)} aria-label="Show next photo" className="absolute inset-0 w-full h-full cursor-pointer group">
+          {sedsPhotos.map((p, k) => (
+            <img
+              key={p.src}
+              src={p.src}
+              alt={p.caption}
+              loading={k === 0 ? "eager" : "lazy"}
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${k === i ? "opacity-100" : "opacity-0"}`}
+            />
+          ))}
+          <span className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0b0f2e]/90 to-transparent" />
+          <span className="absolute left-4 bottom-3 right-24 text-left text-sm text-[#f6f1ea]">{sedsPhotos[i].caption}</span>
+          <span className="absolute right-4 bottom-3 font-mono-x text-xs text-[#c9cdea]">
+            {i + 1} / {n}
+          </span>
+        </button>
+        <button onClick={() => go(-1)} aria-label="Previous photo" className={`${arrowBtn} absolute left-3 top-1/2 -translate-y-1/2 bg-[#0b0f2e]/80`}>
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+        <button onClick={() => go(1)} aria-label="Next photo" className={`${arrowBtn} absolute right-3 top-1/2 -translate-y-1/2 bg-[#0b0f2e]/80`}>
+          <ChevronRight className="w-5 h-5" />
+        </button>
+      </div>
+      <div className="grid grid-cols-4 gap-2 p-4 lg:p-0 lg:pt-3">
+        {sedsPhotos.map((p, k) => (
+          <button
+            key={p.src}
+            onClick={() => setI(k)}
+            aria-label={`Show photo ${k + 1}`}
+            aria-current={k === i}
+            className={`aspect-[3/2] rounded-md overflow-hidden ring-2 transition-all ${
+              k === i ? "ring-[#f2b64a] opacity-100" : "ring-transparent opacity-50 hover:opacity-90"
+            }`}
+          >
+            <img src={p.src} alt="" loading="lazy" className="w-full h-full object-cover" />
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }
 
@@ -142,24 +375,7 @@ export default function Portfolio() {
           </div>
         </div>
 
-        <div className={`${sub} mt-5 p-5 sm:p-7`}>
-          <div className={`${meta} uppercase tracking-[0.14em] text-[11px] sm:text-xs mb-5`}>mission timeline</div>
-          <ol className="relative grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8 ml-1 lg:ml-0 border-l lg:border-l-0 border-dashed border-[#3a4290]">
-            <span className="hidden lg:block absolute left-0 right-0 top-[5px] border-t border-dashed border-[#3a4290]" aria-hidden="true" />
-            {milestones.map((m, i) => {
-              const latest = i === milestones.length - 1
-              return (
-                <li key={m.date} className="relative pl-6 lg:pl-0 lg:pt-7">
-                  <span className="absolute -left-[6px] top-1 lg:left-0 lg:top-0">
-                    <Led on={latest} blink={latest} />
-                  </span>
-                  <div className="font-mono-x text-sm text-[#e8957e] mb-1">{m.date}</div>
-                  <div className="text-[#e1e4f5] leading-snug lg:pr-4">{m.text}</div>
-                </li>
-              )
-            })}
-          </ol>
-        </div>
+        <MissionTimeline />
       </Panel>
 
       <Cable />
@@ -172,34 +388,7 @@ export default function Portfolio() {
         title="Research"
         intro="AI and space technology, from robotic inspection in orbit to reading the Earth from satellite data."
       >
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {research.map((p, i) => (
-            <article
-              key={p.title}
-              className={`${i === 0 ? `${screen} lg:col-span-2 p-6 sm:p-10` : `${sub} p-6 sm:p-7`} flex flex-col`}
-              style={i === 0 ? screenGrid : undefined}
-            >
-              <div className="relative flex flex-wrap items-center gap-3 mb-4">
-                <span className={`text-xs px-3 py-1 rounded-full ${i === 0 ? "bg-[#9aa6ff] text-[#0b0f2e]" : "bg-[#0b0f2e] text-[#c9cdea]"}`}>
-                  {p.label}
-                </span>
-                <span className={meta}>{p.when}</span>
-              </div>
-              <h3 className={`relative font-display text-[#f6f1ea] mb-3 leading-snug ${i === 0 ? "text-3xl sm:text-4xl" : "text-2xl"}`}>
-                {p.title}
-              </h3>
-              <p className={`relative text-[#c9cdea] leading-relaxed mb-4 ${i === 0 ? "text-lg max-w-3xl" : ""}`}>{p.text}</p>
-              <div className="relative text-sm text-[#e8957e] mb-5">{p.where}</div>
-              <div className="relative flex flex-wrap gap-2 mt-auto">
-                {p.tags.map((t) => (
-                  <span key={t} className={tag}>
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </article>
-          ))}
-        </div>
+        <ResearchSlides />
       </Panel>
 
       <Cable />
@@ -245,9 +434,7 @@ export default function Portfolio() {
               </a>
             </div>
           </div>
-          <div className="relative min-h-[260px] lg:m-4 lg:rounded-xl overflow-hidden ring-[6px] ring-[#222a68]">
-            <img src="/sedsph.JPG" alt="SEDS Philippines members" className="absolute inset-0 w-full h-full object-cover" />
-          </div>
+          <SedsSlides />
         </article>
       </Panel>
 
@@ -257,10 +444,14 @@ export default function Portfolio() {
       <Panel id="recognition" label="recognition" status="3 honours" title="Honours and awards">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {awards.map((a) => (
-            <div key={a.name} className={`${sub} p-6 sm:p-7`}>
+            <div
+              key={a.name}
+              tabIndex={0}
+              className={`group ${sub} p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1 hover:ring-2 hover:ring-[#f2b64a] hover:bg-[#232b75] hover:shadow-[0_12px_30px_-8px_rgba(242,182,74,0.35)] focus-visible:-translate-y-1 focus-visible:ring-2 focus-visible:ring-[#f2b64a] focus:outline-none`}
+            >
               <div className="relative w-14 h-14 mb-5">
-                <span className="absolute inset-0 rounded-full bg-[#c78b22]/20" />
-                <span className="absolute -inset-1.5 rounded-full border border-dashed border-[#c78b22]/60" />
+                <span className="absolute inset-0 rounded-full bg-[#c78b22]/20 transition-all duration-300 group-hover:bg-[#c78b22]/40 group-hover:shadow-[0_0_18px_rgba(242,182,74,0.6)]" />
+                <span className="absolute -inset-1.5 rounded-full border border-dashed border-[#c78b22]/60 transition-transform duration-700 group-hover:rotate-90" />
                 <Award className="absolute inset-0 m-auto w-6 h-6 text-[#f2b64a]" />
               </div>
               <h3 className="font-display text-xl text-[#f6f1ea] mb-1.5 leading-snug">{a.name}</h3>
