@@ -9,6 +9,9 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  async rewrites() {
+    return [{ source: '/tools/money-plan', destination: '/tools/money-plan/index.html' }]
+  },
 }
 
 export default nextConfig

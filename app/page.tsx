@@ -33,6 +33,13 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
 
+// Navigation links (Tools opens its own page)
+const navItems = [
+  ...["Updates", "Research", "Outreach", "Interests"].map((label) => ({ label, href: `#${label.toLowerCase()}` })),
+  { label: "Tools", href: "/tools" },
+  { label: "Contact", href: "#contact" },
+]
+
 // Recent updates/ventures
 const recentUpdates = [
   {
@@ -307,10 +314,10 @@ export default function Portfolio() {
 
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center space-x-8">
-              {["Updates", "Research", "Outreach", "Interests", "Contact"].map((item) => (
+              {navItems.map(({ label: item, href }) => (
                 <a
                   key={item}
-                  href={`#${item.toLowerCase()}`}
+                  href={href}
                   className="text-[#FEFCF9] dark:text-[#2C3E50] hover:text-[#8B5A3C] transition-colors duration-200 font-crimson relative group"
                 >
                   {item}
@@ -346,10 +353,10 @@ export default function Portfolio() {
           {/* Mobile Menu */}
           {mobileMenuOpen && (
             <div className="md:hidden pb-4 border-t border-[#8B5A3C]/20">
-              {["Updates", "Research", "Outreach", "Interests", "Contact"].map((item) => (
+              {navItems.map(({ label: item, href }) => (
                 <a
                   key={item}
-                  href={`#${item.toLowerCase()}`}
+                  href={href}
                   className="block py-2 text-[#FEFCF9] dark:text-[#2C3E50] hover:text-[#8B5A3C] transition-colors duration-200"
                   onClick={() => setMobileMenuOpen(false)}
                 >
