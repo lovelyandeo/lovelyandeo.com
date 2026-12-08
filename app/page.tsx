@@ -34,17 +34,10 @@ const navItems = [
   { label: "Contact", href: "#contact" },
 ]
 
-const facts = [
-  ["MASc", "Aerospace, University of Toronto"],
-  ["Magna Cum Laude", "BS Physics, UP Diliman"],
-  ["1,000+", "students reached by SEDS Philippines"],
-  ["Gawad Tsanselor", "UP Diliman's highest student award"],
-]
-
 const milestones = [
   { date: "Nov 2026", text: "Joined Resonance as a Space Market Intelligence Analyst" },
   { date: "Oct 2026", text: "Completed my MASc in Aerospace Science and Engineering, University of Toronto" },
-  { date: "Jun 2024", text: "BS Physics, Magna Cum Laude, and the Gawad Tsanselor award, UP Diliman" },
+  { date: "Jun 2024", text: "BS Physics, Magna Cum Laude, UP Diliman" },
   { date: "Apr 2021", text: "Founded SEDS Philippines, the country's first nationwide student space organization" },
 ]
 
@@ -76,11 +69,6 @@ const research = [
 ]
 
 const awards = [
-  {
-    name: "Gawad Tsanselor para sa Natatanging Mag-aaral",
-    by: "University of the Philippines Diliman · 2024",
-    text: "The university's highest honour for students, recognising academic excellence, leadership and service.",
-  },
   {
     name: "Magna Cum Laude, BS Physics",
     by: "University of the Philippines Diliman · 2024",
@@ -123,9 +111,9 @@ function OrbitPortrait() {
       </svg>
       <div className="absolute inset-[18%] rounded-full overflow-hidden ring-[6px] ring-[#fffdf9] shadow-[0_20px_50px_-20px_rgba(20,26,77,0.45)]">
         <img
-          src="/lovely-graduation.jpg"
-          alt="Lovely Andeo holding her University of Toronto Master of Applied Science diploma"
-          className="w-full h-full object-cover object-[60%_38%] scale-[1.6] origin-[60%_38%]"
+          src="/lovely-portrait.jpg"
+          alt="Portrait of Lovely Andeo"
+          className="w-full h-full object-cover"
         />
       </div>
     </div>
@@ -243,7 +231,7 @@ export default function Portfolio() {
                 <span className="text-lg">Space Market Intelligence Analyst at Resonance</span>
                 <span className="flex items-center gap-1.5 text-sm">
                   <MapPin className="w-4 h-4 text-[#e8957e]" />
-                  Toronto, Canada
+                  Montreal, Canada
                 </span>
               </div>
               <p className="text-lg leading-relaxed text-[#2e3566] mb-8 max-w-xl">
@@ -287,23 +275,6 @@ export default function Portfolio() {
               <OrbitPortrait />
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Credentials strip */}
-      <section className="px-5 sm:px-8">
-        <div className="max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 border-y border-[#e4dccf]">
-          {facts.map(([big, small], i) => (
-            <div
-              key={i}
-              className={`py-6 px-4 border-[#e4dccf] ${i % 2 ? "border-l" : ""} ${i === 2 ? "lg:border-l" : ""} ${
-                i > 1 ? "border-t lg:border-t-0" : ""
-              }`}
-            >
-              <div className="font-display text-2xl sm:text-3xl text-[#2d3aa6] leading-tight">{big}</div>
-              <div className="text-sm text-[#4a5080] mt-1">{small}</div>
-            </div>
-          ))}
         </div>
       </section>
 
@@ -456,7 +427,7 @@ export default function Portfolio() {
               </p>
             </div>
             <a
-              href="https://spacegeneration.org/epd"
+              href="https://spacegeneration.org/"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-full border border-[#e4dccf] text-[#2e3566] hover:border-[#2d3aa6] hover:text-[#2d3aa6] transition-colors self-start sm:self-center"
@@ -472,7 +443,7 @@ export default function Portfolio() {
       <section id="recognition" className="py-20 sm:py-24 px-5 sm:px-8 bg-[#efe7dc] scroll-mt-16">
         <div className="max-w-6xl mx-auto">
           <SectionHeader n="04" kicker="recognition" title="Honours and awards" />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl">
             {awards.map((a, i) => (
               <div key={i} className="bg-[#fffdf9] border border-[#e4dccf] rounded-2xl p-6 sm:p-7">
                 <div className="relative w-14 h-14 mb-5">

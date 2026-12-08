@@ -10,7 +10,7 @@
 <meta property="og:description" content="Free budgeting, savings and investing planner. Add your income and spending, see when your savings goals are done, then plan your investments. Your numbers stay in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lovelyandeo.com/tools/money-plan">
-<meta name="theme-color" content="#2d3aa6">
+<meta name="theme-color" content="#f6f1ea">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -136,8 +136,6 @@ textarea{width:100%;min-height:110px;font:13px ui-monospace,monospace;background
 details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--b)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;max-width:calc(100% - 32px);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
 .toast:empty{display:none}
-.crumb{display:inline-block;margin:-10px 0 12px;color:rgba(255,255,255,.8);font-size:14px;font-weight:500;text-decoration:none}
-.crumb:hover{color:#fff;text-decoration:underline}
 [hidden]{display:none!important}
 @media(max-width:760px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}}
@@ -145,10 +143,35 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 @media(prefers-reduced-motion:no-preference){.bar .t i{transition:width .4s ease}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:light-dark(#f6f1ea,#0a0d33);--card:light-dark(#fffdf9,#12175a);--field:light-dark(#fbf7f1,#0d1247);--ink:light-dark(#141a4d,#f6e6e8);--mut:light-dark(#4a5080,#b9b3d6);--rule:light-dark(#e4dccf,#283079);--hero:#141a4d}
+h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;font-weight:500;letter-spacing:-.02em}
+.hero::before{content:"";position:absolute;right:-170px;top:-170px;width:520px;height:520px;border-radius:50%;border:1px solid #2d3aa6;pointer-events:none}
+.hero::after{content:"";position:absolute;right:-90px;top:-90px;width:360px;height:360px;border-radius:50%;border:1px dashed #2d3aa6;pointer-events:none}
+.hero>.wrap{position:relative;z-index:1}
+.kick{font:400 13px/1 "JetBrains Mono",ui-monospace,monospace;color:#e8957e;margin:0 0 14px;letter-spacing:.02em}
+.site{background:var(--bg);border-bottom:1px solid var(--rule)}
+.site .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.site .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font:500 18px Fraunces,Georgia,serif}
+.site .lg{position:relative;width:40px;height:40px;border-radius:50%;background:#141a4d;color:#f6f1ea;display:grid;place-items:center}
+.site .lg::after{content:"";position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:#c78b22;box-shadow:0 0 0 2px var(--bg)}
+.site .lk{display:flex;gap:22px;align-items:center}
+.site .lk a{color:var(--mut);text-decoration:none;font-size:15px}
+.site .lk a:hover{color:var(--ink)}
+.site .lk a.on{color:var(--b);border:1px solid var(--b);border-radius:999px;padding:6px 16px}
+.site .lk a.on:hover{background:var(--b);color:var(--bg)}
+@media(max-width:480px){.site .nm{display:none}}
+</style>
 </head>
 <body>
+<div class="site"><div class="wrap">
+  <a class="brand" href="/" aria-label="Lovely Andeo, home"><span class="lg">LA</span><span class="nm">Lovely Andeo</span></a>
+  <div class="lk"><a href="/">Home</a><a class="on" href="/tools">Tools</a></div>
+</div></div>
 <header class="hero"><div class="wrap">
-  <a class="crumb" href="/tools">← Lovely Andeo · Tools</a>
+  <p class="kick">tools · personal finance</p>
   <h1 id="headline">Your money plan</h1>
   <p id="sub">Budget every pay, build your savings, then grow your investments.</p>
   <div class="strip" id="strip"></div>
