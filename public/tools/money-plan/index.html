@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Budget, Save, Invest · Lovely Andeo</title>
+<title>Budget, Save, Invest | Lovely Andeo</title>
 <meta name="description" content="Free budgeting, savings and investing planner. Add your income and spending, see when your savings goals are done, then plan your investments. Your numbers stay in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232d3aa6'/%3E%3Ccircle cx='26' cy='30' r='12' fill='%23c78b22'/%3E%3Ccircle cx='44' cy='30' r='5' fill='%23fff'/%3E%3C/svg%3E">
-<meta property="og:title" content="Budget, Save, Invest · Lovely Andeo">
+<meta property="og:title" content="Budget, Save, Invest | Lovely Andeo">
 <meta property="og:description" content="Free budgeting, savings and investing planner. Add your income and spending, see when your savings goals are done, then plan your investments. Your numbers stay in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lovelyandeo.com/tools/money-plan">
@@ -171,7 +171,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
   <div class="lk"><a href="/">Home</a><a class="on" href="/tools">Tools</a></div>
 </div></div>
 <header class="hero"><div class="wrap">
-  <p class="kick">tools · personal finance</p>
+  <p class="kick">tools | personal finance</p>
   <h1 id="headline">Your money plan</h1>
   <p id="sub">Budget every pay, build your savings, then grow your investments.</p>
   <div class="strip" id="strip"></div>
@@ -401,7 +401,7 @@ function out(){
  const segs=[...shade(needs,'navy'),...shade(wants,'sky')].map(({e,c})=>({id:e.id,name:e.name,v:num(e.amt),c}));
  if(pCap>0)segs.push({id:'',name:'Savings',v:pCap,c:'var(--b)',sav:true});
  const denom=Math.max(pInc,segs.reduce((a,x)=>a+x.v,0),1);
- window._dn={items:segs.map(x=>({name:x.name,c:x.c,big:fmt(x.v),sub:`${pct(x.v/denom)}% of pay · ${W[2]}`})),def:pInc>0?{name:'Savings rate',c:cap>=0?'var(--b)':'var(--coral)',big:pct(rate)+'%',sub:`${pct(need/inc)}% needs · ${pct(want/inc)}% wants`}:{name:'Add your pay',c:'var(--mut)',big:'–',sub:'to see the split'}};
+ window._dn={items:segs.map(x=>({name:x.name,c:x.c,big:fmt(x.v),sub:`${pct(x.v/denom)}% of pay | ${W[2]}`})),def:pInc>0?{name:'Savings rate',c:cap>=0?'var(--b)':'var(--coral)',big:pct(rate)+'%',sub:`${pct(need/inc)}% needs | ${pct(want/inc)}% wants`}:{name:'Add your pay',c:'var(--mut)',big:'–',sub:'to see the split'}};
  $('bTop').innerHTML=`<div class="mut small">Left to save ${W[1]}</div><div class="big ${cap>=0?'':'neg'}">${fmt(pCap)}</div><p class="small">${cap>=0?`That is a <b>${pct(rate)}% savings rate</b>, or ${P===1?'':`about ${fmt(cap)} a month and `}${fmt(cap*12)} a year.`:`You are ${fmt(-pCap)} short ${W[1]}. Trim wants first.`}${cap>0?' <a class="lnk" href="#save">See it go into your savings goals</a>':''}</p>`;
  $('bBars').innerHTML=segs.map((x,i)=>`<div class="bar" data-i="${i}" data-id="${x.id}" title="${x.sav?'':'Click to edit'}"><span>${x.sav?'<b>Savings</b>':esc(x.name)}</span><div class="t"><i style="width:${x.v/denom*100}%;background:${x.c}"></i></div><span class="v">${x.sav?'<b>'+fmt(x.v)+'</b>':fmt(x.v)}</span></div>`).join('')+`<div class="legend" style="margin-top:8px"><span class="leg" style="--c:var(--navy)">Needs ${pct(need/Math.max(inc,1))}%</span><span class="leg" style="--c:var(--sky)">Wants ${pct(want/Math.max(inc,1))}%</span><span class="leg" style="--c:var(--b)">Savings ${pct(Math.max(0,cap)/Math.max(inc,1))}%</span></div>`;
  $('bNote').innerHTML=`<p class="note">${inc<=0?'Add your income to start.':rate>=0.2?`You beat the common 50/30/20 guide (50% needs, 30% wants, 20% savings).`:`The common 50/30/20 guide aims for at least 20% to savings, ${fmt(pInc*0.2)} ${W[2]} here.`}${need/Math.max(inc,1)>0.5?' Needs are above 50% of pay.':''}</p><p class="mut small">Hover the chart or a row to see each amount; click a row to edit it.</p>`;
@@ -466,7 +466,7 @@ function out(){
   const step=Wd<520?10:5;Pt.forEach((p,i)=>{if(p.y%step===0)svg+=`<text x="${x(i)}" y="${H-6}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${p.y===0?'Start':'Yr '+p.y}</text>`});
   svg+=`<line class="xh" y1="${T}" y2="${T+ih}" stroke="var(--ink)" stroke-opacity=".35" style="visibility:hidden"/><g class="dots"></g>`;
   iC._h={xs:Pt.map((p,i)=>x(i)),dots:i=>[[y(Pt[i].con),'var(--sky)'],[y(Pt[i].bal),'var(--b)']],
-   tip:i=>{const p=Pt[i];return `<b>${p.y===0?'Start':`Year ${p.y} · ${y0+p.y}`}</b>${tipRow('var(--b)','Worth',fmt(p.bal))}${tipRow('var(--sky)','You put in',fmt(p.con))}${tipRow('','Growth',fmt(p.bal-p.con))}${pj.fi>0?`<div class="tt"><span>Of FI target</span><span>${Math.min(100,Math.round(p.bal/pj.fi*100))}%</span></div>`:''}`}};
+   tip:i=>{const p=Pt[i];return `<b>${p.y===0?'Start':`Year ${p.y} | ${y0+p.y}`}</b>${tipRow('var(--b)','Worth',fmt(p.bal))}${tipRow('var(--sky)','You put in',fmt(p.con))}${tipRow('','Growth',fmt(p.bal-p.con))}${pj.fi>0?`<div class="tt"><span>Of FI target</span><span>${Math.min(100,Math.round(p.bal/pj.fi*100))}%</span></div>`:''}`}};
   return svg});
 }
 
@@ -518,7 +518,7 @@ function buildPdf(){
  // header band
  fill([45,58,166]);doc.rect(0,0,PW,96,'F');fill([30,38,120]);doc.circle(PW-30,-10,95,'F');fill(C.salmon);doc.setGState&&doc.setGState(new doc.GState({opacity:.55}));doc.circle(PW-170,74,22,'F');doc.setGState&&doc.setGState(new doc.GState({opacity:1}));
  fill(C.gold);doc.circle(PW-92,52,18,'F');fill(C.white);doc.circle(PW-62,52,8,'F');
- col(C.white);font('bold',24);tx('My money plan',M,50);font('normal',11);col([225,229,255]);tx('Budget, savings and investing plan · '+today,M,70);
+ col(C.white);font('bold',24);tx('My money plan',M,50);font('normal',11);col([225,229,255]);tx('Budget, savings and investing plan | '+today,M,70);
  const head=cap<=0?'Spending is higher than pay':doneYM?`Savings done by ${mLabel(doneYM)}, then invest ${pf(pj.monthly)} a month`:'Money plan';
  
  y=120;

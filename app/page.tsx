@@ -71,24 +71,20 @@ const research = [
 const awards = [
   {
     name: "Magna Cum Laude, BS Physics",
-    by: "University of the Philippines Diliman · 2024",
+    by: "University of the Philippines Diliman | 2024",
     text: "Graduated with high honours from the National Institute of Physics.",
   },
   {
     name: "Angelo King Scholarship",
-    by: "Angelo King Foundation · 2021",
+    by: "Angelo King Foundation | 2021",
     text: "Merit scholarship supporting my undergraduate studies.",
   },
 ]
 
-function SectionHeader({ n, kicker, title, intro }: { n: string; kicker: string; title: string; intro?: string }) {
+function SectionHeader({ kicker, title, intro }: { kicker?: string; title: string; intro?: string }) {
   return (
     <div className="mb-10 md:mb-14 max-w-3xl">
-      <div className="font-mono-x text-xs sm:text-sm text-[#a84a2a] mb-3 flex items-center gap-3">
-        <span>{n}</span>
-        <span className="h-px w-10 bg-[#e8957e]" />
-        <span>{kicker}</span>
-      </div>
+      {kicker && <div className="font-mono-x text-xs sm:text-sm text-[#a84a2a] mb-3">{kicker}</div>}
       <h2 className="font-display text-4xl sm:text-5xl text-[#141a4d] mb-4">{title}</h2>
       {intro && <p className="text-base sm:text-lg text-[#4a5080] leading-relaxed">{intro}</p>}
     </div>
@@ -223,7 +219,7 @@ export default function Portfolio() {
         <div className="max-w-6xl mx-auto relative">
           <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-8 items-center">
             <div className="order-2 lg:order-1">
-              <div className="font-mono-x text-xs sm:text-sm text-[#a84a2a] mb-5">space economy · aerospace · outreach</div>
+              <div className="font-mono-x text-xs sm:text-sm text-[#a84a2a] mb-5">space economy | aerospace | outreach</div>
               <h1 className="font-display text-5xl sm:text-7xl leading-[1.02] text-[#141a4d] mb-5">
                 Hi, I'm <span className="italic text-[#2d3aa6]">Lovely</span>
               </h1>
@@ -280,39 +276,46 @@ export default function Portfolio() {
 
       {/* Now */}
       <section id="now" className="py-20 sm:py-24 px-5 sm:px-8 scroll-mt-16">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-10 lg:gap-16 items-start">
-          <div className="relative">
-            <div className="absolute -top-4 -left-4 w-24 h-24 rounded-full border border-dashed border-[#e8957e]" aria-hidden="true" />
-            <img
-              src="/lovely-aviation.jpg"
-              alt="Lovely Andeo at an aerospace museum, in front of a Canadian delta-wing aircraft"
-              className="relative w-full max-w-md mx-auto lg:mx-0 aspect-[4/5] object-cover object-[50%_45%] rounded-2xl"
-            />
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-10 lg:gap-16 items-center">
+            <div className="relative">
+              <div className="absolute -top-4 -left-4 w-24 h-24 rounded-full border border-dashed border-[#e8957e]" aria-hidden="true" />
+              <img
+                src="/lovely-aviation.jpg"
+                alt="Lovely Andeo at an aerospace museum, in front of a Canadian delta-wing aircraft"
+                className="relative w-full max-w-md mx-auto lg:mx-0 aspect-square object-cover object-[50%_60%] rounded-2xl"
+              />
+            </div>
+            <div>
+              <SectionHeader kicker="now" title="Making sense of the space economy" />
+              <p className="text-lg text-[#2e3566] leading-relaxed mb-5">
+                I'm a Space Market Intelligence Analyst at Resonance, working on Space Insider. I research the companies,
+                funding rounds and partnerships shaping the space industry, and turn them into analysis people can act on.
+              </p>
+              <p className="text-lg text-[#2e3566] leading-relaxed">
+                My background spans physics, AI and space robotics, so I like getting into the technical detail behind
+                the headlines.
+              </p>
+            </div>
           </div>
-          <div>
-            <SectionHeader n="01" kicker="now" title="Making sense of the space economy" />
-            <p className="text-lg text-[#2e3566] leading-relaxed mb-5">
-              I'm a Space Market Intelligence Analyst at Resonance, working on Space Insider. I research the companies,
-              funding rounds and partnerships shaping the space industry, and turn them into analysis people can act on.
-            </p>
-            <p className="text-lg text-[#2e3566] leading-relaxed mb-10">
-              My background spans physics, AI and space robotics, so I like getting into the technical detail behind
-              the headlines.
-            </p>
-            <ol className="relative border-l border-dashed border-[#e8957e] ml-2 space-y-6">
-              {milestones.map((m, i) => (
-                <li key={i} className="pl-7 relative">
+
+          <ol className="relative mt-16 lg:mt-20 grid grid-cols-1 lg:grid-cols-4 gap-7 lg:gap-8 ml-2 lg:ml-0 border-l lg:border-l-0 border-dashed border-[#e8957e]">
+            <span className="hidden lg:block absolute left-0 right-0 top-[7px] border-t border-dashed border-[#e8957e]" aria-hidden="true" />
+            {[...milestones].reverse().map((m, i, all) => {
+              const latest = i === all.length - 1
+              return (
+                <li key={m.date} className="relative pl-7 lg:pl-0 lg:pt-9">
                   <span
-                    className={`absolute -left-[8px] top-1 w-[15px] h-[15px] rounded-full border-2 border-[#2d3aa6] ${
-                      i === 0 ? "bg-[#2d3aa6] animate-pulse-dot" : "bg-[#f6f1ea]"
+                    className={`absolute -left-[8px] top-1 lg:left-0 lg:top-0 w-[15px] h-[15px] rounded-full border-2 border-[#2d3aa6] ${
+                      latest ? "bg-[#2d3aa6] animate-pulse-dot" : "bg-[#f6f1ea]"
                     }`}
                   />
-                  <div className="font-mono-x text-sm text-[#a84a2a] mb-0.5">{m.date}</div>
-                  <div className="text-[#141a4d] leading-snug">{m.text}</div>
+                  <div className="font-mono-x text-sm text-[#a84a2a] mb-1">{m.date}</div>
+                  <div className="text-[#141a4d] leading-snug lg:pr-4">{m.text}</div>
                 </li>
-              ))}
-            </ol>
-          </div>
+              )
+            })}
+          </ol>
         </div>
       </section>
 
@@ -320,8 +323,6 @@ export default function Portfolio() {
       <section id="research" className="py-20 sm:py-24 px-5 sm:px-8 bg-[#efe7dc] scroll-mt-16">
         <div className="max-w-6xl mx-auto">
           <SectionHeader
-            n="02"
-            kicker="research"
             title="Research"
             intro="AI and space technology, from robotic inspection in orbit to reading the Earth from satellite data."
           />
@@ -365,7 +366,6 @@ export default function Portfolio() {
       <section id="leadership" className="py-20 sm:py-24 px-5 sm:px-8 scroll-mt-16">
         <div className="max-w-6xl mx-auto">
           <SectionHeader
-            n="03"
             kicker="leadership"
             title="Building space communities"
             intro="I want Filipino students to take up space in the space sector, so I build communities and programs that create opportunities for them."
@@ -374,7 +374,7 @@ export default function Portfolio() {
             <div className="p-6 sm:p-10">
               <div className="flex items-center gap-2 text-sm text-[#a84a2a] mb-3">
                 <Users className="w-4 h-4" />
-                Founder · Chairperson 2021 – 2024
+                Founder | Chairperson 2021 – 2024
               </div>
               <h3 className="font-display text-3xl text-[#141a4d] mb-1 leading-snug">SEDS Philippines</h3>
               <div className="font-mono-x text-sm text-[#4a5080] mb-5">Apr 2021 – present</div>
@@ -442,7 +442,7 @@ export default function Portfolio() {
       {/* Recognition */}
       <section id="recognition" className="py-20 sm:py-24 px-5 sm:px-8 bg-[#efe7dc] scroll-mt-16">
         <div className="max-w-6xl mx-auto">
-          <SectionHeader n="04" kicker="recognition" title="Honours and awards" />
+          <SectionHeader kicker="recognition" title="Honours and awards" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl">
             {awards.map((a, i) => (
               <div key={i} className="bg-[#fffdf9] border border-[#e4dccf] rounded-2xl p-6 sm:p-7">
@@ -468,7 +468,7 @@ export default function Portfolio() {
             className="group grid md:grid-cols-[1fr_auto] gap-6 items-center bg-[#fffdf9] border border-[#e4dccf] rounded-2xl p-6 sm:p-10 hover:border-[#2d3aa6] transition-colors"
           >
             <div>
-              <div className="font-mono-x text-xs sm:text-sm text-[#a84a2a] mb-3">05 · tools</div>
+              <div className="font-mono-x text-xs sm:text-sm text-[#a84a2a] mb-3">tools</div>
               <h2 className="font-display text-3xl sm:text-4xl text-[#141a4d] mb-3">Free tools I've built</h2>
               <p className="text-[#4a5080] leading-relaxed max-w-2xl">
                 Start with the Budget, Save, Invest planner: plan every pay, see when your savings goals are done, then
@@ -497,7 +497,6 @@ export default function Portfolio() {
           </g>
         </svg>
         <div className="max-w-6xl mx-auto relative">
-          <div className="font-mono-x text-xs sm:text-sm text-[#e8957e] mb-3">06 · contact</div>
           <h2 className="font-display text-4xl sm:text-6xl mb-5">Let's connect</h2>
           <p className="text-lg text-[#c9cdea] leading-relaxed mb-10 max-w-xl">
             Want to talk about the space industry, research, or space education? I'd love to hear from you.

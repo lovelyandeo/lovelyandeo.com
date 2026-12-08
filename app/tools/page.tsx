@@ -2,10 +2,10 @@ import type { Metadata } from "next"
 import { ArrowRight, Lock, Sparkle } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "Tools · Lovely Andeo",
+  title: "Tools | Lovely Andeo",
   description: "Free tools by Lovely Andeo, starting with a budgeting, savings and investing planner.",
   openGraph: {
-    title: "Tools · Lovely Andeo",
+    title: "Tools | Lovely Andeo",
     description: "Free tools by Lovely Andeo, starting with a budgeting, savings and investing planner.",
     type: "website",
   },
@@ -55,9 +55,7 @@ export default function ToolsPage() {
         </svg>
         <div className="max-w-6xl mx-auto relative">
           <div className="font-mono-x text-xs sm:text-sm text-[#a84a2a] mb-3 flex items-center gap-3">
-            <span>tools</span>
-            <span className="h-px w-10 bg-[#e8957e]" />
-            <span>free to use</span>
+            free to use
           </div>
           <h1 className="font-display text-5xl sm:text-6xl text-[#141a4d] mb-4">Tools</h1>
           <p className="text-lg text-[#4a5080] leading-relaxed max-w-2xl">
