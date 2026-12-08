@@ -36,6 +36,108 @@ function Toggle({ label, section, on, onFlip }: { label: string; section?: strin
   )
 }
 
+// Ground tracks for the screen backdrop: sine waves like a satellite's path over a flat map
+function track(amp: number, phase: number, mid = 280, w = 1000) {
+  const pts: string[] = []
+  for (let x = 0; x <= w; x += 20) {
+    const y = mid + amp * Math.sin((x / w) * Math.PI * 2 * 1.5 + phase)
+    pts.push(`${x},${y.toFixed(1)}`)
+  }
+  return "M" + pts.join(" L")
+}
+const TRACKS = [
+  { d: track(150, 0), c: "#9aa6ff", o: 0.55, dash: "" },
+  { d: track(150, 1.3), c: "#9aa6ff", o: 0.28, dash: "4 6" },
+  { d: track(100, 2.6, 300), c: "#e8957e", o: 0.35, dash: "2 6" },
+]
+
+function Backdrop() {
+  return (
+    <svg
+      viewBox="0 0 1000 560"
+      preserveAspectRatio="xMidYMid slice"
+      className="absolute inset-0 w-full h-full pointer-events-none"
+      aria-hidden="true"
+    >
+      <defs>
+        <radialGradient id="mc-earth" cx="50%" cy="50%" r="50%">
+          <stop offset="70%" stopColor="#1b2260" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#9aa6ff" stopOpacity="0.35" />
+        </radialGradient>
+        <linearGradient id="mc-sweep" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#f2b64a" stopOpacity="0" />
+          <stop offset="100%" stopColor="#f2b64a" stopOpacity="0.35" />
+        </linearGradient>
+      </defs>
+
+      {/* map frame: equator and meridians */}
+      <g stroke="#9aa6ff" strokeOpacity="0.18" strokeWidth="1">
+        <line x1="0" y1="280" x2="1000" y2="280" strokeDasharray="1 5" />
+        {[125, 250, 375, 500, 625, 750, 875].map((x) => (
+          <line key={x} x1={x} y1="0" x2={x} y2="560" strokeDasharray="1 7" />
+        ))}
+      </g>
+
+      {/* ground tracks */}
+      {TRACKS.map((t, i) => (
+        <path key={i} id={`mc-trk-${i}`} d={t.d} fill="none" stroke={t.c} strokeOpacity={t.o} strokeWidth="1.5" strokeDasharray={t.dash || undefined} />
+      ))}
+      {/* satellite on the main track */}
+      <g>
+        <circle r="9" fill="#f2b64a" opacity="0.18" />
+        <circle r="3.5" fill="#f2b64a" />
+        <animateMotion dur="26s" repeatCount="indefinite" rotate="auto">
+          <mpath href="#mc-trk-0" />
+        </animateMotion>
+      </g>
+      <g>
+        <circle r="2.5" fill="#e8957e" />
+        <animateMotion dur="34s" repeatCount="indefinite">
+          <mpath href="#mc-trk-2" />
+        </animateMotion>
+      </g>
+
+      {/* ground station */}
+      <g transform="translate(470 470)" opacity="0.7" className="hidden sm:block">
+        <path d="M-6 6 L0 -6 L6 6 Z" fill="none" stroke="#e8957e" strokeWidth="1.5" />
+        <circle r="16" fill="none" stroke="#e8957e" strokeOpacity="0.4" strokeDasharray="2 4" />
+      </g>
+
+      {/* radar, top right */}
+      <g transform="translate(880 140)">
+        {[22, 44, 66].map((r) => (
+          <circle key={r} r={r} fill="none" stroke="#9aa6ff" strokeOpacity="0.25" />
+        ))}
+        <line x1="-70" y1="0" x2="70" y2="0" stroke="#9aa6ff" strokeOpacity="0.2" />
+        <line x1="0" y1="-70" x2="0" y2="70" stroke="#9aa6ff" strokeOpacity="0.2" />
+        <g>
+          <path d="M0 0 L66 0 A66 66 0 0 0 46.7 -46.7 Z" fill="url(#mc-sweep)" />
+          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite" />
+        </g>
+        <circle cx="30" cy="-22" r="2.5" fill="#f2b64a" />
+        <circle cx="-38" cy="18" r="2" fill="#e8957e" />
+      </g>
+
+      {/* earth limb and orbit, bottom right */}
+      <g>
+        <circle cx="940" cy="660" r="190" fill="url(#mc-earth)" stroke="#9aa6ff" strokeOpacity="0.5" />
+        <ellipse cx="940" cy="660" rx="270" ry="115" fill="none" stroke="#f2b64a" strokeOpacity="0.45" strokeDasharray="3 5" />
+        <path d="M720 520 Q 600 400 700 280" fill="none" stroke="#e8957e" strokeOpacity="0.45" strokeDasharray="6 6" />
+        <g>
+          <circle r="3" fill="#f6f1ea" />
+          <animateMotion dur="14s" repeatCount="indefinite" path="M1210 660 A270 115 0 1 0 670 660 A270 115 0 1 0 1210 660" />
+        </g>
+      </g>
+
+      {/* corner brackets */}
+      <g stroke="#9aa6ff" strokeOpacity="0.45" strokeWidth="1.5" fill="none">
+        <path d="M14 34 V14 H34" />
+        <path d="M966 546 H986 V526" />
+      </g>
+    </svg>
+  )
+}
+
 export default function MissionControl() {
   const [active, setActive] = useState<string | null>(null)
   const [dial, setDial] = useState(-45)
@@ -78,7 +180,7 @@ export default function MissionControl() {
         {/* Main screen */}
         <div className="order-1 lg:order-2 relative rounded-2xl bg-[#0b0f2e] ring-[6px] ring-[#222a68] overflow-hidden">
           <div
-            className="absolute inset-0 opacity-[0.35] pointer-events-none"
+            className="absolute inset-0 opacity-[0.25] pointer-events-none"
             style={{
               backgroundImage:
                 "linear-gradient(rgba(125,140,255,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(125,140,255,0.12) 1px, transparent 1px)",
@@ -86,7 +188,13 @@ export default function MissionControl() {
             }}
             aria-hidden="true"
           />
-          <div className="relative grid sm:grid-cols-[auto_minmax(0,1fr)] gap-6 items-center p-6 sm:p-8">
+          <Backdrop />
+          <div className="relative h-full flex flex-col">
+          <div className="flex items-center justify-between px-5 sm:px-6 pt-4 font-mono-x text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-[#8f97cf]">
+            <span>trk | ground track</span>
+            <span className="hidden sm:inline">orbit 03 | leo</span>
+          </div>
+          <div className="relative flex-1 grid sm:grid-cols-[auto_minmax(0,1fr)] gap-6 items-center px-6 sm:px-8 py-5 sm:py-6">
             <div className="relative mx-auto w-44 h-44 sm:w-52 sm:h-52">
               <svg viewBox="0 0 220 220" className="absolute -inset-3 w-[calc(100%+1.5rem)] h-[calc(100%+1.5rem)]" aria-hidden="true">
                 <circle cx="110" cy="110" r="106" fill="none" stroke="#e8957e" strokeWidth="1" strokeDasharray="2 6" />
@@ -112,6 +220,13 @@ export default function MissionControl() {
                 I track where the space industry is heading. On the side, I like to create systems that make everyday life better.
               </p>
             </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-5 sm:px-6 pb-4 font-mono-x text-[10px] sm:text-[11px] uppercase tracking-[0.12em] text-[#8f97cf]">
+            <span>alt <span className="text-[#c9cdea]">408 km</span></span>
+            <span>vel <span className="text-[#c9cdea]">7.66 km/s</span></span>
+            <span>inc <span className="text-[#c9cdea]">51.6°</span></span>
+            <span className="hidden sm:inline">signal <span className="text-[#f2b64a]">locked</span></span>
+          </div>
           </div>
         </div>
 
