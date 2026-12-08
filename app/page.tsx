@@ -2,45 +2,39 @@
 
 import { useState, useEffect } from "react"
 import MissionControl from "@/components/mission-control"
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Award,
-  ChevronUp,
-  ExternalLink,
-  Instagram,
-  Linkedin,
-  Mail,
-  MapPin,
-  Menu,
-  Sparkle,
-  Users,
-  Wallet,
-  X,
-} from "lucide-react"
+import SiteHeader from "@/components/site-header"
+import { Led, Panel, meta, screen, screenGrid, sub, tag } from "@/components/console"
+import { ArrowUpRight, Award, ChevronUp, ExternalLink, GraduationCap, Instagram, Linkedin, Mail, Sparkle, Users } from "lucide-react"
 
-// Orbital editorial palette
-// paper #f6f1ea · paper-2 #efe7dc · card #fffdf9 · line #e4dccf · ink #141a4d · ink-soft #4a5080
-// royal #2d3aa6 · salmon #e8957e · salmon text #a84a2a · gold #c78b22 · gold text #8a5d0f
+// Mission control palette
+// paper #f6f1ea · console #141a4d · module #1b2260 · screen #0b0f2e · rim #222a68 · line #2a3170 / #3a4290
+// text #f6f1ea / #c9cdea / #8f97cf · salmon #e8957e · gold #c78b22 / glow #f2b64a · lavender #9aa6ff
 
 const LINKEDIN = "https://www.linkedin.com/in/lovely-a-17b889206/"
 const INSTAGRAM = "https://www.instagram.com/thlvely/"
 
-const navItems = [
-  { label: "Now", href: "#now" },
-  { label: "Research", href: "#research" },
-  { label: "Leadership", href: "#leadership" },
-  { label: "Recognition", href: "#recognition" },
-  { label: "Shop", href: "/shop" },
-  { label: "Tools", href: "/tools" },
-  { label: "Contact", href: "#contact" },
+const milestones = [
+  { date: "Apr 2021", text: "Founded SEDS Philippines, the country's first nationwide student space organization" },
+  { date: "Jun 2024", text: "BS Physics, Magna Cum Laude, UP Diliman" },
+  { date: "Oct 2026", text: "Completed my MASc in Aerospace Science and Engineering, University of Toronto" },
+  { date: "Nov 2026", text: "Joined Resonance as a Space Market Intelligence Analyst" },
 ]
 
-const milestones = [
-  { date: "Nov 2026", text: "Joined Resonance as a Space Market Intelligence Analyst" },
-  { date: "Oct 2026", text: "Completed my MASc in Aerospace Science and Engineering, University of Toronto" },
-  { date: "Jun 2024", text: "BS Physics, Magna Cum Laude, UP Diliman" },
-  { date: "Apr 2021", text: "Founded SEDS Philippines, the country's first nationwide student space organization" },
+const education = [
+  {
+    school: "University of Toronto",
+    degree: "Master of Applied Science, Aerospace Science and Engineering",
+    when: "Sep 2024 – Oct 2026",
+    badge: "MASc",
+    text: "Research at the Toronto Robotics and AI Laboratory (TRAILab), supervised by Prof. Steven Waslander, on anomaly detection for space robotic inspection.",
+  },
+  {
+    school: "University of the Philippines Diliman",
+    degree: "Bachelor of Science in Physics",
+    when: "Sep 2020 – Jun 2024",
+    badge: "Magna Cum Laude",
+    text: "National Institute of Physics. Gawad Tsanselor awardee and Angelo King scholar, with undergraduate research in machine learning and space situational awareness.",
+  },
 ]
 
 const research = [
@@ -88,15 +82,8 @@ const awards = [
   },
 ]
 
-function SectionHeader({ kicker, title, intro }: { kicker?: string; title: string; intro?: string }) {
-  return (
-    <div className="mb-10 md:mb-14 max-w-3xl">
-      {kicker && <div className="font-mono-x text-xs sm:text-sm text-[#a84a2a] mb-3">{kicker}</div>}
-      <h2 className="font-display text-4xl sm:text-5xl text-[#141a4d] mb-4">{title}</h2>
-      {intro && <p className="text-base sm:text-lg text-[#4a5080] leading-relaxed">{intro}</p>}
-    </div>
-  )
-}
+const pill =
+  "inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-full ring-1 ring-[#3a4290] text-[#c9cdea] hover:ring-[#f2b64a] hover:text-[#f6f1ea] transition-colors"
 
 function Sparkles() {
   const pts = [
@@ -112,7 +99,6 @@ function Sparkles() {
 }
 
 export default function Portfolio() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [scrollProgress, setScrollProgress] = useState(0)
   const [scrolled, setScrolled] = useState(false)
 
@@ -121,7 +107,7 @@ export default function Portfolio() {
       const top = document.documentElement.scrollTop
       const h = document.documentElement.scrollHeight - document.documentElement.clientHeight
       setScrollProgress(h > 0 ? (top / h) * 100 : 0)
-      setScrolled(top > 40)
+      setScrolled(top > 300)
     }
     handleScroll()
     window.addEventListener("scroll", handleScroll)
@@ -137,66 +123,10 @@ export default function Portfolio() {
         <div className="h-full bg-[#e8957e] transition-[width] duration-150" style={{ width: `${scrollProgress}%` }} />
       </div>
 
-      {/* Navigation */}
-      <nav
-        className={`fixed top-[3px] left-0 right-0 z-40 transition-colors duration-300 ${
-          scrolled || mobileMenuOpen ? "bg-[#f6f1ea]/90 backdrop-blur-md border-b border-[#e4dccf]" : "bg-transparent"
-        }`}
-      >
-        <div className="max-w-6xl mx-auto px-5 sm:px-8">
-          <div className="flex justify-between items-center h-16">
-            <a href="#" className="flex items-center gap-3" aria-label="Lovely Andeo, home">
-              <span className="relative w-10 h-10 rounded-full bg-[#141a4d] flex items-center justify-center">
-                <span className="font-display text-[#f6f1ea] text-lg">LA</span>
-                <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#c78b22] ring-2 ring-[#f6f1ea]" />
-              </span>
-              <span className="hidden sm:block font-display text-lg">Lovely Andeo</span>
-            </a>
-
-            <div className="hidden lg:flex items-center gap-7">
-              {navItems.map(({ label, href }) => (
-                <a
-                  key={label}
-                  href={href}
-                  className={`text-[15px] transition-colors ${
-                    label === "Shop"
-                      ? "px-4 py-1.5 rounded-full border border-[#2d3aa6] text-[#2d3aa6] hover:bg-[#2d3aa6] hover:text-white"
-                      : "text-[#4a5080] hover:text-[#141a4d]"
-                  }`}
-                >
-                  {label}
-                </a>
-              ))}
-            </div>
-
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 -mr-2 text-[#141a4d]"
-              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            >
-              {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </button>
-          </div>
-
-          {mobileMenuOpen && (
-            <div className="lg:hidden pb-4">
-              {navItems.map(({ label, href }) => (
-                <a
-                  key={label}
-                  href={href}
-                  className="block py-3 text-lg border-t border-[#e4dccf] text-[#141a4d]"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  {label}
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
-      </nav>
+      <SiteHeader home />
 
       {/* Hero: mission control */}
-      <section className="relative pt-24 sm:pt-28 pb-16 sm:pb-20 px-4 sm:px-8 overflow-hidden">
+      <section className="relative pt-6 sm:pt-10 pb-8 px-4 sm:px-8 overflow-hidden">
         <Sparkles />
         <div className="max-w-6xl mx-auto relative">
           <MissionControl />
@@ -207,255 +137,250 @@ export default function Portfolio() {
       </section>
 
       {/* Now */}
-      <section id="now" className="py-20 sm:py-24 px-5 sm:px-8 scroll-mt-16">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-10 lg:gap-16 items-center">
-            <div className="relative">
-              <div className="absolute -top-4 -left-4 w-24 h-24 rounded-full border border-dashed border-[#e8957e]" aria-hidden="true" />
-              <img
-                src="/lovely-aviation.jpg"
-                alt="Lovely Andeo at an aerospace museum, in front of a Canadian delta-wing aircraft"
-                className="relative w-full max-w-md mx-auto lg:mx-0 aspect-square object-cover object-[50%_60%] rounded-2xl"
-              />
-            </div>
-            <div>
-              <SectionHeader kicker="now" title="Making sense of the space economy" />
-              <p className="text-lg text-[#2e3566] leading-relaxed mb-5">
-                I'm a Space Market Intelligence Analyst at Resonance, working on Space Insider. I research the companies,
-                funding rounds and partnerships shaping the space industry, and turn them into analysis people can act on.
-              </p>
-              <p className="text-lg text-[#2e3566] leading-relaxed">
-                My background spans physics, AI and space robotics, so I like getting into the technical detail behind
-                the headlines.
-              </p>
-            </div>
+      <Panel id="now" label="now" status="transmitting" title="Making sense of the space economy">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-5 items-stretch">
+          <div className={screen}>
+            <img
+              src="/lovely-aviation.jpg"
+              alt="Lovely Andeo at an aerospace museum, in front of a Canadian delta-wing aircraft"
+              className="w-full h-full min-h-[300px] max-h-[460px] object-cover object-[50%_60%]"
+            />
           </div>
+          <div className={`${sub} p-6 sm:p-8 flex flex-col justify-center`}>
+            <p className="text-lg text-[#e1e4f5] leading-relaxed mb-5">
+              I'm a Space Market Intelligence Analyst at Resonance, working on Space Insider. I research the companies,
+              funding rounds and partnerships shaping the space industry, and turn them into analysis people can act on.
+            </p>
+            <p className="text-lg text-[#c9cdea] leading-relaxed">
+              My background spans physics, AI and space robotics, so I like getting into the technical detail behind
+              the headlines.
+            </p>
+          </div>
+        </div>
 
-          <ol className="relative mt-16 lg:mt-20 grid grid-cols-1 lg:grid-cols-4 gap-7 lg:gap-8 ml-2 lg:ml-0 border-l lg:border-l-0 border-dashed border-[#e8957e]">
-            <span className="hidden lg:block absolute left-0 right-0 top-[7px] border-t border-dashed border-[#e8957e]" aria-hidden="true" />
-            {[...milestones].reverse().map((m, i, all) => {
-              const latest = i === all.length - 1
+        <div className={`${sub} mt-5 p-5 sm:p-7`}>
+          <div className={`${meta} uppercase tracking-[0.14em] text-[11px] sm:text-xs mb-5`}>mission timeline</div>
+          <ol className="relative grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8 ml-1 lg:ml-0 border-l lg:border-l-0 border-dashed border-[#3a4290]">
+            <span className="hidden lg:block absolute left-0 right-0 top-[5px] border-t border-dashed border-[#3a4290]" aria-hidden="true" />
+            {milestones.map((m, i) => {
+              const latest = i === milestones.length - 1
               return (
-                <li key={m.date} className="relative pl-7 lg:pl-0 lg:pt-9">
-                  <span
-                    className={`absolute -left-[8px] top-1 lg:left-0 lg:top-0 w-[15px] h-[15px] rounded-full border-2 border-[#2d3aa6] ${
-                      latest ? "bg-[#2d3aa6] animate-pulse-dot" : "bg-[#f6f1ea]"
-                    }`}
-                  />
-                  <div className="font-mono-x text-sm text-[#a84a2a] mb-1">{m.date}</div>
-                  <div className="text-[#141a4d] leading-snug lg:pr-4">{m.text}</div>
+                <li key={m.date} className="relative pl-6 lg:pl-0 lg:pt-7">
+                  <span className="absolute -left-[6px] top-1 lg:left-0 lg:top-0">
+                    <Led on={latest} blink={latest} />
+                  </span>
+                  <div className="font-mono-x text-sm text-[#e8957e] mb-1">{m.date}</div>
+                  <div className="text-[#e1e4f5] leading-snug lg:pr-4">{m.text}</div>
                 </li>
               )
             })}
           </ol>
         </div>
-      </section>
+      </Panel>
+
+      {/* Education */}
+      <Panel id="education" label="education" status="2 degrees" title="Education">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {education.map((e) => (
+            <article key={e.school} className={`${sub} p-6 sm:p-8 flex flex-col`}>
+              <div className="flex items-start justify-between gap-4 mb-5">
+                <span className="w-14 h-14 rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] flex items-center justify-center shrink-0">
+                  <GraduationCap className="w-6 h-6 text-[#9aa6ff]" />
+                </span>
+                <span className="text-xs px-3 py-1 rounded-full bg-[#c78b22] text-[#1f1400]">{e.badge}</span>
+              </div>
+              <div className={`${meta} mb-2`}>{e.when}</div>
+              <h3 className="font-display text-2xl sm:text-3xl text-[#f6f1ea] leading-snug mb-1">{e.school}</h3>
+              <div className="text-[#e8957e] mb-4">{e.degree}</div>
+              <p className="text-[#c9cdea] leading-relaxed">{e.text}</p>
+            </article>
+          ))}
+        </div>
+      </Panel>
 
       {/* Research */}
-      <section id="research" className="py-20 sm:py-24 px-5 sm:px-8 bg-[#efe7dc] scroll-mt-16">
-        <div className="max-w-6xl mx-auto">
-          <SectionHeader
-            title="Research"
-            intro="AI and space technology, from robotic inspection in orbit to reading the Earth from satellite data."
-          />
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {research.map((p, i) => (
-              <article
-                key={i}
-                className={`bg-[#fffdf9] border border-[#e4dccf] rounded-2xl p-6 sm:p-7 flex flex-col hover:border-[#2d3aa6]/40 transition-colors ${
-                  i === 0 ? "lg:col-span-2 lg:p-10" : ""
-                }`}
-              >
-                <div className="flex flex-wrap items-center gap-3 mb-4">
-                  <span
-                    className={`text-xs px-3 py-1 rounded-full ${
-                      i === 0 ? "bg-[#2d3aa6] text-white" : "bg-[#141a4d]/[0.07] text-[#141a4d]"
-                    }`}
-                  >
-                    {p.label}
-                  </span>
-                  <span className="font-mono-x text-sm text-[#4a5080]">{p.when}</span>
-                </div>
-                <h3 className={`font-display text-[#141a4d] mb-3 leading-snug ${i === 0 ? "text-3xl sm:text-4xl" : "text-2xl"}`}>
-                  {p.title}
-                </h3>
-                <p className={`text-[#4a5080] leading-relaxed mb-4 ${i === 0 ? "text-lg max-w-3xl" : ""}`}>{p.text}</p>
-                <div className="text-sm text-[#a84a2a] mb-5">{p.where}</div>
-                <div className="flex flex-wrap gap-2 mt-auto">
-                  {p.tags.map((tag) => (
-                    <span key={tag} className="px-3 py-1 text-sm rounded-full border border-[#e4dccf] text-[#2e3566]">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Leadership */}
-      <section id="leadership" className="py-20 sm:py-24 px-5 sm:px-8 scroll-mt-16">
-        <div className="max-w-6xl mx-auto">
-          <SectionHeader
-            kicker="leadership"
-            title="Building space communities"
-            intro="I want Filipino students to take up space in the space sector, so I build communities and programs that create opportunities for them."
-          />
-          <article className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] bg-[#fffdf9] border border-[#e4dccf] rounded-2xl overflow-hidden mb-6">
-            <div className="p-6 sm:p-10">
-              <div className="flex items-center gap-2 text-sm text-[#a84a2a] mb-3">
-                <Users className="w-4 h-4" />
-                Founder | Chairperson 2021 – 2024
-              </div>
-              <h3 className="font-display text-3xl text-[#141a4d] mb-1 leading-snug">SEDS Philippines</h3>
-              <div className="font-mono-x text-sm text-[#4a5080] mb-5">Apr 2021 – present</div>
-              <p className="text-[#4a5080] leading-relaxed mb-6 text-lg">
-                Founded the Philippines' first nationwide student space organization, encouraging hundreds of students
-                across the Philippines to take up space in the space sector and creating opportunities for them.
-              </p>
-              <ul className="space-y-2.5 mb-7">
-                {[
-                  "Led the organization as chairperson for three years",
-                  "Built partnerships with local and international space organizations",
-                  "Created the SEDSPH Upskill Groups program",
-                ].map((t, j) => (
-                  <li key={j} className="flex items-start gap-3 text-[#2e3566]">
-                    <Sparkle className="w-4 h-4 text-[#c78b22] mt-1 shrink-0" />
-                    <span>{t}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { label: "Instagram", href: "https://www.instagram.com/seds.ph/", icon: Instagram },
-                  { label: "LinkedIn", href: "https://www.linkedin.com/company/seds-philippines/", icon: Linkedin },
-                ].map(({ label, href, icon: Icon }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-full border border-[#e4dccf] text-[#2e3566] hover:border-[#2d3aa6] hover:text-[#2d3aa6] transition-colors"
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    {label}
-                  </a>
-                ))}
-              </div>
-            </div>
-            <div className="relative min-h-[260px] bg-[#141a4d]">
-              <img src="/sedsph.JPG" alt="SEDS Philippines members" className="absolute inset-0 w-full h-full object-cover" />
-            </div>
-          </article>
-          <article className="flex flex-col sm:flex-row gap-5 sm:items-center bg-[#fffdf9] border border-[#e4dccf] rounded-2xl p-6 sm:p-8">
-            <img src="/sgac.png" alt="Space Generation Advisory Council logo" className="w-20 h-20 rounded-xl object-cover border border-[#e4dccf]" />
-            <div className="flex-1">
-              <div className="font-mono-x text-sm text-[#4a5080] mb-1">Feb – Nov 2024</div>
-              <h3 className="font-display text-2xl text-[#141a4d] mb-1">Space Generation Advisory Council</h3>
-              <p className="text-[#4a5080] leading-relaxed">
-                ACHIEVED Academy Students Manager: ran a virtual program for 60 students worldwide, covering systems
-                engineering and launch operations.
-              </p>
-            </div>
-            <a
-              href="https://spacegeneration.org/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-full border border-[#e4dccf] text-[#2e3566] hover:border-[#2d3aa6] hover:text-[#2d3aa6] transition-colors self-start sm:self-center"
+      <Panel
+        id="research"
+        label="research"
+        status="3 projects"
+        title="Research"
+        intro="AI and space technology, from robotic inspection in orbit to reading the Earth from satellite data."
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {research.map((p, i) => (
+            <article
+              key={p.title}
+              className={`${i === 0 ? `${screen} lg:col-span-2 p-6 sm:p-10` : `${sub} p-6 sm:p-7`} flex flex-col`}
+              style={i === 0 ? screenGrid : undefined}
             >
-              <ExternalLink className="w-3.5 h-3.5" />
-              Website
-            </a>
-          </article>
+              <div className="relative flex flex-wrap items-center gap-3 mb-4">
+                <span className={`text-xs px-3 py-1 rounded-full ${i === 0 ? "bg-[#9aa6ff] text-[#0b0f2e]" : "bg-[#0b0f2e] text-[#c9cdea]"}`}>
+                  {p.label}
+                </span>
+                <span className={meta}>{p.when}</span>
+              </div>
+              <h3 className={`relative font-display text-[#f6f1ea] mb-3 leading-snug ${i === 0 ? "text-3xl sm:text-4xl" : "text-2xl"}`}>
+                {p.title}
+              </h3>
+              <p className={`relative text-[#c9cdea] leading-relaxed mb-4 ${i === 0 ? "text-lg max-w-3xl" : ""}`}>{p.text}</p>
+              <div className="relative text-sm text-[#e8957e] mb-5">{p.where}</div>
+              <div className="relative flex flex-wrap gap-2 mt-auto">
+                {p.tags.map((t) => (
+                  <span key={t} className={tag}>
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </article>
+          ))}
         </div>
-      </section>
+      </Panel>
+
+      {/* Outreach */}
+      <Panel
+        id="outreach"
+        label="outreach"
+        status="active"
+        title="Building space communities"
+        intro="I want Filipino students to take up space in the space sector, so I build communities and programs that create opportunities for them."
+      >
+        <article className={`${sub} grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] overflow-hidden mb-5`}>
+          <div className="p-6 sm:p-8">
+            <div className="flex items-center gap-2 text-sm text-[#e8957e] mb-3">
+              <Users className="w-4 h-4" />
+              Founder | Chairperson 2021 – 2024
+            </div>
+            <h3 className="font-display text-3xl text-[#f6f1ea] mb-1 leading-snug">SEDS Philippines</h3>
+            <div className={`${meta} mb-5`}>Apr 2021 – present</div>
+            <p className="text-[#c9cdea] leading-relaxed mb-6 text-lg">
+              Founded the Philippines' first nationwide student space organization, encouraging hundreds of students
+              across the Philippines to take up space in the space sector and creating opportunities for them.
+            </p>
+            <ul className="space-y-2.5 mb-7">
+              {[
+                "Led the organization as chairperson for three years",
+                "Built partnerships with local and international space organizations",
+                "Created the SEDSPH Upskill Groups program",
+              ].map((t) => (
+                <li key={t} className="flex items-start gap-3 text-[#e1e4f5]">
+                  <Sparkle className="w-4 h-4 text-[#f2b64a] mt-1 shrink-0" />
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap gap-2">
+              <a href="https://www.instagram.com/seds.ph/" target="_blank" rel="noopener noreferrer" className={pill}>
+                <Instagram className="w-3.5 h-3.5" /> Instagram
+              </a>
+              <a href="https://www.linkedin.com/company/seds-philippines/" target="_blank" rel="noopener noreferrer" className={pill}>
+                <Linkedin className="w-3.5 h-3.5" /> LinkedIn
+              </a>
+            </div>
+          </div>
+          <div className="relative min-h-[260px] lg:m-4 lg:rounded-xl overflow-hidden ring-[6px] ring-[#222a68]">
+            <img src="/sedsph.JPG" alt="SEDS Philippines members" className="absolute inset-0 w-full h-full object-cover" />
+          </div>
+        </article>
+        <article className={`${sub} flex flex-col sm:flex-row gap-5 sm:items-center p-6 sm:p-8`}>
+          <img src="/sgac.png" alt="Space Generation Advisory Council logo" className="w-20 h-20 rounded-xl object-cover bg-white" />
+          <div className="flex-1">
+            <div className={`${meta} mb-1`}>Feb – Nov 2024</div>
+            <h3 className="font-display text-2xl text-[#f6f1ea] mb-1">Space Generation Advisory Council</h3>
+            <p className="text-[#c9cdea] leading-relaxed">
+              ACHIEVED Academy Students Manager: ran a virtual program for 60 students worldwide, covering systems
+              engineering and launch operations.
+            </p>
+          </div>
+          <a href="https://spacegeneration.org/" target="_blank" rel="noopener noreferrer" className={`${pill} self-start sm:self-center`}>
+            <ExternalLink className="w-3.5 h-3.5" /> Website
+          </a>
+        </article>
+      </Panel>
 
       {/* Recognition */}
-      <section id="recognition" className="py-20 sm:py-24 px-5 sm:px-8 bg-[#efe7dc] scroll-mt-16">
-        <div className="max-w-6xl mx-auto">
-          <SectionHeader kicker="recognition" title="Honours and awards" />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {awards.map((a, i) => (
-              <div key={i} className="bg-[#fffdf9] border border-[#e4dccf] rounded-2xl p-6 sm:p-7">
-                <div className="relative w-14 h-14 mb-5">
-                  <span className="absolute inset-0 rounded-full bg-[#c78b22]/15" />
-                  <span className="absolute -inset-1.5 rounded-full border border-dashed border-[#c78b22]/60" />
-                  <Award className="absolute inset-0 m-auto w-6 h-6 text-[#8a5d0f]" />
-                </div>
-                <h3 className="font-display text-xl text-[#141a4d] mb-1.5 leading-snug">{a.name}</h3>
-                <div className="font-mono-x text-xs text-[#a84a2a] mb-3">{a.by}</div>
-                <p className="text-[15px] text-[#4a5080] leading-relaxed">{a.text}</p>
+      <Panel id="recognition" label="recognition" status="3 honours" title="Honours and awards">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {awards.map((a) => (
+            <div key={a.name} className={`${sub} p-6 sm:p-7`}>
+              <div className="relative w-14 h-14 mb-5">
+                <span className="absolute inset-0 rounded-full bg-[#c78b22]/20" />
+                <span className="absolute -inset-1.5 rounded-full border border-dashed border-[#c78b22]/60" />
+                <Award className="absolute inset-0 m-auto w-6 h-6 text-[#f2b64a]" />
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Tools teaser */}
-      <section className="py-20 sm:py-24 px-5 sm:px-8">
-        <div className="max-w-6xl mx-auto">
-          <a
-            href="/tools"
-            className="group grid md:grid-cols-[1fr_auto] gap-6 items-center bg-[#fffdf9] border border-[#e4dccf] rounded-2xl p-6 sm:p-10 hover:border-[#2d3aa6] transition-colors"
-          >
-            <div>
-              <div className="font-mono-x text-xs sm:text-sm text-[#a84a2a] mb-3">tools</div>
-              <h2 className="font-display text-3xl sm:text-4xl text-[#141a4d] mb-3">Free tools I've built</h2>
-              <p className="text-[#4a5080] leading-relaxed max-w-2xl">
-                Start with the Budget, Save, Invest planner: plan every pay, see when your savings goals are done, then
-                project your investments. It runs in your browser, so your numbers stay on your device.
-              </p>
+              <h3 className="font-display text-xl text-[#f6f1ea] mb-1.5 leading-snug">{a.name}</h3>
+              <div className="font-mono-x text-xs text-[#e8957e] mb-3">{a.by}</div>
+              <p className="text-[15px] text-[#c9cdea] leading-relaxed">{a.text}</p>
             </div>
-            <span className="flex items-center gap-4">
-              <span className="w-14 h-14 rounded-full bg-[#c78b22]/15 flex items-center justify-center">
-                <Wallet className="w-6 h-6 text-[#8a5d0f]" />
-              </span>
-              <span className="inline-flex items-center gap-2 bg-[#2d3aa6] group-hover:bg-[#232e8a] text-white px-5 py-3 rounded-full transition-colors">
-                Open tools <ArrowUpRight className="w-4 h-4" />
-              </span>
+          ))}
+        </div>
+      </Panel>
+
+      {/* Tools and shop */}
+      <Panel label="tools and shop" status="online" title="Things I've built">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <a href="/tools" className={`group ${sub} p-6 sm:p-8 hover:ring-[#f2b64a] transition-colors flex flex-col`}>
+            <div className={`${meta} mb-2`}>free tools</div>
+            <h3 className="font-display text-2xl sm:text-3xl text-[#f6f1ea] mb-3">Budget, Save, Invest planner</h3>
+            <p className="text-[#c9cdea] leading-relaxed mb-6 flex-1">
+              Plan every pay, see when your savings goals are done, then project your investments. It runs in your
+              browser, so your numbers stay on your device.
+            </p>
+            <span className="inline-flex items-center gap-2 text-[#f2b64a]">
+              Open tools <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            </span>
+          </a>
+          <a href="/shop" className={`group ${sub} p-6 sm:p-8 hover:ring-[#f2b64a] transition-colors flex flex-col`}>
+            <div className={`${meta} mb-2 flex items-center gap-2`}>
+              <Led blink /> shop
+            </div>
+            <h3 className="font-display text-2xl sm:text-3xl text-[#f6f1ea] mb-3">Digital downloads</h3>
+            <p className="text-[#c9cdea] leading-relaxed mb-6 flex-1">
+              Templates, planners and guides I've made. The first products are on the launch pad.
+            </p>
+            <span className="inline-flex items-center gap-2 text-[#f2b64a]">
+              Visit the shop <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </span>
           </a>
         </div>
-      </section>
+      </Panel>
 
       {/* Contact */}
-      <section id="contact" className="relative py-20 sm:py-24 px-5 sm:px-8 bg-[#141a4d] text-[#f6f1ea] overflow-hidden scroll-mt-16">
-        <svg className="absolute -right-40 -top-40 w-[560px] h-[560px] opacity-60 pointer-events-none" viewBox="0 0 560 560" aria-hidden="true">
-          <circle cx="280" cy="280" r="270" fill="none" stroke="#2d3aa6" strokeWidth="1" />
-          <circle cx="280" cy="280" r="190" fill="none" stroke="#2d3aa6" strokeWidth="1" strokeDasharray="3 8" />
-          <g className="animate-orbit">
-            <circle cx="280" cy="10" r="8" fill="#c78b22" />
-          </g>
-        </svg>
-        <div className="max-w-6xl mx-auto relative">
-          <h2 className="font-display text-4xl sm:text-6xl mb-5">Let's connect</h2>
-          <p className="text-lg text-[#c9cdea] leading-relaxed mb-10 max-w-xl">
-            Want to talk about the space industry, research, or space education? I'd love to hear from you.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <a
-              href={LINKEDIN}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-[#c78b22] hover:bg-[#b37b1b] text-[#1f1400] px-6 py-3 rounded-full transition-colors"
-            >
-              <Linkedin className="w-4 h-4" />
-              Message me on LinkedIn
-            </a>
-            <a
-              href="mailto:lovely.andeo@mail.utoronto.ca"
-              className="inline-flex items-center gap-2 border border-[#f6f1ea]/30 hover:border-[#f6f1ea] px-6 py-3 rounded-full transition-colors"
-            >
-              <Mail className="w-4 h-4" />
-              Email me
-            </a>
+      <Panel id="contact" label="comms" status="channel open" title="Let's connect">
+        <div className={`${screen} p-6 sm:p-10`} style={screenGrid}>
+          <div className="relative">
+            <p className="text-lg text-[#c9cdea] leading-relaxed mb-8 max-w-xl">
+              Want to talk about the space industry, research, or space education? I'd love to hear from you.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <a
+                href={LINKEDIN}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-[#c78b22] hover:bg-[#b37b1b] text-[#1f1400] px-6 py-3 rounded-full transition-colors"
+              >
+                <Linkedin className="w-4 h-4" /> Message me on LinkedIn
+              </a>
+              <a
+                href="mailto:lovely.andeo@mail.utoronto.ca"
+                className="inline-flex items-center gap-2 ring-1 ring-[#3a4290] hover:ring-[#f6f1ea] text-[#f6f1ea] px-6 py-3 rounded-full transition-colors"
+              >
+                <Mail className="w-4 h-4" /> Email me
+              </a>
+              <a
+                href={INSTAGRAM}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 ring-1 ring-[#3a4290] hover:ring-[#f6f1ea] text-[#f6f1ea] px-6 py-3 rounded-full transition-colors"
+              >
+                <Instagram className="w-4 h-4" /> Instagram
+              </a>
+            </div>
           </div>
         </div>
-      </section>
+      </Panel>
 
       {/* Footer */}
-      <footer className="bg-[#0d1238] text-[#9aa1cf] py-8 px-5 sm:px-8">
+      <footer className="mt-8 bg-[#0d1238] text-[#9aa1cf] py-8 px-5 sm:px-8">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 text-sm">
           <p>© {year} Lovely Andeo</p>
           <p className="font-mono-x text-xs">Bridging cultures, building communities, reaching for the stars.</p>
@@ -466,7 +391,7 @@ export default function Portfolio() {
       <button
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         aria-label="Back to top"
-        className={`fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-[#141a4d] text-white flex items-center justify-center shadow-lg transition-opacity ${
+        className={`fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-[#141a4d] ring-1 ring-[#3a4290] text-white flex items-center justify-center shadow-lg transition-opacity ${
           scrolled ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
       >

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Instagram, Linkedin, MapPin } from "lucide-react"
+import { Led, Screw } from "@/components/console"
 
 // A playful mission control desk. Each control animates, then takes you to a section.
 
@@ -13,28 +14,6 @@ function go(target: string) {
     if (target.startsWith("/")) window.location.href = target
     else document.querySelector(target)?.scrollIntoView({ behavior: "smooth" })
   }, 450)
-}
-
-function Screw({ className }: { className: string }) {
-  return (
-    <span
-      className={`absolute w-3 h-3 rounded-full bg-[#2a3170] ring-1 ring-[#3a4290] ${className}`}
-      aria-hidden="true"
-    >
-      <span className="absolute left-1/2 top-1/2 w-2 h-[1.5px] -translate-x-1/2 -translate-y-1/2 rotate-45 bg-[#141a4d]" />
-    </span>
-  )
-}
-
-function Led({ on, blink = false }: { on: boolean; blink?: boolean }) {
-  return (
-    <span
-      className={`inline-block w-2.5 h-2.5 rounded-full transition-colors ${
-        on ? "bg-[#f2b64a] shadow-[0_0_8px_2px_rgba(242,182,74,0.7)]" : "bg-[#3a4290]"
-      } ${blink ? "animate-pulse" : ""}`}
-      aria-hidden="true"
-    />
-  )
 }
 
 function Toggle({ label, section, on, onFlip }: { label: string; section?: string; on: boolean; onFlip: () => void }) {
@@ -88,7 +67,7 @@ export default function MissionControl() {
       <Screw className="right-3 bottom-3" />
 
       {/* Panel label */}
-      <div className="flex items-center justify-between px-3 sm:px-4 mb-4 font-mono-x text-[11px] sm:text-xs uppercase tracking-[0.14em] text-[#8f97cf]">
+      <div className="flex items-center justify-between px-5 sm:px-4 mb-4 font-mono-x text-[11px] sm:text-xs uppercase tracking-[0.14em] text-[#8f97cf]">
         <span>LA-01 | mission control</span>
         <span className="hidden sm:flex items-center gap-2">
           <Led on blink /> systems nominal
@@ -126,7 +105,6 @@ export default function MissionControl() {
               <h1 className="font-display text-5xl sm:text-6xl leading-[1.02] text-[#f6f1ea] mb-3">
                 Hi, I'm <span className="italic text-[#9aa6ff]">Lovely</span>
               </h1>
-              <p className="text-[#c9cdea] text-lg mb-1">Space Market Intelligence Analyst at Resonance</p>
               <p className="flex items-center justify-center sm:justify-start gap-1.5 text-sm text-[#8f97cf] mb-4">
                 <MapPin className="w-4 h-4 text-[#e8957e]" /> Montreal, Canada
               </p>
@@ -142,8 +120,8 @@ export default function MissionControl() {
           <div className="font-mono-x text-[11px] uppercase tracking-[0.14em] text-[#8f97cf] mb-4">explore</div>
           <div className="flex lg:flex-col justify-around lg:justify-between flex-1 gap-4">
             <Toggle label="Now" on={active === "now"} onFlip={() => flip("now", "#now")} />
-            <Toggle label="Research" on={active === "research"} onFlip={() => flip("research", "#research")} />
-            <Toggle label="Leaders" section="Leadership" on={active === "leadership"} onFlip={() => flip("leadership", "#leadership")} />
+            <Toggle label="Education" on={active === "education"} onFlip={() => flip("education", "#education")} />
+            <Toggle label="Outreach" on={active === "outreach"} onFlip={() => flip("outreach", "#outreach")} />
           </div>
         </div>
 
@@ -227,7 +205,7 @@ export default function MissionControl() {
         <span className="text-[#f6f1ea] tabular-nums">{time || "--:--:--"} UTC</span>
         <span>45.50° N | 73.57° W</span>
         <span className="flex items-center gap-2">
-          <Led on blink /> shop: digital downloads coming soon
+          <Led on blink /> more updates coming soon
         </span>
         <span className="ml-auto flex items-center gap-2">
           <a

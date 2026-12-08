@@ -1,0 +1,87 @@
+import type React from "react"
+
+// Shared mission control pieces: screws, status lights and console panels.
+
+export function Screw({ className }: { className: string }) {
+  return (
+    <span
+      className={`absolute w-3 h-3 rounded-full bg-[#2a3170] ring-1 ring-[#3a4290] ${className}`}
+      aria-hidden="true"
+    >
+      <span className="absolute left-1/2 top-1/2 w-2 h-[1.5px] -translate-x-1/2 -translate-y-1/2 rotate-45 bg-[#141a4d]" />
+    </span>
+  )
+}
+
+export function Led({ on = true, blink = false }: { on?: boolean; blink?: boolean }) {
+  return (
+    <span
+      className={`inline-block w-2.5 h-2.5 rounded-full shrink-0 transition-colors ${
+        on ? "bg-[#f2b64a] shadow-[0_0_8px_2px_rgba(242,182,74,0.7)]" : "bg-[#3a4290]"
+      } ${blink ? "animate-pulse" : ""}`}
+      aria-hidden="true"
+    />
+  )
+}
+
+// Card inside a panel
+export const sub = "rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170]"
+// Screen inside a panel
+export const screen = "relative rounded-2xl bg-[#0b0f2e] ring-[6px] ring-[#222a68] overflow-hidden"
+export const screenGrid: React.CSSProperties = {
+  backgroundImage:
+    "linear-gradient(rgba(125,140,255,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(125,140,255,0.12) 1px, transparent 1px)",
+  backgroundSize: "28px 28px",
+}
+export const tag = "px-3 py-1 text-sm rounded-full ring-1 ring-[#3a4290] text-[#c9cdea]"
+export const meta = "font-mono-x text-xs sm:text-sm text-[#8f97cf]"
+
+export function ConsoleBox({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div
+      className={`relative rounded-[28px] bg-[#141a4d] p-4 sm:p-6 lg:p-8 shadow-[0_30px_60px_-30px_rgba(20,26,77,0.6)] ring-1 ring-[#2a3170] ${className}`}
+    >
+      <Screw className="left-3 top-3" />
+      <Screw className="right-3 top-3" />
+      <Screw className="left-3 bottom-3" />
+      <Screw className="right-3 bottom-3" />
+      {children}
+    </div>
+  )
+}
+
+export function Panel({
+  id,
+  label,
+  status,
+  title,
+  intro,
+  children,
+}: {
+  id?: string
+  label: string
+  status: string
+  title?: string
+  intro?: string
+  children: React.ReactNode
+}) {
+  return (
+    <section id={id} className="px-4 sm:px-8 py-6 sm:py-8 scroll-mt-20">
+      <ConsoleBox className="max-w-6xl mx-auto">
+        <div className="flex items-center justify-between gap-4 px-4 sm:px-3 mb-5 font-mono-x text-[11px] sm:text-xs uppercase tracking-[0.14em] text-[#8f97cf]">
+          <span>module | {label}</span>
+          <span className="flex items-center gap-2 text-right">
+            <Led /> {status}
+          </span>
+        </div>
+        {title && (
+          <div className="px-2 sm:px-3 mb-7">
+            <h2 className="font-display text-4xl sm:text-5xl text-[#f6f1ea]">{title}</h2>
+            {intro && <p className="mt-3 text-lg text-[#c9cdea] leading-relaxed max-w-3xl">{intro}</p>}
+          </div>
+        )}
+        {children}
+      </ConsoleBox>
+    </section>
+  )
+}

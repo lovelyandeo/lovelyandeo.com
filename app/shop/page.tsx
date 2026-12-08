@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import SiteHeader from "@/components/site-header"
 import { ArrowRight, Instagram, Linkedin } from "lucide-react"
 
 export const metadata: Metadata = {
@@ -21,28 +22,7 @@ const INSTAGRAM = "https://www.instagram.com/thlvely/"
 export default function ShopPage() {
   return (
     <div className="orbital min-h-screen bg-[#f6f1ea] text-[#141a4d] font-body flex flex-col">
-      <nav className="border-b border-[#e4dccf]">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
-          <a href="/" className="flex items-center gap-3" aria-label="Lovely Andeo, home">
-            <span className="relative w-10 h-10 rounded-full bg-[#141a4d] flex items-center justify-center">
-              <span className="font-display text-[#f6f1ea] text-lg">LA</span>
-              <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#c78b22] ring-2 ring-[#f6f1ea]" />
-            </span>
-            <span className="hidden sm:block font-display text-lg">Lovely Andeo</span>
-          </a>
-          <div className="flex items-center gap-5 sm:gap-6">
-            <a href="/" className="text-[15px] text-[#4a5080] hover:text-[#141a4d] transition-colors">
-              Home
-            </a>
-            <a href="/shop" className="text-[15px] px-4 py-1.5 rounded-full border border-[#2d3aa6] text-[#2d3aa6]">
-              Shop
-            </a>
-            <a href="/tools" className="text-[15px] text-[#4a5080] hover:text-[#141a4d] transition-colors">
-              Tools
-            </a>
-          </div>
-        </div>
-      </nav>
+      <SiteHeader />
 
       <header className="relative px-5 sm:px-8 pt-16 sm:pt-20 pb-12 overflow-hidden">
         <svg className="absolute -right-32 -top-40 w-[460px] h-[460px] pointer-events-none" viewBox="0 0 460 460" aria-hidden="true">
