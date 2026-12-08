@@ -36,7 +36,7 @@ const milestones = [
     date: "Nov 2026",
     short: "Joined Resonance",
     title: "Space Market Intelligence Analyst, Resonance",
-    text: "Translating data into insights on the companies, funding rounds and partnerships shaping the space industry, for Space Insider.",
+    text: "Translating data into insights on the companies, missions, funding rounds and partnerships shaping the space industry, for Space Insider.",
   },
 ]
 
@@ -366,8 +366,9 @@ export default function Portfolio() {
           </div>
           <div className={`${sub} p-6 sm:p-8 flex flex-col justify-center`}>
             <p className="text-lg text-[#e1e4f5] leading-relaxed mb-5">
-              I'm a Space Market Intelligence Analyst at Resonance, working on Space Insider. I research the companies,
-              funding rounds and partnerships shaping the space industry, and turn them into analysis people can act on.
+              I'm a Space Market Intelligence Analyst at Resonance, working on Space Insider. I analyze the
+              whole space industry, from companies, missions and funding rounds to news and market size, and build forecasts
+              people can act on.
             </p>
             <p className="text-lg text-[#c9cdea] leading-relaxed">
               I also enjoy organizing and creating systems that make everyday life run better.
@@ -415,9 +416,9 @@ export default function Portfolio() {
             </p>
             <ul className="space-y-2.5 mb-7">
               {[
-                "Led the organization as chairperson for three years",
+                "Led the organization as chairperson for three years before passing on the leadership to the next team",
                 "Built partnerships with local and international space organizations",
-                "Created the SEDSPH Upskill Groups program",
+                "Launched programs and events such as the Career and Space Talk and SEDSPH Upskill Groups",
               ].map((t) => (
                 <li key={t} className="flex items-start gap-3 text-[#e1e4f5]">
                   <Sparkle className="w-4 h-4 text-[#f2b64a] mt-1 shrink-0" />
