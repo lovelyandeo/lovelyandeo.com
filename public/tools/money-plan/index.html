@@ -349,8 +349,8 @@ function simulate(){
  for(let i=0;i<72;i++){
   const ym=addM(S.start,i);let avail=save;const give={};
   S.events.filter(e=>e.ym===ym&&e.type==='in').forEach(e=>{const g=S.goals.find(x=>x.id===e.goal);if(!g)return;b[g.id]+=g.kind==='debt'?-num(e.amt):num(e.amt);if(g.kind==='debt'&&b[g.id]<0){b[g.id]=0}});
-  for(const pass of [0,1])for(const g of S.goals){const fixed=num(g.cap)>0;if(pass===1&&fixed)continue;if(pass===0&&!fixed)continue;const need=g.kind==='debt'?b[g.id]:Math.max(0,num(g.target)-b[g.id]);const cap=fixed?num(g.cap)*per():Infinity;const x=Math.max(0,Math.min(need,cap,avail));give[g.id]=(give[g.id]||0)+x;avail-=x;b[g.id]+=g.kind==='debt'?-x:x}
   S.events.filter(e=>e.ym===ym&&e.type==='spend').forEach(e=>{if(b[e.goal]!=null)b[e.goal]-=num(e.amt)});
+  for(const pass of [0,1])for(const g of S.goals){const fixed=num(g.cap)>0;if(pass===1&&fixed)continue;if(pass===0&&!fixed)continue;const need=g.kind==='debt'?b[g.id]:Math.max(0,num(g.target)-b[g.id]);const cap=fixed?num(g.cap)*per():Infinity;const x=Math.max(0,Math.min(need,cap,avail));give[g.id]=(give[g.id]||0)+x;avail-=x;b[g.id]+=g.kind==='debt'?-x:x}
   extra+=avail;rows.push({ym,give,bal:{...b},left:avail,extra});
   if(debtFree<0&&S.goals.every(g=>g.kind!=='debt'||b[g.id]<=0.5))debtFree=i;
   const met=S.goals.every(g=>g.kind==='debt'?b[g.id]<=0.5:b[g.id]>=num(g.target)-0.5);
@@ -360,18 +360,20 @@ function simulate(){
  return {rows,done,debtFree,save,extra};
 }
 /* ---------- investing projection ---------- */
+function goalsFull(){const sg=S.goals.filter(g=>g.kind==='save');return sg.length>0&&sg.every(g=>num(g.bal)>=num(g.target)-0.5)&&S.goals.every(g=>g.kind!=='debt'||num(g.bal)<=0.5)}
 function project(sim){
  const I=S.inv;const cap=capacity();
  const monthly=I.monthly!==''&&I.monthly!=null?num(I.monthly):Math.max(0,cap);
- const auto=sim.done>=0?addM(S.start,sim.done+1):addM(S.start,12);
+ const full=goalsFull();
+ const auto=full?S.start:sim.done>=0?addM(S.start,sim.done+1):addM(S.start,12);
  const start=I.start||auto;
  const spend=I.spend!==''&&I.spend!=null?num(I.spend):totExp()*12;
  const fi=spend/(Math.max(0.5,num(I.wr))/100);
  const r=Math.pow((1+num(I.ret)/100)/(1+num(I.infl)/100),1/12)-1;
  const years=Math.min(50,Math.max(5,Math.round(num(I.years))||30));
- const carry=sim.done>=0&&diffM(auto,start)>=0?sim.extra:0,cur0=num(I.current)+carry;const pts=[{y:0,bal:cur0,con:cur0,nom:cur0}];let bal=cur0,con=bal,c=monthly,fiAt=-1;
- for(let m=1;m<=years*12;m++){if(m>1&&(m-1)%12===0)c*=1+num(I.raise)/100;bal=bal*(1+r)+c;con+=c;if(fiAt<0&&fi>0&&bal>=fi)fiAt=m;if(m%12===0){const f=Math.pow(1+num(I.infl)/100,m/12);pts.push({y:m/12,bal,con,nom:bal*f})}}
- return {monthly,start,auto,spend,fi,pts,fiAt,years,carry};
+ const carry=!full&&sim.done>=0&&diffM(auto,start)>=0?sim.extra:0,cuts=[],cur0=num(I.current)+carry;const pts=[{y:0,bal:cur0,con:cur0,nom:cur0}];let bal=cur0,con=bal,c=monthly,fiAt=-1;
+ for(let m=1;m<=years*12;m++){if(m>1&&(m-1)%12===0)c*=1+num(I.raise)/100;let ce=c;if(full){const ym=addM(start,m-1),row=sim.rows[diffM(S.start,ym)];if(row){const g=Object.values(row.give).reduce((a,v)=>a+v,0);ce=Math.max(0,Math.min(c,cap-g));if(c-ce>0.5)cuts.push({ym,cut:c-ce})}}bal=bal*(1+r)+ce;con+=ce;if(fiAt<0&&fi>0&&bal>=fi)fiAt=m;if(m%12===0){const f=Math.pow(1+num(I.infl)/100,m/12);pts.push({y:m/12,bal,con,nom:bal*f})}}
+ return {monthly,start,auto,spend,fi,pts,fiAt,years,carry,cuts,full};
 }
 
 /* ---------- input rendering ---------- */
@@ -429,7 +431,7 @@ function out(){
  const saveGoals=S.goals.filter(g=>g.kind==='save');
  const tgt=saveGoals.reduce((a,g)=>a+num(g.target),0),have=saveGoals.reduce((a,g)=>a+num(g.bal),0);
  const doneYM=sim.done>=0?addM(S.start,sim.done):null;
- const fullNow=saveGoals.length>0&&saveGoals.every(g=>num(g.bal)>=num(g.target)-0.5)&&S.goals.every(g=>g.kind!=='debt'||num(g.bal)<=0.5);
+ const fullNow=goalsFull();
  const spendSoon=S.events.filter(e=>{if(e.type!=='spend'||diffM(S.start,e.ym)<0)return false;const g=S.goals.find(x=>x.id===e.goal);const r=sim.rows[diffM(S.start,e.ym)];return g&&g.kind==='save'&&r&&r.bal[g.id]<num(g.target)-0.5});
  const P=per(),W=pw(),pInc=inc/P,pCap=cap/P;const pct=x=>Math.round(x*100);
  $('incTot').textContent=fmt(perInc());$('incHint').textContent=(S.incomes.length>1?`${S.incomes.length} sources. `:'')+(S.income.freq==='month'?'':`About ${fmt(inc)} a month.`)+' This total feeds your budget.';
@@ -456,7 +458,7 @@ function out(){
  if(hlG&&!S.goals.some(g=>g.id===hlG)&&hlG!=='extra')hlG=null;
  const shortfalls=sim.rows.flatMap(r=>saveGoals.filter(g=>r.bal[g.id]<-0.5).map(g=>`${g.name} in ${mLabel(r.ym)}`));
  const debtYM=sim.debtFree>=0?addM(S.start,sim.debtFree):null,hasDebt=S.goals.some(g=>g.kind==='debt'&&num(g.bal)>0);
- $('sTop').innerHTML=fullNow?`<div class="mut small">Savings goals</div><div class="big">Complete</div><p class="small">Every goal is full: ${fmt(have)} saved of ${fmt(tgt)}.${spendSoon.length?` Your planned spending (${esc(spendSoon[0].name)}, ${mLabel(spendSoon[0].ym)}) takes ${esc((S.goals.find(g=>g.id===spendSoon[0].goal)||{}).name||'a goal')} below its target; the chart shows it back on target by ${doneYM?mLabel(doneYM):'later'}.`:''} You're ready for the next step: put your ${fmt(sim.save)} a month to work.</p><div class="gacts" style="margin:4px 0 8px"><button class="pdfb" data-a="startInv">Start investing</button></div>`:`<div class="mut small">${doneYM?'All savings goals complete in':'Savings goals'}</div><div class="big ${doneYM?'':'neg'}">${doneYM?mLabel(doneYM):'Not reached'}</div>
+ $('sTop').innerHTML=fullNow?`<div class="mut small">Savings goals</div><div class="big">Complete</div><p class="small">Every goal is full: ${fmt(have)} saved of ${fmt(tgt)}.${spendSoon.length?(()=>{const e=spendSoon[0],g=S.goals.find(x=>x.id===e.goal)||{},cs=pj.cuts,tot=cs.reduce((a,x)=>a+x.cut,0),parts=cs.length<=3?cs.map(x=>`${fmt(x.cut)} in ${mLabel(x.ym)}`).join(' and '):`${fmt(tot)} from ${mLabel(cs[0].ym)} to ${mLabel(cs[cs.length-1].ym)}`;return ` <span class="note" style="display:block">Heads up: ${esc(e.name)} (${mLabel(e.ym)}) takes ${esc(g.name||'a goal')} ${fmt(tot)} below its target. The top-up comes out of your investing: ${parts}.</span>`})():''} You're ready for the next step: put your ${fmt(sim.save)} a month to work.</p><div class="gacts" style="margin:4px 0 8px"><button class="pdfb" data-a="startInv">Start investing</button></div>`:`<div class="mut small">${doneYM?'All savings goals complete in':'Savings goals'}</div><div class="big ${doneYM?'':'neg'}">${doneYM?mLabel(doneYM):'Not reached'}</div>
  <p class="small">${sim.save<=0?'There is nothing left to save each month. Adjust your budget first.':`${fmt(have)} saved of ${fmt(tgt)} today${hasDebt?`; ${debtYM?'debt-free by <b>'+mLabel(debtYM)+'</b>':'debt not paid off yet'}`:''}. You put ${fmt(sim.save)} a month toward these goals.`}</p>
  ${shortfalls.length?`<p class="note warn">Not enough saved for: ${esc(shortfalls.slice(0,3).join(', '))}. Raise that goal's monthly cap or move it up the list.</p>`:''}`;
  $('sLeg').innerHTML=saveGoals.map(g=>`<button class="leg${hlG&&hlG!==g.id?' off':''}" data-g="${g.id}" style="--c:${gcol[g.id]}" aria-pressed="${hlG===g.id}">${esc(g.name)}</button>`).join('')+(sim.extra>0.5?`<button class="leg${hlG&&hlG!=='extra'?' off':''}" data-g="extra" style="--c:${tint(45,'gold')}">Extra</button>`:'')+`<span class="leg dash" style="--c:var(--ink)">Total target</span>`;
@@ -504,7 +506,7 @@ function out(){
  const startsIn=Math.max(0,diffM(thisYM,pj.start));const fiYear=pj.fiAt>=0?addM(pj.start,pj.fiAt):null;
  const at=y=>pj.pts.find(p=>p.y===y);const auto=I.monthly===''||I.monthly==null;
  $('iTop').innerHTML=`<div class="mut small">${fiYear?'Financial independence reached around':'Invested after '+pj.years+' years'}</div><div class="big">${fiYear?mLabel(fiYear).split(' ')[1]:short(endPt.bal)}</div>
- <p class="small">${fiYear?`About ${Math.round(pj.fiAt/12)} years after you start, your investments reach <b>${fmt(pj.fi)}</b>: enough to cover ${fmt(pj.spend)} a year at a ${num(I.wr)}% withdrawal rate.`:`Your target of ${fmt(pj.fi)} (${fmt(pj.spend)} a year at ${num(I.wr)}%) is not reached in ${pj.years} years at these settings.`} Starting ${mLabel(pj.start)}${startsIn?`, ${startsIn} months from now`:''}, with ${fmt(pj.monthly)} a month${auto?' (all of what you save)':` <button class="x lnk" style="min-width:0;min-height:0;font-size:14px" data-a="autoInv">use all savings</button>`}${pj.carry>0.5?` and ${fmt(pj.carry)} of extra savings to begin with`:''}.</p><p class="note">Adjusted for ${num(I.infl)}% inflation: amounts are in today's money. After ${pj.years} years, ${short(endPt.bal)} in today's money is about <b>${short(endPt.nom)}</b> in future dollars.</p>`;
+ <p class="small">${fiYear?`About ${Math.round(pj.fiAt/12)} years after you start, your investments reach <b>${fmt(pj.fi)}</b>: enough to cover ${fmt(pj.spend)} a year at a ${num(I.wr)}% withdrawal rate.`:`Your target of ${fmt(pj.fi)} (${fmt(pj.spend)} a year at ${num(I.wr)}%) is not reached in ${pj.years} years at these settings.`} Starting ${mLabel(pj.start)}${startsIn?`, ${startsIn} months from now`:''}, with ${fmt(pj.monthly)} a month${auto?' (all of what you save)':` <button class="x lnk" style="min-width:0;min-height:0;font-size:14px" data-a="autoInv">use all savings</button>`}${pj.carry>0.5?` and ${fmt(pj.carry)} of extra savings to begin with`:''}.</p>${pj.cuts.length?`<p class="note">To top your savings back up after planned spending, you invest less ${pj.cuts.length===1?`in ${mLabel(pj.cuts[0].ym)} (${fmt(pj.cuts[0].cut)} less)`:`from ${mLabel(pj.cuts[0].ym)} to ${mLabel(pj.cuts[pj.cuts.length-1].ym)} (${fmt(pj.cuts.reduce((a,x)=>a+x.cut,0))} less in total)`}.</p>`:''}<p class="note">Adjusted for ${num(I.infl)}% inflation: amounts are in today's money. After ${pj.years} years, ${short(endPt.bal)} in today's money is about <b>${short(endPt.nom)}</b> in future dollars.</p>`;
  const sR=$('sRet'),sM=$('sMon'),sI=$('sInf');if(document.activeElement!==sI)sI.value=num(I.infl);sI.style.setProperty('--p',num(I.infl)/8*100+'%');$('oInf').textContent=num(I.infl)+'%';const mMax=Math.max(1000,Math.ceil(Math.max(cap,pj.monthly,0)*2/250)*250);sM.max=mMax;
  if(document.activeElement!==sR)sR.value=num(I.ret);if(document.activeElement!==sM)sM.value=pj.monthly;
  sR.style.setProperty('--p',num(I.ret)/12*100+'%');sM.style.setProperty('--p',Math.min(100,pj.monthly/mMax*100)+'%');
