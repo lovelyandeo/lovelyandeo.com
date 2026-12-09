@@ -471,7 +471,7 @@ export default function Portfolio() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <a href="/tools" className={`group ${sub} p-5 sm:p-8 hover:ring-[#f2b64a] transition-colors flex flex-col`} style={screenGrid}>
             <div className={`${meta} mb-2`}>free tools</div>
-            <h3 className="font-display text-xl sm:text-3xl text-[#f6f1ea] mb-3">Budget, Save, Invest planner</h3>
+            <h3 className="font-display text-xl sm:text-3xl text-[#f6f1ea] mb-3">Cash Comet budget planner</h3>
             <p className="text-[#c9cdea] leading-relaxed mb-6 flex-1">
               Plan every pay, see when your savings goals are done, then project your investments. It runs in your
               browser, so your numbers stay on your device.

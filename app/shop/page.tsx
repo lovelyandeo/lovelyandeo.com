@@ -101,18 +101,18 @@ export default function ShopPage() {
           )}
 
           <a
-            href="/tools/money-plan"
+            href="/tools/cash-comet"
             className="group grid md:grid-cols-[1fr_auto] gap-5 items-center bg-[#fffdf9] border border-[#e4dccf] rounded-2xl p-5 sm:p-8 hover:border-[#2d3aa6] transition-colors"
           >
             <div>
               <div className="font-mono-x text-xs sm:text-sm text-[#a84a2a] mb-2">free | while you wait</div>
-              <h2 className="font-display text-xl sm:text-3xl text-[#141a4d] mb-2">Budget, Save, Invest planner</h2>
+              <h2 className="font-display text-xl sm:text-3xl text-[#141a4d] mb-2">Cash Comet budget planner</h2>
               <p className="text-[#4a5080] leading-relaxed max-w-2xl">
                 Plan every pay, see when your savings goals are done, then project your investments.
               </p>
             </div>
             <span className="inline-flex items-center gap-2 bg-[#2d3aa6] group-hover:bg-[#232e8a] text-white text-sm sm:text-base px-4 py-2.5 sm:px-5 sm:py-3 rounded-full transition-colors justify-self-start">
-              Open the planner <ArrowRight className="w-4 h-4" />
+              Open Cash Comet <ArrowRight className="w-4 h-4" />
             </span>
           </a>
         </div>

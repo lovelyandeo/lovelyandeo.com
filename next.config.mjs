@@ -10,7 +10,15 @@ const nextConfig = {
     unoptimized: true,
   },
   async rewrites() {
-    return [{ source: '/tools/money-plan', destination: '/tools/money-plan/index.html' }]
+    return [
+      { source: '/tools/cash-comet', destination: '/tools/cash-comet/index.html' },
+      // Old name: the same page still loads here (installed apps and saved links keep working)
+      { source: '/tools/money-plan', destination: '/tools/cash-comet/index.html' },
+    ]
+  },
+  async redirects() {
+    // Old name: files under the old folder (icons, share image, manifest) moved to the new one
+    return [{ source: '/tools/money-plan/:path+', destination: '/tools/cash-comet/:path+', permanent: true }]
   },
 }
 

@@ -4,19 +4,19 @@ import { ArrowRight, Lock, Sparkle } from "lucide-react"
 
 export const metadata: Metadata = {
   title: "Tools | Lovely Andeo",
-  description: "Free tools by Lovely Andeo, starting with a budgeting, savings and investing planner.",
+  description: "Free tools by Lovely Andeo, starting with Cash Comet, a budgeting, savings and investing planner.",
   openGraph: {
     title: "Tools | Lovely Andeo",
-    description: "Free tools by Lovely Andeo, starting with a budgeting, savings and investing planner.",
+    description: "Free tools by Lovely Andeo, starting with Cash Comet, a budgeting, savings and investing planner.",
     type: "website",
   },
 }
 
 const tools = [
   {
-    name: "Budget, Save, Invest",
-    href: "/tools/money-plan",
-    kicker: "personal finance",
+    name: "Cash Comet",
+    href: "/tools/cash-comet",
+    kicker: "budget planner | personal finance",
     blurb:
       "Add your income and spending, see what's left to save, plan when your savings goals are done, then project your investments.",
     features: ["Weekly or monthly budgets", "Savings timeline by month", "Investing and FI projection", "Save your plan as a PDF"],
@@ -62,8 +62,7 @@ export default function ToolsPage() {
                   <circle cx="150" cy="150" r="145" fill="none" stroke="#2d3aa6" strokeWidth="1" />
                   <circle cx="150" cy="150" r="100" fill="none" stroke="#2d3aa6" strokeWidth="1" strokeDasharray="3 7" />
                 </svg>
-                <span className="absolute left-6 top-6 w-10 h-10 sm:left-8 sm:top-8 sm:w-14 sm:h-14 rounded-full bg-[#c78b22]" />
-                <span className="absolute left-[4.5rem] top-[2.25rem] w-4 h-4 sm:left-[6.25rem] sm:top-[3rem] sm:w-5 sm:h-5 rounded-full bg-[#f6f1ea]" />
+                <img src="/tools/cash-comet/icon-192.png" alt="" className="absolute left-6 top-6 w-14 h-14 sm:left-8 sm:top-8 sm:w-20 sm:h-20 rounded-[22%] ring-1 ring-[#f6f1ea]/20" />
                 <div className="absolute left-6 right-6 bottom-6 h-14 sm:left-8 sm:right-8 sm:bottom-8 sm:h-20 flex items-end gap-2" aria-hidden="true">
                   {[30, 42, 38, 55, 64, 72, 86, 100].map((h, i) => (
                     <span
@@ -89,7 +88,7 @@ export default function ToolsPage() {
                 </ul>
                 <div className="flex flex-wrap items-center gap-4">
                   <span className="inline-flex items-center gap-2 bg-[#2d3aa6] group-hover:bg-[#232e8a] text-white text-sm sm:text-base px-5 py-2.5 sm:px-6 sm:py-3 rounded-full transition-colors">
-                    Open the planner
+                    Open Cash Comet
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </span>
                   <span className="inline-flex items-center gap-1.5 text-sm text-[#4a5080]">
