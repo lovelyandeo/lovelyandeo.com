@@ -270,6 +270,11 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .empty{border:1.5px dashed var(--rule);border-radius:14px;padding:44px 22px;text-align:center;margin:6px 0}
 .empty b{display:block;font-size:18px;margin-bottom:6px}.empty p{margin:0;color:var(--mut)}
 .ph{display:none}@media(max-width:900px){.dk{display:none}.ph{display:inline}}
+button.info{position:relative;display:inline-grid;place-items:center;width:20px;height:20px;min-height:0;min-width:0;padding:0;margin:0 0 0 8px;border-radius:50%;font:italic 700 13px/1 Georgia,serif;vertical-align:3px;border:1.5px solid color-mix(in srgb,var(--b) 45%,transparent);background:transparent;color:var(--b);cursor:pointer;flex:none}
+button.info::after{content:"";position:absolute;inset:-11px}
+button.info[aria-expanded=true]{background:var(--b);color:#fff;border-color:var(--b)}
+#infoPop{position:fixed;z-index:70;max-width:min(320px,calc(100vw - 24px));background:#141a4d;color:#f6f1ea;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.5;box-shadow:0 14px 34px rgba(10,14,50,.35)}
+#infoPop[hidden]{display:none}#infoPop b{color:#f2b64a}
 .chip{display:inline-block;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);border-radius:99px;padding:0 6px;margin-top:2px;line-height:16px}
 .txd .chip{display:block;width:max-content}
 .sllm{display:flex;justify-content:space-between;gap:8px;margin:14px 0 2px;font-size:15px}.sllm span{color:var(--mut)}
@@ -279,14 +284,15 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .pstrip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:16px 0 0;padding:11px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--card);font-size:15px;line-height:1.4}
 .pstrip:empty{display:none}.pstrip b{color:var(--b)}.pstrip .pp{font-weight:700}.pstrip .sep{color:var(--rule)}.pstrip button{min-height:34px;padding:4px 14px;font-size:14px}
 .pstrip .pbarline{flex:1 0 100%;height:6px;border-radius:99px;background:color-mix(in srgb,var(--b) 12%,transparent);overflow:hidden;margin-top:4px}.pstrip .pbarline i{display:block;height:100%;background:var(--b);border-radius:99px}
-.payd{max-width:none;padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid var(--rule)}.payd input{max-width:240px}.pbar.on .payd{border-bottom-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.payd>label{display:inline-block}.payd>button.info+input{display:block;margin-top:6px}.payd{max-width:none;padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid var(--rule)}.payd input{max-width:240px}.pbar.on .payd{border-bottom-color:color-mix(in srgb,var(--gold) 45%,transparent)}
 @media (max-width:600px){.pstrip{flex-direction:column;align-items:flex-start;gap:2px;font-size:14px;padding:10px 14px;margin-top:12px}.pstrip .sep{display:none}.pstrip .pbarline{flex:none;margin-top:6px;width:100%}.pbar .tnav b{font-size:16px}}
 .pbar{margin:12px 0 4px;padding:12px 14px;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--b) 4%,transparent)}
 .pbar .tnav{margin-bottom:6px}.pbar .tnav b{font-size:17px;text-align:center}.pbar .tnav b small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
 .pbar p{margin:4px 0 0;font-size:14px;color:var(--mut)}.pbar .acts{margin-top:8px}
 .pbar.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent)}
 .pbon input[data-l=pb]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,var(--card))}
-.tnote{margin:8px 0 12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--b) 6%,transparent);font-size:14px;line-height:1.5}
+.tnote button.info{position:absolute;top:10px;right:12px;margin:0}
+.tnote{position:relative;display:grid;gap:3px;margin:8px 0 12px;padding:10px 40px 10px 12px;border-radius:10px;background:color-mix(in srgb,var(--b) 6%,transparent);font-size:14px;line-height:1.5}
 .tnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.tnav b{font-size:22px}
 .tsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 10px}.tsum div{background:color-mix(in srgb,var(--b) 7%,transparent);border-radius:12px;padding:10px 12px;min-width:0}.tsum small{display:block;color:var(--mut);font-size:13px}.tsum b{display:block;font-size:22px;color:var(--b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bva{display:grid;gap:8px;margin:6px 0 14px}.bvr{display:grid;grid-template-columns:minmax(6em,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}.bvr>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bvb{height:8px;border-radius:4px;background:color-mix(in srgb,var(--b) 12%,transparent);overflow:hidden}.bvb i{display:block;height:100%;background:var(--b);border-radius:4px}.bvb i.over{background:var(--coral)}
@@ -389,9 +395,8 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
 <section id="v-budget" class="grid">
   <div class="exn" id="ex-budget" hidden></div>
   <div>
-    <h2>Your budget</h2>
-    <p class="mut small">Add your take-home pay and what you spend <span id="perEach">each month</span>. Mark each expense as a need or a want.</p>
-    <div class="pbar" id="pbar"><div class="payd"><label for="payDay" id="payDayL">Payday</label><input type="date" id="payDay" data-k="payDay"><p class="small mut" id="payHint" style="margin:6px 0 0"></p></div><div id="pbarIn"></div></div>
+    <h2>Your budget<button class="info" type="button" data-a="info" id="ibBudget" data-tip="Add your take-home pay and what you spend each pay period. Mark each expense as a need or a want. What is left over goes to your savings goals." aria-label="More info" aria-expanded="false">i</button></h2>
+    <div class="pbar" id="pbar"><div class="payd"><label for="payDay" id="payDayL">Payday</label><button class="info" type="button" data-a="info" data-tip="Pick any payday. Your pay periods run from one payday to the next, for example the 25th to the 24th. Twice a month: pick the first payday of the month; the second is 15 days later or the last day." aria-label="More info" aria-expanded="false">i</button><input type="date" id="payDay" data-k="payDay"><p class="small mut" id="payHint" style="margin:6px 0 0"></p></div><div id="pbarIn"></div></div>
     <h3 id="incHead">Monthly income</h3>
     <div id="incs"></div>
     <div class="inctot"><span>Total income</span><b id="incTot"></b></div>
@@ -407,15 +412,13 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
 <section id="v-save" class="grid" hidden>
   <div class="exn" id="ex-save" hidden></div>
   <div>
-    <h2>Savings goals</h2>
-    <p class="mut small">Your goals fill from top to bottom: the first gets your savings until it's full, then the next. Tip: debt first, then a cash buffer, then the rest.</p>
+    <h2>Savings goals<button class="info" type="button" data-a="info" data-tip="Goals fill from top to bottom: the first gets your savings until it's full, then the next. Tip: debt first, then a cash buffer, then the rest." aria-label="More info" aria-expanded="false">i</button></h2>
     <div id="fromBudget"></div>
     <div><label for="start" id="startL">Plan starts</label><select id="start" data-k="start"></select><input type="date" id="startDay" data-k="startDay" hidden><p class="mut small" id="startHint" style="margin:6px 0 0"></p></div>
     <h3>Goals</h3>
     <div id="goals"></div>
         <div class="acts"><button data-a="addGoal">+ Savings goal</button><button data-a="addDebt">+ Debt to pay off</button><button data-a="efund">Set emergency fund to <span id="efMonths">3</span> months of needs</button></div>
-    <h3>Savings log</h3>
-    <p class="mut small">Log what you put into each goal and the date you did it. The goal's balance updates, the amount comes off what's left in that pay period, and your forecast is based on what you really save.</p>
+    <h3>Savings log<button class="info" type="button" data-a="info" data-tip="Log what you put into each goal and the date. The goal's balance updates, the amount comes off what's left in that pay period, and your forecast follows what you really save." aria-label="More info" aria-expanded="false">i</button></h3>
     <div class="txform">
       <div class="two">
         <div><label for="slM" id="slML">Date</label><input type="date" id="slM"></div>
@@ -427,8 +430,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
       <div class="acts"><button class="pdfb" data-a="addSlog" id="slAdd">+ Add to log</button><button class="ghost" data-a="slCancel" id="slCancel" hidden>Cancel</button></div>
     </div>
     <div id="slList"></div>
-    <h3>One-off spending and windfalls</h3>
-    <p class="mut small">One-off money in or out, like a trip paid from your travel fund or a bonus.</p>
+    <h3>One-off spending and windfalls<button class="info" type="button" data-a="info" data-tip="One-off money in or out, like a trip paid from your travel fund or a bonus." aria-label="More info" aria-expanded="false">i</button></h3>
     <div id="evs"></div>
     <div class="acts"><button data-a="addSpend">+ Spending</button><button data-a="addIn">+ Windfall</button></div>
   </div>
@@ -439,9 +441,9 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
   <div class="exn" id="ex-invest" hidden></div>
   <div id="iGate" class="gate"></div>
   <div>
-    <h2>Investing plan</h2>
+    <h2>Investing plan<button class="info" type="button" data-a="info" data-tip="Starts when your savings goals are done. Returns are estimates, not promises, and figures are in today's money. For planning and learning only, not financial advice." aria-label="More info" aria-expanded="false">i</button></h2>
     <div id="iReady"></div>
-    <p class="mut small">Starts when your savings goals are done. Returns are estimates, not promises. Figures are in today's money. For planning and learning only, not financial advice.</p>
+    <p class="mut small">Estimates only, not financial advice.</p>
     <div class="two">
       <div><label for="im" id="imL">Invest per month</label><input id="im" type="number" min="0" step="50" data-k="inv.monthly" placeholder="auto"></div>
       <div><label for="ist">Start investing</label><select id="ist" data-k="inv.start"></select></div>
@@ -453,8 +455,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
       <div><label for="iwr">Safe withdrawal rate %</label><input id="iwr" type="number" step="0.25" min="1" data-k="inv.wr"></div>
       <div><label for="iyrs">Years to project</label><input id="iyrs" type="number" min="5" max="50" step="1" data-k="inv.years"></div>
     </div>
-    <h3>Investing log</h3>
-    <p class="mut small">Log each time you put money into an account, with the date. "Already invested" goes up, and the amount comes off what's left in that pay period.</p>
+    <h3>Investing log<button class="info" type="button" data-a="info" data-tip="Log each time you put money into an account, with the date. Already invested goes up, and the amount comes off what is left in that pay period." aria-label="More info" aria-expanded="false">i</button></h3>
     <div class="txform">
       <div class="two">
         <div><label for="ilD">Date</label><input type="date" id="ilD"></div>
@@ -466,19 +467,17 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
       <div class="acts"><button class="pdfb" data-a="addIlog" id="ilAdd">+ Add to log</button><button class="ghost" data-a="ilCancel" id="ilCancel" hidden>Cancel</button></div>
     </div>
     <div id="ilList"></div>
-    <h3>Where the money goes</h3>
+    <h3>Where the money goes<button class="info" type="button" data-a="info" data-tip="Split your monthly investing across accounts. Add each account's yearly limit, if it has one. Limits change, so check yours each year." aria-label="More info" aria-expanded="false">i</button></h3>
     <div><label for="country">Account template</label><select id="country"><option value="">Choose a template…</option><option value="GEN">General: retirement, tax-free, regular</option><option value="CA">Canada: FHSA, TFSA, RRSP</option><option value="US">United States: 401(k), Roth IRA, brokerage</option><option value="PH">Philippines: PERA, Pag-IBIG MP2, UITF</option></select></div>
     <div id="accs"></div>
     <div class="acts"><button data-a="addAcc">+ Account</button></div>
-    <p class="mut small">Add each account's yearly limit, if it has one. Limits change, so check yours each year.</p>
   </div>
   <div class="res panel"><div class="needbox" id="nb-invest"></div><div id="iTop"></div><div class="sl"><div><label for="sRet">Yearly return <output id="oRet"></output></label><input type="range" id="sRet" min="0" max="12" step="0.5" data-k="inv.ret"></div><div><label for="sMon"><span id="sMonL">Invest per month</span> <output id="oMon"></output></label><input type="range" id="sMon" min="0" max="5000" step="25" data-k="inv.monthly"></div><div><label for="sInf">Inflation <output id="oInf"></output></label><input type="range" id="sInf" min="0" max="8" step="0.5" data-k="inv.infl"></div></div><div class="legend"><span class="leg" style="--c:var(--b)">Growth</span><span class="leg" style="--c:color-mix(in srgb,var(--sky) 55%,transparent)">What you put in</span><span class="leg dash" style="--c:var(--gold)">FI target</span></div><div class="fig"><svg id="invChart" role="img" aria-label="Investment growth by year"></svg><div class="tip" hidden></div></div><div id="iBot"></div></div>
 </section>
 <section id="v-track" class="grid" hidden>
   <div class="exn" id="ex-track" hidden></div>
   <div>
-    <h2>Track your money</h2>
-    <p class="mut small">Log what you spend and what comes in, then compare each month with your budget. Everything stays in this browser.</p>
+    <h2>Track your money<button class="info" type="button" data-a="info" data-tip="Log what you spend and what comes in, then compare each pay period with your budget. Everything stays in this browser." aria-label="More info" aria-expanded="false">i</button></h2>
     <div class="txform">
       <div class="two">
         <div><label for="txD">Date</label><input id="txD" type="date"></div>
@@ -704,9 +703,9 @@ function renderIlog(){const d=$('ilD'),ac=$('ilAc');if(!d)return;if(!d.value)d.v
  $('ilList').innerHTML=l.length?ps.map(p=>{if(left<=0)return '';const g=l.filter(e=>pOf(e.d)===p).slice(0,left);left-=g.length;return `<div class="sllm"><b>${pLabel(p)}</b><span>${fmt(ilogSumP(p))} invested</span></div><ul class="txl">${g.map(e=>{const a=S.inv.accts.find(x=>x.id===e.acct);return `<li><span class="txd">${dLab(new Date(e.d+'T00:00'))}${payChip(e.d)}</span><span class="txc"><b>${esc(a?a.name:e.acctName||'Other')}</b></span><span class="txa${e.amt>=0?' pos':''}">${e.amt>=0?'+':'−'}${fmt(Math.abs(num(e.amt)),2)}</span><button class="x pen" aria-label="Edit or delete this entry" title="Edit or delete" data-a="rowMenu" data-k="ilog" data-id="${e.id}"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button></li>`}).join('')}</ul>`}).join('')+(l.length>5?`<button class="ghost more" data-a="ilMore">${ilAll?'Show less':`See all ${l.length} entries`}</button>`:''):'<p class="mut small">Nothing logged yet.</p>';
  ilHint()}
 function ilHint(){const el=$('ilHint'),d=$('ilD');if(!el||!d||!/^\d{4}-\d{2}-\d{2}$/.test(d.value))return;const p=pOf(d.value),lo=leftP(p),done=slogSumP(p),inv=ilogSumP(p),rem=lo.v-done-inv;
- el.innerHTML=`${pWhere(d.value)} ${fmt(Math.max(0,rem))} is still unallocated in that pay period${done||inv?` (after ${[done?fmt(done)+' saved':'',inv?fmt(inv)+' invested':''].filter(Boolean).join(' and ')})`:''}.`}
+ el.innerHTML=`${isPay(d.value)?'<i class="chip">payday</i> ':''}<b>${fmt(Math.max(0,rem))}</b> left to put away ${p===curP()?'this pay period':'in '+pLabel(p)}${ib(`${fmt(Math.max(0,lo.v))} left over in ${pLabel(p)}${done||inv?`, minus ${[done?fmt(done)+' saved':'',inv?fmt(inv)+' invested':''].filter(Boolean).join(' and ')}`:''}.`)}`}
 function slHint(){const el=$('slHint'),sel=$('slM');if(!el||!sel||!/^\d{4}-\d{2}-\d{2}$/.test(sel.value))return;const p=pOf(sel.value),lo=leftP(p),done=slogSumP(p),inv=ilogSumP(p),rem=lo.v-done-inv;
- el.innerHTML=`${isPay(sel.value)?'Payday. ':''}<b>${fmt(Math.max(0,lo.v))}</b> left over to save ${p===curP()?'this pay period':'that pay period'}${lo.src==='Track'?', from what you spent in Track':', from your budget'}${done?`. ${fmt(done)} already saved`:''}${inv?`${done?',':'.'} ${fmt(inv)} invested`:''}.${rem>0.5?` <button class="ghost" data-a="slUse" data-id="${Math.round(rem*100)/100}" style="min-height:32px;padding:2px 12px;margin-left:4px">Use ${fmt(rem)}</button>`:''}`}
+ el.innerHTML=`${isPay(sel.value)?'<i class="chip">payday</i> ':''}<b>${fmt(Math.max(0,rem))}</b> left to put away ${p===curP()?'this pay period':'in '+pLabel(p)}${ib(`${fmt(Math.max(0,lo.v))} left over in ${pLabel(p)}${lo.src==='Track'?', from what you spent in Track':', from your budget'}${done?`, minus ${fmt(done)} already saved`:''}${inv?`${done?' and':', minus'} ${fmt(inv)} invested`:''}.`)}${rem>0.5?` <button class="ghost" data-a="slUse" data-id="${Math.round(rem*100)/100}" style="min-height:32px;padding:2px 12px;margin-left:4px">Use ${fmt(rem)}</button>`:''}`}
 function monthOpts(from,n,sel,blankL){let h=blankL?opt('',blankL,sel):'';for(let i=0;i<n;i++){const ym=addM(from,i);h+=opt(ym,mLabel(ym),sel)}return h}
 function inputs(){
  $('freq').value=S.income.freq;
@@ -715,14 +714,14 @@ function inputs(){
  {const c=curP(),lab=bPer===c?'This pay period':bPer<c?'Past pay period':'Coming pay period';
   $('pbar').className='pbar'+(pbo?' on':'');$('v-budget').classList.toggle('pbon',!!pbo);
   $('pbarIn').innerHTML=`<div class="tnav"><button class="x" data-a="bPrev" aria-label="Previous pay period" title="Previous pay period">‹</button><b>${pLabel(bPer)}<small>${lab}</small></b><button class="x" data-a="bNext" aria-label="Next pay period" title="Next pay period">›</button></div>`+
-   (pbo?`<p><b style="color:var(--ink)">Custom budget for this pay period.</b> Amounts you change here only count for ${pLabel(bPer)}. Names and new items are shared.</p><div class="acts"><button class="ghost" data-a="pbReset">Go back to my usual budget</button></div>`
-       :`<p>Using your usual budget. Is this pay period different? Change the amounts just for ${pLabel(bPer)}.</p><div class="acts"><button data-a="pbCustom">Change for this pay period</button></div>`)}
+   (pbo?`<p><b style="color:var(--ink)">Custom budget</b>${ib('Amounts you change here only count for '+pLabel(bPer)+'. Item names and new items are shared with your usual budget. Track uses this budget for that pay period; your savings forecast keeps the usual one.')}</p><div class="acts"><button class="ghost" data-a="pbReset">Go back to my usual budget</button></div>`
+       :`<p>Usual budget${ib('Is this pay period different, like a bonus or a big bill? Change the amounts just for '+pLabel(bPer)+'. Every other pay period keeps your usual budget.')}</p><div class="acts"><button data-a="pbCustom">Change for this pay period</button></div>`)}
  {const pd=$('payDay'),f=S.income.freq;pd.value=S.payDay||'';$('payDayL').textContent=f==='semi'?'First payday of the month':f==='month'?'Payday (any month)':'A payday (any one)';}
  $('incs').innerHTML=S.incomes.map(x=>`<div class="row r-inc"><div><label for="in${x.id}">Source</label><input id="in${x.id}" data-l="incomes" data-id="${x.id}" data-f="name" value="${esc(x.name)}"></div><div><label for="ia${x.id}">${pw()[3]}</label><input id="ia${x.id}" type="number" min="0" step="50" inputmode="decimal" ${amtIn('inc',x)||`data-l="incomes" data-id="${x.id}" data-f="amt" value="${esc(x.amt)}"`}></div><button class="x pen" aria-label="Edit or delete ${esc(x.name)}" title="Edit or delete" data-a="rowMenu" data-k="incomes" data-id="${x.id}"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button></div>`).join('')||'<p class="mut small">No income added yet.</p>';
  $('incHead').textContent=pw()[0]+' income';
  $('cur').innerHTML=CURS.map(c=>opt(c,c,S.cur)).join('');
  $('exps').innerHTML=S.expenses.map(e=>`<div class="row r-exp"><div><label for="en${e.id}">Item</label><input id="en${e.id}" data-l="expenses" data-id="${e.id}" data-f="name" value="${esc(e.name)}"></div><div><label for="ea${e.id}">${pw()[3]}</label><input id="ea${e.id}" type="number" min="0" step="10" ${amtIn('exp',e)||`data-l="expenses" data-id="${e.id}" data-f="amt" value="${esc(e.amt)}"`}></div><div class="ty"><label for="et${e.id}">Type</label><select id="et${e.id}" data-l="expenses" data-id="${e.id}" data-f="type">${opt('need','Need',e.type)}${opt('want','Want',e.type)}</select></div><button class="x pen" aria-label="Edit or delete ${esc(e.name)}" title="Edit or delete" data-a="rowMenu" data-k="expenses" data-id="${e.id}"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button></div>`).join('')||'<p class="mut">No expenses yet.</p>';
- $('expHead').textContent=pw()[0]+' spending';$('perEach').textContent=pw()[1];
+ $('expHead').textContent=pw()[0]+' spending';$('ibBudget').dataset.tip=`Add your take-home pay and what you spend ${pw()[1]}. Mark each expense as a need or a want. What is left over goes to your savings goals.`;
  if(!$('txD').value)$('txD').value=todayISO();fillTxCats();
  $('start').innerHTML=monthOpts(addM(thisYM,-12),36,S.start);
  {const dm=dateMode(),sd=$('startDay');$('start').hidden=dm;sd.hidden=!dm;$('startL').htmlFor=dm?'startDay':'start';$('startL').textContent=dm?'Plan starts (first payday)':'Plan starts';
@@ -805,16 +804,15 @@ function budgetView(){
  window._dn={items:segs.map(x=>({name:x.name,c:x.c,big:fmt(x.v),sub:`${pct(x.v/denom)}% of pay | ${W[2]}`})),def:pInc>0?{name:'Savings rate',c:cap>=0?'var(--b)':'var(--coral)',big:pct(rate)+'%',sub:`${pct(need/inc)}% needs | ${pct(want/inc)}% wants`}:{name:'Add your pay',c:'var(--mut)',big:'–',sub:'to see the split'}};
  $('bTop').innerHTML=`<div class="mut small">Left to save ${Wl}</div><div class="big ${cap>=0?'':'neg'}">${fmt(pCap)}</div><p class="small">${cap>=0?`That is a <b>${pct(rate)}% savings rate</b>, or ${P===1?'':`about ${fmt(cap)} a month and `}${fmt(cap*12)} a year.`:`You are ${fmt(-pCap)} short ${W[1]}. Trim wants first.`}${cap>0?' <a class="lnk" href="#save">See it go into your savings goals</a>':''}</p>`;
  $('bBars').innerHTML=segs.map((x,i)=>`<div class="bar" data-i="${i}" data-id="${x.id}" title="${x.sav?'':'Click to edit'}"><span>${x.sav?'<b>Savings</b>':esc(x.name)}</span><div class="t"><i style="width:${x.v/denom*100}%;background:${x.c}"></i></div><span class="v">${x.sav?'<b>'+fmt(x.v)+'</b>':fmt(x.v)}</span></div>`).join('')+`<div class="legend" style="margin-top:8px"><span class="leg" style="--c:var(--navy)">Needs ${pct(need/Math.max(inc,1))}%</span><span class="leg" style="--c:var(--sky)">Wants ${pct(want/Math.max(inc,1))}%</span><span class="leg" style="--c:var(--b)">Savings ${pct(Math.max(0,cap)/Math.max(inc,1))}%</span></div>`;
- $('bNote').innerHTML=`<p class="note">${inc<=0?'Add your income to start.':rate>=0.2?`You beat the common 50/30/20 guide (50% needs, 30% wants, 20% savings).`:`The common 50/30/20 guide aims for at least 20% to savings, ${fmt(pInc*0.2)} ${W[2]} here.`}${need/Math.max(inc,1)>0.5?' Needs are above 50% of pay.':''}</p><p class="mut small">Hover the chart or a row to see each amount; click a row to edit it.</p>`;
+ $('bNote').innerHTML=`<p class="note">${inc<=0?'Add your income to start.':rate>=0.2?`You beat the common 50/30/20 guide (50% needs, 30% wants, 20% savings).`:`The common 50/30/20 guide aims for at least 20% to savings, ${fmt(pInc*0.2)} ${W[2]} here.`}${need/Math.max(inc,1)>0.5?' Needs are above 50% of pay.':''}</p>`;
  chart('donut',(w,h)=>{const sz=Math.min(w,h),cx=w/2,cy=h/2,r1=sz/2-6,r0=r1*.66;let a=0,svg=`<circle cx="${cx}" cy="${cy}" r="${(r0+r1)/2}" fill="none" stroke="${tint(8)}" stroke-width="${r1-r0}"/>`;
   segs.forEach((x,i)=>{if(x.v<=0)return;const a1=a+x.v/denom*Math.PI*2;svg+=`<path data-i="${i}" d="${arc(cx,cy,r0,r1,a,a1)}" fill="${x.c}" stroke="var(--card)" stroke-width="2"><title>${esc(x.name)}: ${fmt(x.v)}</title></path>`;a=a1});return svg});
  setB(hlB!=null&&hlB<segs.length?hlB:null);
 }
 function outTime(){
  const t=dayISO(),c=curP(),nx=pAdd(c,1),len=dayN(c,nx),day=dayN(c,t)+1,left=dayN(t,nx),f=S.income.freq,has=!!payD();
- const ph=$('payHint');if(ph)ph.innerHTML=has?`Your pay period runs <b>${pLabel(c)}</b>. Next payday: <b>${dWk(nx)}</b>, ${inDays(left)}.`+(f==='semi'?(()=>{const {D1}=payDays();return ` Paydays are the ${ord(D1)} and ${D1+15>=28?'the last day':'the '+ord(D1+15)} of each month.`})():'')
-  :`Set the date you get paid and your budget, tracking and savings follow your pay periods (for example the 25th to the 24th).`;
- const fb=$('fromBudget');if(fb&&has){const nc=withP(nx,()=>capacity()/per());if(nc>0)fb.insertAdjacentHTML('beforeend',`<p class="small" style="margin-top:-2px">Next payday is <b>${dWk(nx)}</b> (${inDays(left)}). About ${fmt(nc)} of it can go to your goals.</p>`)}
+ const ph=$('payHint');if(ph)ph.innerHTML=has?`Next payday <b>${dWk(nx)}</b>, ${inDays(left)}.`+(f==='semi'?(()=>{const {D1}=payDays();return ` Paydays: the ${ord(D1)} and ${D1+15>=28?'the last day':'the '+ord(D1+15)} of each month.`})():'')
+  :`Set it so everything follows your pay periods.`;
  const st=$('pstrip');if(!st)return;
  if(!has){st.innerHTML=`<span>When's your payday? Set it to see what's left in this pay period and when more money comes in.</span><button class="ghost" data-a="goField" data-id="payDay">Set my payday</button>`;return}
  st.innerHTML=`<span><span class="pp">This pay period:</span> ${pLabel(c)}</span><span class="sep">|</span><span>Day ${day} of ${len}</span><span class="sep">|</span><span>Next payday <b>${dWk(nx)}</b>, ${inDays(left)}</span><span class="pbarline" aria-hidden="true"><i style="width:${Math.min(100,day/len*100)}%"></i></span>`}
@@ -828,8 +826,9 @@ function out0(){
  const fullNow=goalsFull();
  const spendSoon=S.events.filter(e=>{if(e.type!=='spend'||diffM(S.start,e.ym)<0)return false;const g=S.goals.find(x=>x.id===e.goal);const r=sim.rows[diffM(S.start,e.ym)];return g&&g.kind==='save'&&r&&r.bal[g.id]<num(g.target)-0.5});
  const P=per(),W=pw(),pInc=inc/P,pCap=cap/P;const pct=x=>Math.round(x*100);
- $('incTot').textContent=fmt(perInc());$('incHint').textContent=(S.incomes.length>1?`${S.incomes.length} sources. `:'')+(S.income.freq==='month'?'':`About ${fmt(inc)} a month.`)+' This total feeds your budget.';
- $('fromBudget').innerHTML=`<div class="fromb"><span>Left over from your budget ${W[1]}</span><b class="${cap>0?'':'neg'}">${missing().budget.length?'–':fmt(pCap)}</b><a href="#budget">Edit budget</a></div><p class="mut small">${cap>0?(P===1?'':`About ${fmt(cap)} a month. `)+'Anything not given to a goal is kept as extra savings and moves into investing.':'Nothing is left to save. Lower some expenses on the Budget tab.'}</p>`;
+ $('incTot').textContent=fmt(perInc());$('incHint').textContent=(S.incomes.length>1?`${S.incomes.length} sources. `:'')+(S.income.freq==='month'?'':`About ${fmt(inc)} a month.`);
+ {const c=curP(),lo=leftP(c),sv=slogSumP(c),iv=ilogSumP(c),rem=lo.v-sv-iv;
+  $('fromBudget').innerHTML=`<div class="fromb"><span>Left to put away this pay period${ib('What is left of this pay period after what you already logged in the Savings log and the Investing log. It uses what you spent in Track once you log spending, otherwise your budget. Money you do not give to a goal stays as extra savings and later moves into investing.')}</span><b class="${rem>0.5?'':'neg'}">${missing().budget.length?'–':fmt(Math.max(0,rem))}</b><a href="#budget">Edit budget</a></div><p class="mut small">${cap<=0?'Nothing is left to save. Lower some expenses on the Budget tab.':`${fmt(Math.max(0,lo.v))} left over${sv?` | ${fmt(sv)} saved`:''}${iv?` | ${fmt(iv)} invested`:''}${rem<-0.5?` | ${fmt(-rem)} more than was left`:''}`}</p>`}
  {const n=paydaysFirst(),h=$('startHint');h.textContent=n==null?'':`${mLabel(S.start)} has ${n} payday${n===1?'':'s'} from this date, so it adds ${fmt(Math.max(0,cap)*firstF())} to your goals. Later months add about ${fmt(Math.max(0,cap))} (${fmt(Math.max(0,cap)/per())} ${pw()[2]}).`}
  S.goals.forEach(g=>{const h=$('gh'+g.id);if(!h)return;const full=g.kind==='debt'?num(g.bal)<=0.5&&!(g.bal===''):num(g.target)>0&&num(g.bal)>=num(g.target)-0.5;h.textContent=!full?'':g.kind==='debt'?'Paid off.':num(g.cap)>0?`Already full, so this ${fmt(num(g.cap))} goes to your other goals.`:'Already full.'});
  const MS=missing(),mb=MS.budget.length>0,msv=mb||MS.save.length>0;
@@ -844,7 +843,7 @@ function out0(){
  ${shortfalls.length?`<p class="note warn">Not enough saved for: ${esc(shortfalls.slice(0,3).join(', '))}. Give that goal more or move it up the list.</p>`:''}`;
  $('sLeg').innerHTML=saveGoals.map(g=>`<button class="leg${hlG&&hlG!==g.id?' off':''}" data-g="${g.id}" style="--c:${gcol[g.id]}" aria-pressed="${hlG===g.id}">${esc(g.name)}</button>`).join('')+(sim.extra>0.5?`<button class="leg${hlG&&hlG!=='extra'?' off':''}" data-g="extra" style="--c:${tint(45,'gold')}">Extra</button>`:'')+`<span class="leg dash" style="--c:var(--ink)">Total target</span>`;
  const PR=!!sim.prow,tRows=PR?sim.prow:sim.rows,tDone=PR?sim.pdone:sim.done,rLab=(r,i)=>PR?dLab(r.d,i===0||r.d.getMonth()===0&&tRows[i-1]&&tRows[i-1].d.getFullYear()!==r.d.getFullYear()):mLabel(r.ym,true);
- $('sBot').innerHTML=`<p class="mut small" style="margin-top:-4px">Hover the chart for each ${PR?'payday':'month'}; click a goal above to pick it out.</p>`;
+ $('sBot').innerHTML='';
  {const ms=slogPers().slice(-6),box=$('sProg'),c=curP();
   if(!ms.length)box.innerHTML=`<h3>Your progress</h3><p class="mut small">Log what you put into each goal every ${pNoun()} in the Savings log <span class="dk">on the left</span><span class="ph">below</span>. You'll see where your savings went here, and the forecast above will follow what you actually save.</p>`;
   else{const lg=S.goals.filter(g=>(S.slog||[]).some(e=>e.goal===g.id)),cell=(v,b)=>Math.abs(v)<0.5?'–':`${b?'<b>':''}<span class="${v<-0.5?'neg':''}">${fmt(v)}</span>${b?'</b>':''}`,
@@ -897,7 +896,7 @@ function out0(){
  const startsIn=Math.max(0,diffM(thisYM,pj.start));const fiYear=pj.fiAt>=0?addM(pj.start,pj.fiAt):null;
  const at=y=>pj.pts.find(p=>p.y===y);const auto=I.monthly===''||I.monthly==null;
  $('iTop').innerHTML=`<div class="mut small">${fiYear?'Financial independence reached around':'Invested after '+pj.years+' years'}</div><div class="big">${fiYear?mLabel(fiYear).split(' ')[1]:short(endPt.bal)}</div>
- <p class="small">${fiYear?`About ${Math.round(pj.fiAt/12)} years after you start, your investments reach <b>${fmt(pj.fi)}</b>: enough to cover ${fmt(pj.spend)} a year at a ${num(I.wr)}% withdrawal rate.`:`Your target of ${fmt(pj.fi)} (${fmt(pj.spend)} a year at ${num(I.wr)}%) is not reached in ${pj.years} years at these settings.`} Starting ${mLabel(pj.start)}${startsIn?`, ${startsIn} months from now`:''}, with ${fmt(pj.monthly/P)} ${W[2]}${auto?' (all of what you save)':` <button class="x lnk" style="min-width:0;min-height:0;font-size:14px" data-a="autoInv">use all savings</button>`}${pj.carry>0.5?` and ${fmt(pj.carry)} of extra savings to begin with`:''}.</p>${pj.cuts.length?`<p class="note">To refill your savings after planned spending, you invest less ${pj.cuts.length===1?`in ${mLabel(pj.cuts[0].ym)} (${fmt(pj.cuts[0].cut)} less)`:`from ${mLabel(pj.cuts[0].ym)} to ${mLabel(pj.cuts[pj.cuts.length-1].ym)} (${fmt(pj.cuts.reduce((a,x)=>a+x.cut,0))} less in total)`}.</p>`:''}<p class="note">Adjusted for ${num(I.infl)}% inflation: amounts are in today's money. After ${pj.years} years, ${short(endPt.bal)} in today's money is about <b>${short(endPt.nom)}</b> in future dollars.</p>`;
+ <p class="small">${fiYear?`About ${Math.round(pj.fiAt/12)} years after you start, your investments reach <b>${fmt(pj.fi)}</b>.`:`Your target of ${fmt(pj.fi)} is not reached in ${pj.years} years at these settings.`}${ib(`Financial independence is when your investments could pay for ${fmt(pj.spend)} a year (your yearly spending) at a ${num(I.wr)}% withdrawal rate, which needs ${fmt(pj.fi)}. Amounts are adjusted for ${num(I.infl)}% inflation, so they are in today's money. After ${pj.years} years, ${short(endPt.bal)} in today's money is about ${short(endPt.nom)} in future dollars.`)}<br>Starting ${mLabel(pj.start)}${startsIn?`, ${startsIn} months from now`:''}, with ${fmt(pj.monthly/P)} ${W[2]}${auto?' (all of what you save)':` <button class="x lnk" style="min-width:0;min-height:0;font-size:14px" data-a="autoInv">use all savings</button>`}${pj.carry>0.5?` and ${fmt(pj.carry)} of extra savings to begin with`:''}.</p>${pj.cuts.length?`<p class="note">To refill your savings after planned spending, you invest less ${pj.cuts.length===1?`in ${mLabel(pj.cuts[0].ym)} (${fmt(pj.cuts[0].cut)} less)`:`from ${mLabel(pj.cuts[0].ym)} to ${mLabel(pj.cuts[pj.cuts.length-1].ym)} (${fmt(pj.cuts.reduce((a,x)=>a+x.cut,0))} less in total)`}.</p>`:''}`;
  const sR=$('sRet'),sM=$('sMon'),sI=$('sInf');if(document.activeElement!==sI)sI.value=num(I.infl);sI.style.setProperty('--p',num(I.infl)/8*100+'%');$('oInf').textContent=num(I.infl)+'%';const PP=per(),mMax=Math.max(1000/PP,Math.ceil(Math.max(cap,pj.monthly,0)*2/PP/25)*25);sM.max=mMax;
  if(document.activeElement!==sR)sR.value=num(I.ret);if(document.activeElement!==sM)sM.value=pj.monthly/PP;
  sR.style.setProperty('--p',num(I.ret)/12*100+'%');sM.style.setProperty('--p',Math.min(100,pj.monthly/mMax*100)+'%');
@@ -998,6 +997,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   bPrev:()=>{bPer=pAdd(bPer,-1);inputs();out();return 'skip'},bNext:()=>{bPer=pAdd(bPer,1);inputs();out();return 'skip'},
   pbCustom:()=>{S.pb=S.pb||{};S.pb[bPer]={inc:Object.fromEntries(S.incomes.map(x=>[x.id,x.amt])),exp:Object.fromEntries(S.expenses.map(e=>[e.id,e.amt]))};pdfMsg(`Change any amount below. It only counts for ${pLabel(bPer)}.`)},
   pbReset:()=>{if(S.pb)delete S.pb[bPer];pdfMsg('Back to your usual budget for this pay period.')},
+  info:()=>{infoShow(b);return 'skip'},
   reset:()=>toggleEx(),clear:()=>{S=blank();T={tx:[]};persistT()},
  };
  if(!acts[a])return;if(acts[a]()==='skip')return;persist();inputs();out()});
@@ -1107,6 +1107,14 @@ function undoIlog(id){const e=(S.ilog||[]).find(x=>x.id===id);if(!e)return;S.inv
 function undoSlog(id){const e=(S.slog||[]).find(x=>x.id===id);if(!e)return;const g=S.goals.find(x=>x.id===e.goal);if(g){g.bal=Math.round((num(g.bal)-(g.kind==='debt'?-e.amt:e.amt))*100)/100;if(g.bal<0)g.bal=0}S.slog=S.slog.filter(x=>x.id!==id)}
 function editUI(f,id){if(f==='tx')editTx=id;else if(f==='il')editIl=id;else editSl=id;const add=$(f+'Add'),c=$(f+'Cancel');if(add)add.textContent=id?'Save changes':(f==='tx'?'+ Add':'+ Add to log');if(c)c.hidden=!id}
 const RMN={tx:['transaction','delTx'],slog:['log entry','delSlog'],ilog:['log entry','delIlog'],incomes:['income','del'],expenses:['expense','del'],accts:['account','del'],goals:['goal','del'],events:['planned item','del']};
+let infoB=null;
+function infoHide(){const m=$('infoPop');if(m)m.hidden=true;if(infoB)infoB.setAttribute('aria-expanded','false');infoB=null}
+function infoShow(b){const m=$('infoPop');if(infoB===b){infoHide();return}infoHide();infoB=b;b.setAttribute('aria-expanded','true');m.innerHTML=esc(b.dataset.tip).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');m.hidden=false;
+ const r=b.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;let x=Math.min(innerWidth-w-12,Math.max(12,r.left+r.width/2-w/2)),y=r.bottom+8;if(y+h>innerHeight-12)y=r.top-h-8;m.style.left=x+'px';m.style.top=Math.max(12,y)+'px'}
+document.addEventListener('click',e=>{if(infoB&&!e.target.closest('#infoPop,button.info'))infoHide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')infoHide()});
+addEventListener('scroll',()=>{if(infoB)infoHide()},{passive:true});
+const ib=t=>`<button class="info" type="button" data-a="info" data-tip="${esc(t)}" aria-label="More info" aria-expanded="false">i</button>`;
 function rmShow(confirm){const m=$('rowMenu');if(!rm)return;const [n,a]=RMN[rm.k];
  m.innerHTML=confirm?`<p>Delete this ${n}?${rm.k==='goals'?' Its log entries and planned items go too.':''} You can't undo this.</p><div class="rmb"><button class="rmx" data-a="${a}" data-id="${rm.id}"${a==='del'?` data-l="${rm.k}"`:''}>Delete</button><button data-a="rmClose">Cancel</button></div>`
   :`<button role="menuitem" data-a="rmEdit">Edit</button><button role="menuitem" class="rmd" data-a="rmDel">Delete…</button>`;
@@ -1116,14 +1124,16 @@ function fillTxCats(){const sel=$('txC');if(!sel)return;const v=sel.value;sel.in
 async function saveFile(name,blob){
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);pdfMsg('Downloaded '+name+'.')}
 function timely(p,c,recv,spent,budTot){
- const exp=perInc(),t=dayISO(),nx=pAdd(p,1),has=!!payD();
- if(p>c)return `<div class="tnote"><b>Coming up.</b> This pay period starts ${dWk(p)}. You expect ${fmt(exp)} in pay${budTot?` and have a ${fmt(budTot)} budget`:''}.</div>`;
- if(p<c)return '';
- const left=dayN(t,nx),room=budTot-spent,inLine=exp<=0?'':recv>=exp-0.5?`Your pay for this period is in (${fmt(recv)}).`:`<b>${fmt(exp-recv)} still to come</b> this pay period (${fmt(recv)} of ${fmt(exp)} received so far).`;
- const daily=room>0.5&&left>0?` That leaves about <b>${fmt(room/left)} a day</b> until ${has?'payday':'the next '+pNoun()} (${dWk(nx)}, ${inDays(left)}).`:room<=0.5&&budTot>0?` Your budget for this ${pNoun()} is used up; next ${has?'payday':pNoun()} is ${dWk(nx)}, ${inDays(left)}.`:'';
- const sv=slogSumP(p),iv=ilogSumP(p),base=Math.max(recv,exp),after=base-spent-sv-iv;
- const moved=sv||iv?`<br>You moved ${[sv?fmt(sv)+' to savings':'',iv?fmt(iv)+' to investing':''].filter(Boolean).join(' and ')} this pay period, so <b>${fmt(after)}</b> of ${recv>=exp-0.5?'your pay':'your expected pay'} is left after spending, saving and investing.`:'';
- return `<div class="tnote">${inLine}${daily}${moved}</div>`}
+ const exp=perInc(),t=dayISO(),nx=pAdd(p,1),has=!!payD(),own=S.pb&&S.pb[p]?'<div><i class="chip">own budget</i></div>':'';
+ if(p>c)return `<div class="tnote">${own}<div>Starts <b>${dWk(p)}</b> | ${fmt(exp)} pay expected${budTot?` | ${fmt(budTot)} budget`:''}</div></div>`;
+ const sv=slogSumP(p),iv=ilogSumP(p),after=Math.max(recv,exp)-spent-sv-iv,room=budTot-spent;
+ if(p<c)return sv||iv?`<div class="tnote">${own}<div>Saved ${fmt(sv)} | Invested ${fmt(iv)} | Left <b>${fmt(after)}</b></div></div>`:own?`<div class="tnote">${own}</div>`:'';
+ const left=dayN(t,nx),rows=[];
+ if(exp>0)rows.push(recv>=exp-0.5?`Pay: <b>in</b> (${fmt(recv)})`:`Pay: <b>${fmt(exp-recv)} still to come</b>`);
+ if(budTot>0)rows.push(room>0.5&&left>0?`<b>${fmt(room/left)} a day</b> until ${has?'payday':'the next '+pNoun()}`:room<=0.5?`<b>Budget used up</b> until ${dWk(nx)}`:'');
+ if(sv||iv)rows.push(`Left after saving and investing: <b>${fmt(after)}</b>`);
+ const tip=`Pay compares what came in this pay period with your usual pay. The daily amount is what is left in your budget, spread over the days until ${dWk(nx)}. Left after saving and investing is your pay minus spending, the Savings log and the Investing log for this pay period.`;
+ return rows.filter(Boolean).length||own?`<div class="tnote">${own}${rows.filter(Boolean).map(r=>`<div>${r}</div>`).join('')}${ib(tip)}</div>`:''}
 function coach(p,list,spent,budTot,bud){
  const c=curP();if(!list.length||p>c||budTot<=0)return '';
  const inc=perInc(),plan=Math.max(0,inc-budTot),can=Math.max(0,inc-spent),u=budTot-spent,past=p<c,n=pNoun(),mon=S.income.freq==='month'?mLabel(p.slice(0,7)).split(' ')[0]:pLabel(p,true);
@@ -1173,7 +1183,6 @@ function outT0(){
  if(!T.tx.length){$('tTop').innerHTML=nav+`<div class="empty"><b>Your spending vs budget shows here</b><p>Log what you spend <span class="dk">on the left</span><span class="ph">below</span> to see how each ${n} compares with your budget.</p></div>`;$('tFig').hidden=true;$('tBot').innerHTML='';return}
  $('tTop').innerHTML=nav+`
  <div class="tsum"><div><small>Received</small><b>${fmt(recv)}</b></div><div><small>Spent</small><b>${fmt(spent)}</b></div><div><small>${budTot-spent>=-0.5?'Left in budget':'Over budget'}</small><b class="${budTot-spent>=-0.5?'':'neg'}">${fmt(Math.abs(budTot-spent))}</b></div></div>
- <p class="small">You spent ${fmt(spent)} of your ${fmt(budTot)} budget for ${p===c?'this '+n:pLabel(p)}${p===c?' so far':''}${spent>budTot+0.5?`, ${fmt(spent-budTot)} over`:''}.${S.pb&&S.pb[p]?' This pay period has its own budget.':''}</p>
  ${timely(p,c,recv,spent,budTot)}
  ${coach(p,list,spent,budTot,bud)}
  <h3>Budget vs actual</h3><div class="bva">${bud.map(r=>{const over=r.b>0?r.a>r.b+0.5:r.a>0.005;const w=r.b>0?Math.min(100,r.a/r.b*100):(r.a>0?100:0);return `<div class="bvr"><span>${esc(r.name)}</span><span class="bvb"><i class="${over?'over':''}" style="width:${w}%"></i></span><span class="${over?'neg':''}">${fmt(r.a)} <small class="mut">of ${r.b?fmt(r.b):'–'}</small></span></div>`}).join('')||'<p class="mut small">Add expenses on the Budget tab to compare.</p>'}</div>`;
@@ -1220,6 +1229,7 @@ inputs();route();
 
 }
 </script>
+<div id="infoPop" role="tooltip" hidden></div>
 <script>
 (function(){
  var b=document.getElementById('themeTg'),r=document.documentElement;
