@@ -140,6 +140,8 @@ tr.done td{font-weight:700;color:var(--b);background:color-mix(in srgb,var(--b) 
 button.ck:hover{background:color-mix(in srgb,var(--b) 10%,transparent)}
 .ck .bx{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--rule);font-size:15px;font-weight:700;color:#fff}
 .ck.ok .bx{background:var(--b);border-color:var(--b)}
+.ck.auto.ok .bx{background:light-dark(#7fb2ff,#8fbaff);border-color:light-dark(#7fb2ff,#8fbaff);color:light-dark(#fff,#0a0d33)}
+.ck.auto.ok{border-color:light-dark(#b9d4ff,#3b5aa8);background:light-dark(#eef5ff,rgba(143,186,255,.1))}
 .ck b{font-weight:600;display:block}
 .ck small{color:var(--mut);font-size:14px;display:block;margin-top:2px}
 .ck .rec{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:2px}
@@ -147,7 +149,7 @@ button.ck:hover{background:color-mix(in srgb,var(--b) 10%,transparent)}
 .gacts .ghost{background:transparent}
 .ready{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;margin:6px 0 10px}
 .ready button{min-height:0;padding:4px 12px;font-size:14px;border-radius:999px}
-@media(max-width:600px){.gate .panel{padding:20px}.gacts button{flex:1 1 100%}}
+@media(max-width:600px){.gate .panel{padding:20px}.gacts{flex-wrap:nowrap;gap:8px}.gacts button{flex:1 1 auto;padding-left:12px;padding-right:12px;font-size:15px;white-space:nowrap}.gacts .bigb{font-size:15px}}
 .alloc{margin:14px 0 4px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--b) 6%,transparent)}
 .alr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}
 .alr b{font-size:18px;color:var(--b);white-space:nowrap}.alr b .mut{font-size:14px;font-weight:500}
@@ -480,21 +482,19 @@ function out(){
   const saveG=S.goals.filter(g=>g.kind==='save'),debtG=S.goals.filter(g=>g.kind==='debt');
   const goalsNow=saveG.length>0&&saveG.every(g=>num(g.bal)>=num(g.target)-0.5)&&debtG.every(g=>num(g.bal)<=0.5);
   const debtNow=debtG.every(g=>num(g.bal)<=0.5);
-  const ef=S.goals.find(g=>g.kind==='save'&&/emergency/i.test(g.name)),efNeed=need*3,efOk=!!ef&&efNeed>0&&num(ef.bal)>=efNeed;
   const items=[
    {ok:goalsNow,auto:1,rec:1,t:'Savings goals reached',d:goalsNow?'Every goal in your plan is full.':doneYM?`Your plan reaches them around ${mLabel(doneYM)}.`:'Your goals are not reached at this pace yet.'},
-   {ok:debtNow,auto:1,t:'High-interest debt paid off',d:debtNow?(debtG.length?'Your debts in this plan are paid off.':'No debt in your plan.'):`You still owe ${fmt(debtG.reduce((a,g)=>a+num(g.bal),0))}. Paying it off is usually a better return than investing.`},
-   {ok:efOk,auto:1,t:'Emergency fund covers 3 months of needs',d:ef?(efOk?`${fmt(num(ef.bal))} saved, enough for 3 months.`:`${fmt(num(ef.bal))} saved of about ${fmt(efNeed)} (3 months of needs).`):'Add an emergency fund goal on the Save tab.'},
+   {ok:debtNow,auto:1,t:'Debt-free',d:debtNow?(debtG.length?'Your debts in this plan are paid off.':'No debt in your plan.'):`You still owe ${fmt(debtG.reduce((a,g)=>a+num(g.bal),0))}. Paying it off is usually a better return than investing.`},
    {ok:!!I.chk.time,k:'time',t:"I won't need this money for at least 5 years",d:'Money for nearer plans is safer in savings.'},
    {ok:!!I.chk.risk,k:'risk',t:'I understand investments can go down as well as up',d:'Markets rise and fall; staying invested through the dips matters.'},
   ];
   const nOk=items.filter(x=>x.ok).length,all=nOk===items.length;
-  const li=x=>{const inner=`<span class="bx">${x.ok?'✓':''}</span><span><b>${x.t}${x.rec?'<span class="rec">Recommended</span>':''}</b><small>${x.d}</small></span>`;return x.auto?`<li class="ck${x.ok?' ok':''}">${inner}</li>`:`<li><button type="button" class="ck${x.ok?' ok':''}" role="checkbox" aria-checked="${x.ok}" data-a="chk" data-id="${x.k}">${inner}</button></li>`};
+  const li=x=>{const inner=`<span class="bx">${x.ok?'✓':''}</span><span><b>${x.t}${x.rec?'<span class="rec">Recommended</span>':''}</b><small>${x.d}</small></span>`;return x.auto?`<li class="ck auto${x.ok?' ok':''}">${inner}</li>`:`<li><button type="button" class="ck${x.ok?' ok':''}" role="checkbox" aria-checked="${x.ok}" data-a="chk" data-id="${x.k}">${inner}</button></li>`};
   $('v-invest').classList.toggle('locked',gate!=='go');
   $('iGate').innerHTML=gate==='ask'?`<div class="panel"><h2>Before you invest</h2><p class="mut">Investing works best once your safety net is in place. Take a one-minute check to see if now is the right time.</p><div class="gacts"><button class="bigb" data-a="gateCheck">Are you ready to invest?</button></div></div>`
-   :`<div class="panel"><h2>Are you ready to invest?</h2><p class="mut small">The first three are checked from your plan. Tick the last two yourself.</p><ul class="cklist">${items.map(li).join('')}</ul>
-   ${all?`<p class="note">You're all set. Here is your investing plan.</p><div class="gacts"><button class="bigb" data-a="gateGo">Show my investing plan</button></div>`
-   :`<p class="note">${goalsNow?'A few boxes are still open.':`We recommend reaching your savings goals first${doneYM?` (around ${mLabel(doneYM)})`:''}. Your plan starts investing once they are done.`}</p><div class="gacts">${goalsNow?'':'<button class="bigb" data-a="gateSave">Go to my savings goals</button>'}<button class="ghost" data-a="gateGo">Invest anyway</button></div>`}</div>`;
+   :`<div class="panel"><h2>Are you ready to invest?</h2><p class="mut small">The first two are checked from your plan. Tick the rest yourself.</p><ul class="cklist">${items.map(li).join('')}</ul>
+   ${all?`<div class="gacts"><button class="bigb" data-a="gateGo">Start investing</button></div>`
+   :`<p class="note">${goalsNow?'A few boxes are still open.':`We recommend reaching your savings goals first${doneYM?` (around ${mLabel(doneYM)})`:''}. Your plan starts investing once they are done.`}</p><div class="gacts"><button class="bigb" data-a="gateSave">Go to savings</button><button class="ghost" data-a="gateGo">Invest anyway</button></div>`}</div>`;
   $('iReady').innerHTML=gate==='go'?`<div class="ready"><span class="mut">Readiness check: <b style="color:var(--ink)">${nOk} of ${items.length}</b> done</span><button data-a="gateCheck">Review checklist</button></div>`:'';
  }
  // ---- invest
