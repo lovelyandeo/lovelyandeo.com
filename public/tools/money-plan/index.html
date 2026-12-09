@@ -252,7 +252,15 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .helpfab:hover{filter:brightness(1.08)}
 .helpp{position:fixed;right:18px;bottom:76px;z-index:41;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 110px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:16px;padding:16px 18px;box-shadow:0 14px 40px rgba(20,26,77,.22);font-size:15px;line-height:1.5}
 .helpp[hidden]{display:none}.helpp .hph{display:flex;justify-content:space-between;align-items:center;font-size:17px}
-.helpp h4{margin:14px 0 4px;font-size:15px}.hopts{margin:8px 0 0}.hopts dt{margin:12px 0 4px}.hopts dt button{min-height:40px;padding:6px 16px}.hopts dd{margin:0;color:var(--mut)}.helpp p{margin:6px 0}.helpp .acts{margin-top:12px}
+.helpp h4{margin:14px 0 4px;font-size:15px}.helpp .hnote{color:var(--mut);font-size:14px}
+.hsteps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.hsteps li{padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:color-mix(in srgb,var(--b) 4%,transparent)}
+.hsteps b{display:block;font-size:14px;color:var(--b)}
+.hsteps span{display:block;font-size:14px;line-height:1.45;color:var(--mut)}
+.hopts{margin:6px 0 0;display:grid;gap:8px}
+.hopt{padding:12px;border:1px solid var(--rule);border-radius:10px}
+.helpp .hopt button{display:block;width:100%;min-height:40px;padding:8px 14px;border-radius:10px;font-size:15px}
+.hopt p{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--mut)}.helpp p{margin:6px 0}.helpp .acts{margin-top:12px}
 @media(max-width:600px){.helpfab{right:12px;bottom:12px;padding:8px 14px;font-size:14px}.helpp{right:12px;left:12px;width:auto;bottom:66px;max-height:50vh;max-height:50dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.helpp .hph{position:sticky;top:-16px;margin:-16px -18px 0;padding:14px 18px 10px;background:var(--card);z-index:1}}
 .exn{grid-column:1/-1;position:relative;margin:0;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--gold,#c78b22) 12%,var(--card));border:1px solid color-mix(in srgb,var(--gold,#c78b22) 35%,transparent)}
 .exn p{margin:6px 0 10px;line-height:1.5}.exn .exl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--gold,#c78b22) 70%,var(--ink))}
@@ -464,19 +472,24 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
 </footer>
 <div class="rmenu" id="rowMenu" role="menu" hidden></div>
 <div class="toast pdfMsg" role="status"></div>
-<button class="helpfab" data-a="helpOpen" aria-haspopup="dialog">How to save my data</button>
-<div class="helpp" id="helpP" role="dialog" aria-label="How to save my data" hidden>
-  <div class="hph"><b>How to save my data</b><button class="x" data-a="helpClose" aria-label="Close">×</button></div>
-  <p><span id="saveState">Your plan saves in this browser only; nothing is sent anywhere.</span> It stays when you close the page, as long as you come back in the same browser. Private windows don't keep it.</p>
-  <h4>Keep it on your phone or computer</h4>
-  <p><b>iPhone, Safari:</b> tap the menu button next to the address bar, then Share, then Add to Home Screen.<br><b>iPhone, Chrome:</b> tap Share in the address bar, then Add to Home Screen.<br><b>Android:</b> open the browser menu and tap Install app.<br><b>Computer:</b> click the install icon in the address bar, or bookmark this page.</p>
-  <h4>Your options</h4>
-  <dl class="hopts">
-    <dt><button class="pdfb" data-a="backup">Download backup</button></dt><dd>Saves your whole record (budget, transactions, savings and investing plan) as one file. Keep it in iCloud Drive, Google Drive or an email to yourself.</dd>
-    <dt><button data-a="restore">Restore backup</button></dt><dd>Loads a backup file. Use it to sync another device or get your data back. It replaces what's on this device.</dd>
-    <dt><button data-a="txCsv">Export transactions</button></dt><dd>Your Track transactions as a spreadsheet file for Excel or Google Sheets. It can't be restored here.</dd>
-    <dt><button data-a="pdf">Save as PDF</button></dt><dd>A printable summary of your budget, savings and investing plan to read or share.</dd>
-  </dl>
+<button class="helpfab" data-a="helpOpen" aria-haspopup="dialog">Make it your own</button>
+<div class="helpp" id="helpP" role="dialog" aria-label="Make it your own" hidden>
+  <div class="hph"><b>Make it your own</b><button class="x" data-a="helpClose" aria-label="Close">×</button></div>
+  <p class="hnote"><span id="saveState">Your plan saves in this browser only; nothing is sent anywhere.</span> It stays when you close the page, as long as you come back in the same browser. Private windows don't keep it.</p>
+  <h4>Add it to your home screen</h4>
+  <ul class="hsteps">
+    <li><b>iPhone, Safari</b><span>Tap the menu button next to the address bar, then Share, then Add to Home Screen.</span></li>
+    <li><b>iPhone, Chrome</b><span>Tap Share in the address bar, then Add to Home Screen.</span></li>
+    <li><b>Android</b><span>Open the browser menu and tap Install app.</span></li>
+    <li><b>Computer</b><span>Click the install icon in the address bar, or bookmark this page.</span></li>
+  </ul>
+  <h4>Back up and share</h4>
+  <div class="hopts">
+    <div class="hopt"><button class="pdfb" data-a="backup">Download backup</button><p>Saves your whole record (budget, transactions, savings and investing plan) as one file. Keep it in iCloud Drive, Google Drive or an email to yourself.</p></div>
+    <div class="hopt"><button data-a="restore">Restore backup</button><p>Loads a backup file to sync another device or get your data back. It replaces what's on this device.</p></div>
+    <div class="hopt"><button data-a="txCsv">Export transactions</button><p>Your Track transactions as a spreadsheet for Excel or Google Sheets. It can't be restored here.</p></div>
+    <div class="hopt"><button data-a="pdf">Save as PDF</button><p>A printable summary of your budget, savings and investing plan to read or share.</p></div>
+  </div>
   <input type="file" id="restoreF" accept=".json,application/json" hidden>
 </div>
 </div>
