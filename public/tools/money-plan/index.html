@@ -269,7 +269,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
     <div id="evs"></div>
     <div class="acts"><button data-a="addSpend">+ Spending</button><button data-a="addIn">+ Windfall</button></div>
   </div>
-  <div class="res panel"><div class="needbox" id="nb-save"></div><div id="sTop"></div><div class="legend" id="sLeg"></div><div class="fig"><svg id="saveChart" role="img" aria-label="Savings balances by month"></svg><div class="tip" hidden></div></div><div id="sBot"></div></div>
+  <div class="res panel"><div class="needbox" id="nb-save"></div><div id="sTop"></div><div class="legend" id="sLeg"></div><div class="fig"><svg id="saveChart" role="img" aria-label="Savings balances by month"></svg><div class="tip" hidden></div></div><div id="sBot"></div><div id="sProg"></div></div>
 </section>
 
 <section id="v-invest" class="grid" hidden>
@@ -394,8 +394,15 @@ const dLab=(d,yr)=>d.toLocaleDateString('en',yr?{month:'short',day:'numeric',yea
 function payDates(n){const d0=new Date(S.startDay+'T00:00'),f=S.income.freq,out=[];if(isNaN(d0))return out;
  if(f==='semi'){let y=d0.getFullYear(),m=d0.getMonth();while(out.length<n){for(const d of [new Date(y,m,15),new Date(y,m+1,0)])if(d>=d0&&out.length<n)out.push(d);m++;if(m>11){m=0;y++}}return out}
  const step=f==='week'?7:14;for(let k=0;k<n;k++){const d=new Date(d0);d.setDate(d.getDate()+k*step);out.push(d)}return out}
-function simulateP(){
- const P=per(),save=Math.max(0,capacity())/P;const b={};S.goals.forEach(g=>b[g.id]=num(g.bal));
+function trackPace(){
+ if(typeof T==='undefined'||!T.tx.length)return null;
+ const inc=monthlyInc(),bt=totExp(),yms=[...new Set(T.tx.map(t=>t.d.slice(0,7)))].filter(m=>m<=thisYM).sort();
+ const rows=yms.map(ym=>{const sp=T.tx.filter(t=>t.d.slice(0,7)===ym&&t.type==='out').reduce((a,t)=>a+num(t.amt),0);return {ym,planned:inc-bt,extra:bt-sp,actual:inc-sp,cur:ym===thisYM}});
+ const done=rows.filter(r=>!r.cur).slice(-6),pace=done.length?done.reduce((a,r)=>a+r.actual,0)/done.length:null;
+ return {rows,pace,n:done.length};
+}
+function simulateP(over){
+ const P=per(),save=Math.max(0,over!=null?over:capacity())/P;const b={};S.goals.forEach(g=>b[g.id]=num(g.bal));
  const lastEv=S.events.reduce((m,e)=>Math.max(m,diffM(S.start,e.ym)),-1);
  const rows=[],prow=[];let extra=0,done=-1,pdone=-1,debtFree=S.goals.some(g=>g.kind==='debt'&&num(g.bal)>0)?-1:0,cur=null;
  const dates=payDates(Math.ceil(72*P)+2);
@@ -415,9 +422,9 @@ function simulateP(){
  if(cur)rows.push(cur);
  return {rows,prow,done,pdone,debtFree,save:save*P,extra};
 }
-function simulate(){
- if(dateMode()&&/^\d{4}-\d{2}-\d{2}$/.test(S.startDay||''))return simulateP();
- const save=Math.max(0,capacity()),ff=firstF();const b={};S.goals.forEach(g=>b[g.id]=num(g.bal));
+function simulate(over){
+ if(dateMode()&&/^\d{4}-\d{2}-\d{2}$/.test(S.startDay||''))return simulateP(over);
+ const save=Math.max(0,over!=null?over:capacity()),ff=firstF();const b={};S.goals.forEach(g=>b[g.id]=num(g.bal));
  const lastEv=S.events.reduce((m,e)=>Math.max(m,diffM(S.start,e.ym)),-1);
  const rows=[];let extra=0,done=-1,debtFree=S.goals.some(g=>g.kind==='debt'&&num(g.bal)>0)?-1:0;
  for(let i=0;i<72;i++){
@@ -565,6 +572,15 @@ function out0(){
  const PR=!!sim.prow,tRows=PR?sim.prow:sim.rows,tDone=PR?sim.pdone:sim.done,rLab=(r,i)=>PR?dLab(r.d,i===0||r.d.getMonth()===0&&tRows[i-1]&&tRows[i-1].d.getFullYear()!==r.d.getFullYear()):mLabel(r.ym,true);
  $('sBot').innerHTML=`<p class="mut small" style="margin-top:-4px">Hover the chart for each ${PR?'payday':'month'}; click a goal above to pick it out.</p><div class="scroll"${PR?' style="max-height:560px;overflow:auto"':''}><table><thead><tr><th>${PR?'Payday':'Month'}</th>${S.goals.map(g=>`<th>${esc(g.name)}</th>`).join('')}<th>Total saved</th>${sim.extra>0.5?'<th>Extra</th>':''}</tr></thead><tbody>${tRows.map((r,i)=>`<tr${i===tDone?' class="done"':''}><td>${rLab(r,i)}</td>${S.goals.map(g=>`<td title="Put in ${fmt(r.give[g.id])}"${g.kind==='debt'&&r.bal[g.id]>0.5?' class="neg"':''}>${g.kind==='debt'?(r.bal[g.id]>0.5?fmt(-r.bal[g.id]):'Paid'):fmt(r.bal[g.id])}</td>`).join('')}<td><b>${fmt(saveGoals.reduce((a,g)=>a+r.bal[g.id],0)+r.extra)}</b></td>${sim.extra>0.5?`<td>${r.extra>0.5?fmt(r.extra):'–'}</td>`:''}</tr>`).join('')}</tbody></table></div>
  <p class="mut small">Balances ${PR?'after each payday':'at the end of each month'}. Hover a figure to see what went in. Extra is what's left once every goal is full; it moves into investing.</p>`;
+ {const tp=trackPace(),box=$('sProg');let pYM=null,line='';
+  if(!tp){box.innerHTML=`<h3>Your progress</h3><p class="mut small">Log your spending in <a href="#track">Track</a> to see what you actually save each month and when you'd reach your goals at that pace.</p>`}
+  else{
+   if(tp.pace!=null&&!fullNow){const ps=simulate(tp.pace);pYM=ps.done>=0?addM(S.start,ps.done):null;
+    const d=pYM&&doneYM?diffM(doneYM,pYM):null,mo=n=>`${n} month${n===1?'':'s'}`;
+    line=pYM?`At your actual pace of <b>${fmt(tp.pace)} a month</b> (${tp.n===1?'last month':`average of the last ${tp.n} months`}), your goals are complete in <b>${mLabel(pYM)}</b>${d==null?'':d<0?`, ${mo(-d)} ahead of plan.`:d>0?`, ${mo(d)} behind plan (${mLabel(doneYM)}). Staying within budget brings it back.`:', right on plan.'}`:`At your actual pace of ${fmt(tp.pace)} a month, your goals are not reached in the next six years. Staying within budget brings them back on track.`}
+   else if(tp.pace==null)line=`Your first full month in Track ends with ${mLabel(thisYM)}. After that you'll see your actual pace here.`;
+   box.innerHTML=`<h3>Your progress</h3>${line?`<p class="small">${line}</p>`:''}<div class="scroll"><table class="tmm"><thead><tr><th>Month</th><th>Planned to save</th><th>Left in budget</th><th>Saved</th></tr></thead><tbody>${tp.rows.slice(-12).map(r=>`<tr${r.cur?' class="mut"':''}><td>${mLabel(r.ym,true)}${r.cur?' <small>(so far)</small>':''}</td><td>${fmt(r.planned)}</td><td class="${r.extra<-0.5?'neg':''}">${r.extra>0.5?'+':''}${fmt(r.extra)}</td><td><b class="${r.actual<-0.5?'neg':''}">${fmt(r.actual)}</b></td></tr>`).join('')}</tbody></table></div><p class="mut small">Planned is what your budget leaves to save each month. Left in budget comes from Track: money you didn't spend adds to your savings, overspending takes from it. Saved is your income minus what you spent.</p>`}
+  if(pYM&&!fullNow&&pYM!==doneYM)$('sTop').insertAdjacentHTML('beforeend',`<p class="small" style="margin-top:-2px">At your tracked pace: <b>${mLabel(pYM)}</b>.</p>`)}
  const rows=[{ym:addM(S.start,-1),bal:Object.fromEntries(S.goals.map(g=>[g.id,num(g.bal)])),extra:0},...tRows];
  const sC=$('saveChart');
  chart('saveChart',(Wd,H)=>{const L=Wd<520?46:60,R=14,T=28,B=26,iw=Wd-L-R,ih=H-T-B,n=rows.length;
