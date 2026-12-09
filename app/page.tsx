@@ -271,7 +271,7 @@ function SedsSlides() {
   const go = (d: number) => setI((v) => (v + d + n) % n)
   return (
     <div className="lg:m-4 flex flex-col">
-      <div className="relative aspect-[3/2] lg:aspect-auto lg:flex-1 lg:min-h-[320px] lg:rounded-xl overflow-hidden ring-[6px] ring-[#222a68] bg-[#0b0f2e]">
+      <div className="relative aspect-[3/2] lg:aspect-auto lg:flex-1 lg:min-h-[320px] lg:rounded-xl overflow-hidden glass ring-[6px] ring-[#222a68] bg-[#0b0f2e]">
         <button onClick={() => go(1)} aria-label="Show next photo" className="absolute inset-0 w-full h-full cursor-pointer group">
           {sedsPhotos.map((p, k) => (
             <img

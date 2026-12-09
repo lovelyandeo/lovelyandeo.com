@@ -322,3 +322,39 @@ html.dark .orbital *:focus-visible { outline-color: #9aa6ff; }
 @media (prefers-reduced-motion: reduce) {
   .panel-lit { animation: none; box-shadow: 0 0 0 3px #f2b64a; }
 }
+
+/* Mission control hardware: brushed metal panels, glass screens, lit controls */
+@layer components {
+  .metal {
+    background-image:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 16%, rgba(0, 0, 0, 0) 78%, rgba(0, 0, 0, 0.22)),
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0 1px, rgba(255, 255, 255, 0) 1px 4px);
+    --tw-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -3px 0 rgba(0, 0, 0, 0.3), 0 2px 0 #0d1140,
+      0 30px 60px -30px rgba(20, 26, 77, 0.6);
+  }
+  .metal-sub {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 45%);
+    --tw-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 10px 20px -12px rgba(0, 0, 0, 0.6);
+  }
+  .glass {
+    --tw-shadow: 0 0 0 7px rgba(255, 255, 255, 0.06), 0 0 28px -6px rgba(110, 125, 255, 0.35);
+  }
+  .glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(158deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 30%, rgba(255, 255, 255, 0) 30.5%);
+    box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .knob {
+    background-image: linear-gradient(180deg, #ffffff, #e9e2d7 55%, #cfc6b8);
+  }
+  .cap {
+    background-image: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 46%);
+  }
+  .screw {
+    background-image: radial-gradient(circle at 35% 30%, #6a74c4, #2a3170 58%, #161c52);
+  }
+}

@@ -36,7 +36,7 @@ function Toggle({ label, section, on, onFlip }: { label: string; section?: strin
       <Led on={on} />
       <span className="relative w-9 h-16 rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] shadow-inner">
         <span
-          className={`absolute left-1 right-1 h-7 rounded-full bg-[#f6f1ea] shadow-[0_2px_0_#c9c0b2] transition-all duration-300 ${
+          className={`absolute left-1 right-1 h-7 rounded-full bg-[#f6f1ea] knob shadow-[0_2px_0_#c9c0b2] transition-all duration-300 ${
             on ? "top-[calc(100%-2rem)]" : "top-1"
           } group-hover:bg-white`}
         />
@@ -172,7 +172,7 @@ export default function MissionControl() {
   }
 
   return (
-    <div className="relative rounded-[28px] bg-[#141a4d] p-4 sm:p-6 lg:p-7 shadow-[0_30px_60px_-30px_rgba(20,26,77,0.6)] ring-1 ring-[#2a3170]">
+    <div className="relative rounded-[28px] bg-[#141a4d] p-4 sm:p-6 lg:p-7 metal ring-1 ring-[#2a3170]">
       <Screw className="left-3 top-3" />
       <Screw className="right-3 top-3" />
       <Screw className="left-3 bottom-3" />
@@ -188,7 +188,7 @@ export default function MissionControl() {
 
       <div className="grid grid-cols-1 lg:grid-cols-[170px_minmax(0,1fr)_190px] gap-4 lg:gap-5">
         {/* Main screen */}
-        <div className="order-1 lg:order-2 relative rounded-2xl bg-[#0b0f2e] ring-[6px] ring-[#222a68] overflow-hidden">
+        <div className="order-1 lg:order-2 relative rounded-2xl bg-[#0b0f2e] ring-[6px] ring-[#222a68] overflow-hidden glass">
           <div
             className="absolute inset-0 opacity-[0.25] pointer-events-none"
             style={{
@@ -244,7 +244,7 @@ export default function MissionControl() {
         </div>
 
         {/* Left: switches */}
-        <div className="order-2 lg:order-1 rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] p-4 sm:p-5 flex flex-col">
+        <div className="order-2 lg:order-1 rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-4 sm:p-5 flex flex-col">
           <div className="font-mono-x text-[11px] uppercase tracking-[0.14em] text-[#8f97cf] mb-4">explore</div>
           <div className="flex lg:flex-col justify-around lg:justify-between flex-1 gap-4">
             <Toggle label="Now" on={active === "now"} onFlip={() => flip("now", "#now")} />
@@ -260,7 +260,7 @@ export default function MissionControl() {
               setDial((d) => d + 90)
               go("/shop")
             }}
-            className="group rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] p-4 flex flex-col items-center gap-2"
+            className="group rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-4 flex flex-col items-center gap-2"
             aria-label="Go to the shop"
           >
             <span className="relative w-16 h-16 rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] flex items-center justify-center">
@@ -272,7 +272,7 @@ export default function MissionControl() {
                 />
               ))}
               <span
-                className="w-11 h-11 rounded-full bg-[#c78b22] shadow-[inset_0_-3px_0_rgba(0,0,0,0.25)] transition-transform duration-500 relative"
+                className="w-11 h-11 rounded-full bg-[#c78b22] cap shadow-[inset_0_-3px_0_rgba(0,0,0,0.25)] transition-transform duration-500 relative"
                 style={{ transform: `rotate(${dial}deg)` }}
               >
                 <span className="absolute left-1/2 top-1 w-1 h-3.5 -translate-x-1/2 rounded-full bg-[#141a4d]" />
@@ -283,12 +283,12 @@ export default function MissionControl() {
 
           <button
             onClick={() => press("tools", "/tools")}
-            className="rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] p-4 flex flex-col items-center gap-2"
+            className="rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-4 flex flex-col items-center gap-2"
             aria-label="Go to free tools"
           >
             <span className="w-16 h-16 rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] flex items-center justify-center">
               <span
-                className={`w-12 h-12 rounded-full bg-[#e8957e] transition-all duration-150 ${
+                className={`w-12 h-12 rounded-full bg-[#e8957e] cap transition-all duration-150 ${
                   pressed === "tools"
                     ? "translate-y-0.5 shadow-[inset_0_2px_4px_rgba(0,0,0,0.35)]"
                     : "shadow-[0_4px_0_#a84a2a]"
@@ -300,7 +300,7 @@ export default function MissionControl() {
 
           <button
             onClick={() => press("comms", "#contact")}
-            className="rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] p-4 flex flex-col items-center gap-2"
+            className="rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-4 flex flex-col items-center gap-2"
             aria-label="Go to contact"
           >
             <span className="w-16 h-16 rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] flex items-center justify-center">

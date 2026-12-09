@@ -5,7 +5,7 @@ import type React from "react"
 export function Screw({ className }: { className: string }) {
   return (
     <span
-      className={`absolute w-3 h-3 rounded-full bg-[#2a3170] ring-1 ring-[#3a4290] ${className}`}
+      className={`absolute w-3 h-3 rounded-full bg-[#2a3170] ring-1 ring-[#3a4290] screw ${className}`}
       aria-hidden="true"
     >
       <span className="absolute left-1/2 top-1/2 w-2 h-[1.5px] -translate-x-1/2 -translate-y-1/2 rotate-45 bg-[#141a4d]" />
@@ -25,9 +25,9 @@ export function Led({ on = true, blink = false }: { on?: boolean; blink?: boolea
 }
 
 // Card inside a panel
-export const sub = "rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170]"
+export const sub = "rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub"
 // Screen inside a panel
-export const screen = "relative rounded-2xl bg-[#0b0f2e] ring-[6px] ring-[#222a68] overflow-hidden"
+export const screen = "relative rounded-2xl bg-[#0b0f2e] ring-[6px] ring-[#222a68] overflow-hidden glass"
 export const screenGrid: React.CSSProperties = {
   backgroundImage:
     "linear-gradient(rgba(125,140,255,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(125,140,255,0.12) 1px, transparent 1px)",
@@ -39,7 +39,7 @@ export const meta = "font-mono-x text-xs sm:text-sm text-[#8f97cf]"
 export function ConsoleBox({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
     <div
-      className={`relative rounded-[28px] bg-[#141a4d] p-4 sm:p-6 lg:p-8 shadow-[0_30px_60px_-30px_rgba(20,26,77,0.6)] ring-1 ring-[#2a3170] ${className}`}
+      className={`relative rounded-[28px] bg-[#141a4d] p-4 sm:p-6 lg:p-8 metal ring-1 ring-[#2a3170] ${className}`}
     >
       <Screw className="left-3 top-3" />
       <Screw className="right-3 top-3" />
