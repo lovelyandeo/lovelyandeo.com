@@ -12,7 +12,17 @@ const INSTAGRAM = "https://www.instagram.com/thlvely/"
 function go(target: string) {
   window.setTimeout(() => {
     if (target.startsWith("/")) window.location.href = target
-    else document.querySelector(target)?.scrollIntoView({ behavior: "smooth" })
+    else {
+      const el = document.querySelector(target)
+      if (!el) return
+      el.scrollIntoView({ behavior: "smooth" })
+      // Light up the border of the section you picked
+      const box = (el.firstElementChild as HTMLElement | null) ?? (el as HTMLElement)
+      document.querySelectorAll(".panel-lit").forEach((b) => b.classList.remove("panel-lit"))
+      void box.offsetWidth
+      box.classList.add("panel-lit")
+      window.setTimeout(() => box.classList.remove("panel-lit"), 3200)
+    }
   }, 450)
 }
 

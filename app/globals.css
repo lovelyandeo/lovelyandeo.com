@@ -309,3 +309,16 @@ html.dark .orbital .bg-\[\#f6f1ea\]\/85 { background-color: rgba(8, 11, 38, 0.85
 html.dark .orbital .ring-\[\#f6f1ea\] { --tw-ring-color: #080b26; }
 html.dark .orbital .bg-\[\#141a4d\] { box-shadow: 0 0 0 1px #2a3170; }
 html.dark .orbital *:focus-visible { outline-color: #9aa6ff; }
+
+/* Home page: the section picked from the mission control desk lights up */
+.panel-lit {
+  animation: panel-lit 3.2s ease-out;
+}
+@keyframes panel-lit {
+  0% { box-shadow: 0 0 0 0 rgba(242, 182, 74, 0), 0 30px 60px -30px rgba(20, 26, 77, 0.6); }
+  12%, 65% { box-shadow: 0 0 0 3px #f2b64a, 0 0 36px 4px rgba(242, 182, 74, 0.45); }
+  100% { box-shadow: 0 0 0 0 rgba(242, 182, 74, 0), 0 30px 60px -30px rgba(20, 26, 77, 0.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel-lit { animation: none; box-shadow: 0 0 0 3px #f2b64a; }
+}
