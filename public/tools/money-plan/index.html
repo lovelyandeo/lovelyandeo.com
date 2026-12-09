@@ -233,7 +233,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .helpp{position:fixed;right:18px;bottom:76px;z-index:41;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 110px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:16px;padding:16px 18px;box-shadow:0 14px 40px rgba(20,26,77,.22);font-size:15px;line-height:1.5}
 .helpp[hidden]{display:none}.helpp .hph{display:flex;justify-content:space-between;align-items:center;font-size:17px}
 .helpp h4{margin:14px 0 4px;font-size:15px}.hopts{margin:8px 0 0}.hopts dt{margin:12px 0 4px}.hopts dt button{min-height:40px;padding:6px 16px}.hopts dd{margin:0;color:var(--mut)}.helpp p{margin:6px 0}.helpp .acts{margin-top:12px}
-@media(max-width:600px){.helpfab{right:12px;bottom:12px;padding:8px 14px;font-size:14px}.helpp{right:12px;left:12px;width:auto;bottom:66px}}
+@media(max-width:600px){.helpfab{right:12px;bottom:12px;padding:8px 14px;font-size:14px}.helpp{right:12px;left:12px;width:auto;bottom:66px;max-height:50vh;max-height:50dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.helpp .hph{position:sticky;top:-16px;margin:-16px -18px 0;padding:14px 18px 10px;background:var(--card);z-index:1}}
 .exn{grid-column:1/-1;position:relative;margin:0;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--gold,#c78b22) 12%,var(--card));border:1px solid color-mix(in srgb,var(--gold,#c78b22) 35%,transparent)}
 .exn p{margin:6px 0 10px;line-height:1.5}.exn .exl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--gold,#c78b22) 70%,var(--ink))}
 .exn button{min-height:36px;padding:4px 14px}
@@ -288,6 +288,8 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
 @media(max-width:480px){.site .nm{display:none}.site .lk{gap:10px}.site .lk>a:first-child{display:none}.site .ins{padding:0 12px}.ipop{left:12px;right:12px;max-width:none}}
 </style>
 <script>(function(){try{var t=localStorage.getItem('la-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}})()</script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <div class="site"><div class="wrap">
