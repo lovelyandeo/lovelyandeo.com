@@ -372,10 +372,10 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
 </section>
 </main>
 <footer>
-  <p>Want to see how it works first? Show the example, then switch to your own numbers with Start blank. <span id="saveState">Your plan saves in this browser only; nothing is sent anywhere.</span></p>
+  <p><span id="saveState">Your plan saves in this browser only; nothing is sent anywhere.</span></p>
   <p>For planning and learning only, not financial advice. Check tax rules and limits with your bank or an adviser.</p>
   <p>Made by <a class="lnk" href="/">Lovely Andeo</a>. <a class="lnk" href="/tools">More tools</a></p>
-  <div class="acts"><button data-a="reset">Show example</button><button data-a="clear">Start blank</button></div>
+  <div class="acts"><button data-a="reset">Show example</button></div>
 </footer>
 <div class="toast pdfMsg" role="status"></div>
 </div>
@@ -405,12 +405,12 @@ function example(){
  const slog=[[-3,0,1200],[-3,1,300],[-2,0,1000],[-2,1,300],[-1,0,1300],[-1,1,350]].map(([m,k,amt])=>({id:uid(),ym:addM(s,m),d:addM(s,m)+'-01',goal:g[k].id,amt,ex:1}));
  return {v:1,expPer:true,capPer:true,saved:0,cur:'CAD',income:{amt:0,freq:'month'},incomes:[{id:uid(),name:'Salary',amt:3500}],
   expenses:[['Rent',1200,'need'],['Groceries',400,'need'],['Transit',100,'need'],['Phone',60,'need'],['Eating out',150,'want'],['Subscriptions',30,'want']].map(([name,amt,type])=>({id:uid(),name,amt,type})),
-  start:s,goals:g,slog,
+  start:s,goals:g,slog,isEx:true,
   events:[{id:uid(),type:'in',name:'Tax refund',ym:addM(s,4),amt:800,goal:g[0].id}],
   efMonths:3,
   inv:{gate:'ask',chk:{},monthly:'',start:'',current:0,ret:6,infl:2,raise:2,spend:'',wr:4,years:30,accts:PRESETS.GEN.map(a=>({id:uid(),...a}))}};
 }
-function blank(){const e=example();e.incomes=[{id:uid(),name:'Salary',amt:''}];e.expenses=[{id:uid(),name:'Rent',amt:'',type:'need'}];e.goals=[{id:uid(),name:'Emergency fund',kind:'save',bal:'',target:'',cap:0}];e.slog=[];e.events=[];e.inv.current=0;return e}
+function blank(){const e=example();delete e.isEx;e.incomes=[{id:uid(),name:'Salary',amt:''}];e.expenses=[{id:uid(),name:'Rent',amt:'',type:'need'}];e.goals=[{id:uid(),name:'Emergency fund',kind:'save',bal:'',target:'',cap:0}];e.slog=[];e.events=[];e.inv.current=0;return e}
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
@@ -619,7 +619,7 @@ function reqCheck(){
  box('nb-invest',[...m.budget.length?[{id:'',t:'Finish your budget first'}]:[],...m.save.length?[{id:'',t:'Finish your savings goals first'}]:[]],'Your investing plan needs these first:');
  return m.budget.length+m.save.length;
 }
-function out(){if(dateMode()&&/^\d{4}-\d{2}-\d{2}$/.test(S.startDay||''))S.start=S.startDay.slice(0,7);out0();reqCheck();outT();bkCheck()}
+function out(){{const rb=document.querySelector('[data-a=reset]');if(rb)rb.textContent=S.isEx?'Remove example':'Show example'}if(dateMode()&&/^\d{4}-\d{2}-\d{2}$/.test(S.startDay||''))S.start=S.startDay.slice(0,7);out0();reqCheck();outT();bkCheck()}
 function out0(){
  const inc=monthlyInc(),need=totExp('need'),want=totExp('want'),cap=inc-need-want,rate=inc>0?cap/inc:0;
  const SP=slogPace(),sim=simulate(SP?SP.pace:null),pj=project(sim);
@@ -774,7 +774,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   moveExtra:()=>{const pid=id,l=txInP(pid),u=totExp()/per()-sumT(l,'out'),g=S.goals.find(x=>x.id===$('mvG').value);if(!g||u<=0.5)return 'skip';
    if(g.kind==='debt')g.bal=Math.max(0,num(g.bal)-u);else g.bal=Math.round((num(g.bal)+u)*100)/100;S.slog=S.slog||[];S.slog.push({id:uid(),d:pid,ym:pid.slice(0,7),goal:g.id,amt:Math.round(u*100)/100,src:'Under budget in Track'});
    T.moved=T.moved||{};T.moved[pid]={amt:Math.round(u*100)/100,name:g.name};persist();persistT();inputs();out();pdfMsg(`Added ${fmt(u)} to ${g.name}. Your Save tab is updated.`);return 'skip'},
-  clearEx:()=>{T={tx:[],noEx:true};persistT();out();pdfMsg('Examples cleared. Add your first transaction above.');return 'skip'},
+  clearEx:()=>{if(S.isEx)toggleEx();else{T={tx:[],noEx:true};persistT()}},
   delTx:()=>{T.tx=T.tx.filter(t=>t.id!==id);if(!T.tx.length){T={tx:[],noEx:true}}persistT();out();return 'skip'},
   tPrev:()=>{tPer=pAdd(tPer,-1);out();return 'skip'},
   tNext:()=>{tPer=pAdd(tPer,1);out();return 'skip'},
@@ -790,7 +790,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   del:()=>{const k=b.dataset.l;if(k==='accts')S.inv.accts=S.inv.accts.filter(x=>x.id!==id);else{S[k]=S[k].filter(x=>x.id!==id);if(k==='goals'){S.events=S.events.filter(x=>x.goal!==id);S.slog=(S.slog||[]).filter(x=>x.goal!==id)}}},
   up:()=>{const i=S.goals.findIndex(g=>g.id===id);if(i>0)[S.goals[i-1],S.goals[i]]=[S.goals[i],S.goals[i-1]]},
   efund:()=>{let g=S.goals.find(g=>/emergency/i.test(g.name));if(!g){g={id:uid(),name:'Emergency fund',kind:'save',bal:0,target:0,cap:0};S.goals.push(g)}g.target=Math.round(totExp('need')*(S.efMonths||3)/100)*100;S.efMonths=(S.efMonths||3)===3?6:3},
-  reset:()=>{S=example();if(T.ex||!T.tx.length){T={tx:exampleTx(),ex:true};try{localStorage.removeItem(TKEY)}catch(e){}}},clear:()=>{S=blank();if(T.ex){T={tx:[],noEx:true};persistT()}},
+  reset:()=>toggleEx(),clear:()=>{S=blank();T={tx:[]};persistT()},
  };
  if(!acts[a])return;if(acts[a]()==='skip')return;persist();inputs();out()});
 
@@ -907,6 +907,11 @@ function coach(p,list,spent,budTot,bud){
   return `<div class="note"><b>Nice work: you stayed ${fmt(u)} under budget in ${mon}.</b> That means you could save ${fmt(can)}, ${fmt(u)} more than planned. Move the extra into a goal so it fills sooner.${goals.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><select id="mvG" style="flex:1 1 160px;min-height:40px">${goals.map(g=>opt(g.id,g.kind==='debt'?'Pay down '+g.name:g.name,'')).join('')}</select><button class="pdfb" data-a="moveExtra" data-id="${p}" style="min-height:40px">Add ${fmt(u)} to this goal</button></div>`:''}</div>`}
  const o=-u,why=top?` Most of it ${past?'was':'is'} ${esc(top.name)} (${fmt(top.a-top.b)} over).`:'';
  return `<div class="note warn"><b>${fmt(o)} over budget${past?` in ${mon}`:` this ${n}`}.</b> That ${past?'left':'leaves'} only ${fmt(can)} to save instead of ${fmt(plan)}.${why} ${past?`Try to keep ${top&&top.b>0?esc(top.name):'spending'} within budget this ${n}.`:`Cutting back for the rest of this ${n} protects your savings.`}</div>`}
+function toggleEx(){const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
+ if(S.isEx){let p=null,t=null;try{p=JSON.parse(ls('bsi-plan-stash'));t=JSON.parse(ls('bsi-track-stash'))}catch(e){}
+  S=p&&p.v===1?migrate(p):blank();T=t&&Array.isArray(t.tx)?t:{tx:[]};ls('bsi-plan-stash',null);ls('bsi-track-stash',null)}
+ else{ls('bsi-plan-stash',JSON.stringify(S));ls('bsi-track-stash',JSON.stringify(T));S=example();T={tx:exampleTx(),ex:true}}
+ persistT()}
 function bkCheck(){
  const real=(!T.ex&&T.tx.length>0)||(S.slog||[]).some(e=>!e.ex),ls=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},set=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
  let html='';
