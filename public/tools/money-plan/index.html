@@ -788,16 +788,17 @@ async function saveFile(name,blob){
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);pdfMsg('Downloaded '+name+'.')}
 function coach(ym,list,spent,budTot,bud){
  if(!list.length||ym>thisYM||budTot<=0)return '';
- const u=budTot-spent,past=ym<thisYM,mon=mLabel(ym).split(' ')[0];
+ const inc=monthlyInc(),plan=Math.max(0,inc-budTot),can=Math.max(0,inc-spent),u=budTot-spent,past=ym<thisYM,mon=mLabel(ym).split(' ')[0];
  const overs=bud.filter(r=>r.a>r.b+0.5).sort((a,b)=>((b.b>0)-(a.b>0))||((b.a-b.b)-(a.a-a.b))),top=overs[0];
  const goals=S.goals.filter(g=>g.kind==='debt'?num(g.bal)>0.5:num(g.bal)<num(g.target)-0.5);
  const mv=(T.moved||{})[ym];
- if(u>0.5){
-  if(!past)return `<div class="note"><b>${fmt(u)} left in this month's budget.</b> Stay under it and whatever's left at the end of ${mon} is extra money for your savings goals.${top?` Watch ${esc(top.name)}: it's already ${fmt(top.a-top.b)} over.`:''}</div>`;
+ if(u>=-0.5){
+  if(!past)return `<div class="note"><b>${fmt(Math.max(0,u))} left in this month's budget.</b> Stay within it and you'll save at least ${fmt(plan)} this month.${top?` Watch ${esc(top.name)}: it's already ${fmt(top.a-top.b)} over.`:''}</div>`;
   if(mv)return `<div class="note"><b>Nice work.</b> You stayed ${fmt(u)} under budget in ${mon} and added ${fmt(mv.amt)} to ${esc(mv.name)}.</div>`;
-  return `<div class="note"><b>Nice work: you stayed ${fmt(u)} under budget in ${mon}.</b> Move that extra into savings and your goals fill sooner.${goals.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><select id="mvG" style="flex:1 1 160px;min-height:40px">${goals.map(g=>opt(g.id,g.kind==='debt'?'Pay down '+g.name:g.name,'')).join('')}</select><button class="pdfb" data-a="moveExtra" data-id="${ym}" style="min-height:40px">Add ${fmt(u)} to this goal</button></div>`:''}</div>`}
- const o=-u;
- return `<div class="note warn"><b>${fmt(o)} over budget${past?` in ${mon}`:' this month'}.</b>${top?` Most of it is ${esc(top.name)} (${fmt(top.a-top.b)} over).`:''} ${past?`Try to keep ${top?esc(top.name):'spending'} under budget this month so more goes to your savings.`:`Cutting back for the rest of ${mon} keeps your savings plan on track.`}</div>`}
+  if(u<=0.5)return `<div class="note"><b>Right on budget in ${mon}.</b> That leaves ${fmt(can)} to save, as planned.</div>`;
+  return `<div class="note"><b>Nice work: you stayed ${fmt(u)} under budget in ${mon}.</b> That means you could save ${fmt(can)}, ${fmt(u)} more than planned. Move the extra into a goal so it fills sooner.${goals.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><select id="mvG" style="flex:1 1 160px;min-height:40px">${goals.map(g=>opt(g.id,g.kind==='debt'?'Pay down '+g.name:g.name,'')).join('')}</select><button class="pdfb" data-a="moveExtra" data-id="${ym}" style="min-height:40px">Add ${fmt(u)} to this goal</button></div>`:''}</div>`}
+ const o=-u,why=top?` Most of it ${past?'was':'is'} ${esc(top.name)} (${fmt(top.a-top.b)} over).`:'';
+ return `<div class="note warn"><b>${fmt(o)} over budget${past?` in ${mon}`:' this month'}.</b> That ${past?'left':'leaves'} only ${fmt(can)} to save instead of ${fmt(plan)}.${why} ${past?`Try to keep ${top&&top.b>0?esc(top.name):'spending'} within budget this month.`:`Cutting back for the rest of ${mon} protects your savings.`}</div>`}
 function outT(){
  const P=per(),ym=tMonth,list=txIn(ym).sort((a,b)=>b.d.localeCompare(a.d));
  const spent=sumT(list,'out'),recv=sumT(list,'in'),net=recv-spent,budTot=totExp();
@@ -806,7 +807,7 @@ function outT(){
  const bud=S.expenses.map(e=>({name:e.name||'Expense',b:num(e.amt)*P,a:sumT(list,'out',t=>catId(t)===e.id)}));
  const other=sumT(list,'out',t=>!S.expenses.some(e=>e.id===catId(t)));if(other>0.005)bud.push({name:'Other spending',b:0,a:other});
  $('tTop').innerHTML=`<div class="tnav"><button class="x" data-a="tPrev" aria-label="Previous month" title="Previous month">‹</button><b>${mLabel(ym)}</b><button class="x" data-a="tNext" aria-label="Next month" title="Next month" ${ym>=addM(thisYM,1)?'disabled':''}>›</button></div>
- <div class="tsum"><div><small>Received</small><b>${fmt(recv)}</b></div><div><small>Spent</small><b>${fmt(spent)}</b></div><div><small>${net>=0?'Left over':'Overspent'}</small><b class="${net>=0?'':'neg'}">${fmt(Math.abs(net))}</b></div></div>
+ <div class="tsum"><div><small>Received</small><b>${fmt(recv)}</b></div><div><small>Spent</small><b>${fmt(spent)}</b></div><div><small>${budTot-spent>=-0.5?'Left in budget':'Over budget'}</small><b class="${budTot-spent>=-0.5?'':'neg'}">${fmt(Math.abs(budTot-spent))}</b></div></div>
  <p class="small">${T.tx.length?`You spent ${fmt(spent)} of your ${fmt(budTot)} monthly budget${ym===thisYM?' so far':''}${spent>budTot+0.5?`, ${fmt(spent-budTot)} over`:''}.`:'Add your first transaction to see how this month compares with your budget.'}</p>
  ${coach(ym,list,spent,budTot,bud)}
  <h3>Budget vs actual</h3><div class="bva">${bud.map(r=>{const over=r.b>0?r.a>r.b+0.5:r.a>0.005;const w=r.b>0?Math.min(100,r.a/r.b*100):(r.a>0?100:0);return `<div class="bvr"><span>${esc(r.name)}</span><span class="bvb"><i class="${over?'over':''}" style="width:${w}%"></i></span><span class="${over?'neg':''}">${fmt(r.a)} <small class="mut">of ${r.b?fmt(r.b):'–'}</small></span></div>`}).join('')||'<p class="mut small">Add expenses on the Budget tab to compare.</p>'}</div>`;
@@ -819,13 +820,13 @@ function outT(){
   data.forEach((d,i)=>{const sel=d.m===ym;svg+=`<rect x="${cx(i)-bw-2}" y="${y(d.in)}" width="${bw}" height="${Math.max(0,T0+ih-y(d.in))}" rx="4" fill="var(--b)" opacity="${sel?1:.55}"/><rect x="${cx(i)+2}" y="${y(d.out)}" width="${bw}" height="${Math.max(0,T0+ih-y(d.out))}" rx="4" fill="var(--coral)" opacity="${sel?1:.55}"/><text x="${cx(i)}" y="${H-6}" text-anchor="middle" style="${sel?'fill:var(--ink);font-weight:700':''}">${Wd<520?mLabel(d.m,true).split(' ')[0]:mLabel(d.m,true)}</text>`});
   if(budTot>0)svg+=`<line x1="${L}" x2="${Wd-R}" y1="${y(budTot)}" y2="${y(budTot)}" stroke="var(--ink)" stroke-dasharray="5 5" stroke-width="1.5" opacity=".7"/>`;
   svg+=`<line class="xh" y1="${T0}" y2="${T0+ih}" stroke="var(--ink)" stroke-opacity=".2" stroke-width="1" style="visibility:hidden"/><g class="dots"></g>`;
-  tC._h={xs:data.map((d,i)=>cx(i)),dots:()=>[],tip:i=>{const d=data[i];return `<b>${mLabel(d.m)}</b>${tipRow('var(--b)','Received',fmt(d.in))}${tipRow('var(--coral)','Spent',fmt(d.out))}${budTot?tipRow('','Budget',fmt(budTot)):''}<div class="tt"><span>${d.in-d.out>=0?'Left over':'Overspent'}</span><span>${fmt(Math.abs(d.in-d.out))}</span></div>`}};
+  tC._h={xs:data.map((d,i)=>cx(i)),dots:()=>[],tip:i=>{const d=data[i];return `<b>${mLabel(d.m)}</b>${tipRow('var(--b)','Received',fmt(d.in))}${tipRow('var(--coral)','Spent',fmt(d.out))}${budTot?tipRow('','Budget',fmt(budTot)):''}<div class="tt"><span>${budTot-d.out>=-0.5?'Left in budget':'Over budget'}</span><span>${fmt(Math.abs(budTot-d.out))}</span></div>`}};
   return svg});
  const cats=[...S.expenses.map(e=>({name:e.name||'Expense',f:t=>catId(t)===e.id})),{name:'Other spending',f:t=>!S.expenses.some(e=>e.id===catId(t))}];
  const crow=(name,vals,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${name}</td>${vals.map(v=>`<td>${v}</td>`).join('')}</tr>`;
  $('tBot').innerHTML=T.tx.length?`<h3>Month by month</h3><div class="scroll"><table class="tmm"><thead><tr><th>Category</th>${data.map(d=>`<th>${mLabel(d.m,true)}</th>`).join('')}</tr></thead><tbody>
   ${cats.map(c=>{const v=data.map(d=>sumT(d.l,'out',c.f));return v.some(x=>x>0.005)||c.name!=='Other spending'?crow(esc(c.name),v.map(x=>x>0.005?fmt(x):'–')):''}).join('')}
-  ${crow('<b>Total spent</b>',data.map(d=>d.l.length?`<b>${fmt(d.out)}</b>`:'–'))}${crow('Received',data.map(d=>d.l.length?fmt(d.in):'–'))}${crow('<b>Left over</b>',data.map(d=>d.l.length?`<b class="${d.in-d.out<0?'neg':''}">${fmt(d.in-d.out)}</b>`:'–'),'done')}
+  ${crow('<b>Total spent</b>',data.map(d=>d.l.length?`<b>${fmt(d.out)}</b>`:'–'))}${crow('Budget',data.map(()=>fmt(budTot)))}${crow('<b>Left in budget</b>',data.map(d=>d.l.length?`<b class="${budTot-d.out<-0.5?'neg':''}">${fmt(budTot-d.out)}</b>`:'–'),'done')}${crow('Received',data.map(d=>d.l.length?fmt(d.in):'–'))}
   </tbody></table></div><p class="mut small">The last six months up to ${mLabel(ym)}. Use the arrows above to move between months.</p>`:'';
 }
 
