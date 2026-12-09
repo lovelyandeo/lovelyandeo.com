@@ -244,7 +244,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
     <h2>Savings goals</h2>
     <p class="mut small">Split what's left over between your goals. Set an amount, or leave it on Auto to get whatever remains, filled from top to bottom. Tip: debt first, then a cash buffer, then the rest.</p>
     <div id="fromBudget"></div>
-    <div><label for="start">Plan starts</label><select id="start" data-k="start"></select></div>
+    <div><label for="start" id="startL">Plan starts</label><select id="start" data-k="start"></select><input type="date" id="startDay" data-k="startDay" hidden><p class="mut small" id="startHint" style="margin:6px 0 0"></p></div>
     <h3>Goals</h3>
     <div id="goals"></div>
     <div id="alloc"></div>
@@ -347,15 +347,18 @@ function persist(){S.saved=Date.now();try{localStorage.setItem(KEY,JSON.stringif
  clearTimeout(tm);if(remote)tm=setTimeout(()=>remote.set(JSON.parse(JSON.stringify(S))).catch(()=>{}),800)}
 
 /* ---------- savings simulation ---------- */
+function dateMode(){return ['week','biweek','semi'].includes(S.income.freq)}
+function paydaysFirst(){if(!dateMode()||!S.startDay)return null;const d=new Date(S.startDay+'T00:00');if(isNaN(d))return null;if(S.income.freq==='semi')return d.getDate()<=15?2:1;const m=d.getMonth(),step=S.income.freq==='week'?7:14;let n=0;for(const x=new Date(d);x.getMonth()===m;x.setDate(x.getDate()+step))n++;return n}
+function firstF(){const n=paydaysFirst();return n==null?1:n/MULT[S.income.freq]}
 function simulate(){
- const save=Math.max(0,capacity());const b={};S.goals.forEach(g=>b[g.id]=num(g.bal));
+ const save=Math.max(0,capacity()),ff=firstF();const b={};S.goals.forEach(g=>b[g.id]=num(g.bal));
  const lastEv=S.events.reduce((m,e)=>Math.max(m,diffM(S.start,e.ym)),-1);
  const rows=[];let extra=0,done=-1,debtFree=S.goals.some(g=>g.kind==='debt'&&num(g.bal)>0)?-1:0;
  for(let i=0;i<72;i++){
-  const ym=addM(S.start,i);let avail=save;const give={};
+  const ym=addM(S.start,i),f=i===0?ff:1;let avail=save*f;const give={};
   S.events.filter(e=>e.ym===ym&&e.type==='in').forEach(e=>{const g=S.goals.find(x=>x.id===e.goal);if(!g)return;b[g.id]+=g.kind==='debt'?-num(e.amt):num(e.amt);if(g.kind==='debt'&&b[g.id]<0){b[g.id]=0}});
   S.events.filter(e=>e.ym===ym&&e.type==='spend').forEach(e=>{if(b[e.goal]!=null)b[e.goal]-=num(e.amt)});
-  for(const pass of [0,1])for(const g of S.goals){const fixed=num(g.cap)>0;if(pass===1&&fixed)continue;if(pass===0&&!fixed)continue;const need=g.kind==='debt'?b[g.id]:Math.max(0,num(g.target)-b[g.id]);const cap=fixed?num(g.cap)*per():Infinity;const x=Math.max(0,Math.min(need,cap,avail));give[g.id]=(give[g.id]||0)+x;avail-=x;b[g.id]+=g.kind==='debt'?-x:x}
+  for(const pass of [0,1])for(const g of S.goals){const fixed=num(g.cap)>0;if(pass===1&&fixed)continue;if(pass===0&&!fixed)continue;const need=g.kind==='debt'?b[g.id]:Math.max(0,num(g.target)-b[g.id]);const cap=fixed?num(g.cap)*per()*f:Infinity;const x=Math.max(0,Math.min(need,cap,avail));give[g.id]=(give[g.id]||0)+x;avail-=x;b[g.id]+=g.kind==='debt'?-x:x}
   extra+=avail;rows.push({ym,give,bal:{...b},left:avail,extra});
   if(debtFree<0&&S.goals.every(g=>g.kind!=='debt'||b[g.id]<=0.5))debtFree=i;
   const met=S.goals.every(g=>g.kind==='debt'?b[g.id]<=0.5:b[g.id]>=num(g.target)-0.5);
@@ -377,7 +380,7 @@ function project(sim){
  const r=Math.pow((1+num(I.ret)/100)/(1+num(I.infl)/100),1/12)-1;
  const years=Math.min(50,Math.max(5,Math.round(num(I.years))||30));
  const carry=!full&&sim.done>=0&&diffM(auto,start)>=0?sim.extra:0,cuts=[],cur0=num(I.current)+carry;const pts=[{y:0,bal:cur0,con:cur0,nom:cur0}];let bal=cur0,con=bal,c=monthly,fiAt=-1;
- for(let m=1;m<=years*12;m++){if(m>1&&(m-1)%12===0)c*=1+num(I.raise)/100;let ce=c;if(full){const ym=addM(start,m-1),row=sim.rows[diffM(S.start,ym)];if(row){const g=Object.values(row.give).reduce((a,v)=>a+v,0);ce=Math.max(0,Math.min(c,cap-g));if(c-ce>0.5)cuts.push({ym,cut:c-ce})}}bal=bal*(1+r)+ce;con+=ce;if(fiAt<0&&fi>0&&bal>=fi)fiAt=m;if(m%12===0){const f=Math.pow(1+num(I.infl)/100,m/12);pts.push({y:m/12,bal,con,nom:bal*f})}}
+ for(let m=1;m<=years*12;m++){if(m>1&&(m-1)%12===0)c*=1+num(I.raise)/100;let ce=c;if(full){const ym=addM(start,m-1),row=sim.rows[diffM(S.start,ym)];if(row){const g=Object.values(row.give).reduce((a,v)=>a+v,0);ce=Math.max(0,Math.min(c,(ym===S.start?cap*firstF():cap)-g));if(c-ce>0.5)cuts.push({ym,cut:c-ce})}}bal=bal*(1+r)+ce;con+=ce;if(fiAt<0&&fi>0&&bal>=fi)fiAt=m;if(m%12===0){const f=Math.pow(1+num(I.infl)/100,m/12);pts.push({y:m/12,bal,con,nom:bal*f})}}
  return {monthly,start,auto,spend,fi,pts,fiAt,years,carry,cuts,full};
 }
 
@@ -393,6 +396,8 @@ function inputs(){
  $('exps').innerHTML=S.expenses.map(e=>`<div class="row r-exp"><div><label for="en${e.id}">Item</label><input id="en${e.id}" data-l="expenses" data-id="${e.id}" data-f="name" value="${esc(e.name)}"></div><div><label for="ea${e.id}">${pw()[3]}</label><input id="ea${e.id}" type="number" min="0" step="10" data-l="expenses" data-id="${e.id}" data-f="amt" value="${esc(e.amt)}"></div><div class="ty"><label for="et${e.id}">Type</label><select id="et${e.id}" data-l="expenses" data-id="${e.id}" data-f="type">${opt('need','Need',e.type)}${opt('want','Want',e.type)}</select></div><button class="x" aria-label="Remove ${esc(e.name)}" data-a="del" data-l="expenses" data-id="${e.id}">×</button></div>`).join('')||'<p class="mut">No expenses yet.</p>';
  $('expHead').textContent=pw()[0]+' spending';$('perEach').textContent=pw()[1];
  $('start').innerHTML=monthOpts(addM(thisYM,-12),36,S.start);
+ {const dm=dateMode(),sd=$('startDay');$('start').hidden=dm;sd.hidden=!dm;$('startL').htmlFor=dm?'startDay':'start';$('startL').textContent=dm?'Plan starts (first payday)':'Plan starts';
+  if(dm){if(!S.startDay||S.startDay.slice(0,7)!==S.start)S.startDay=S.start===thisYM?thisYM+'-'+pad(now.getDate()):S.start+'-01';sd.min=addM(thisYM,-12)+'-01';sd.max=addM(thisYM,24)+'-28';sd.value=S.startDay}}
  $('efMonths').textContent=S.efMonths||3;
  $('goals').innerHTML=S.goals.map((g,i)=>{const d=g.kind==='debt';return `<div class="row r-goal"><div class="nm"><label for="gn${g.id}"><span class="tag${d?' d':''}">${i+1}</span>${d?'Debt to pay off':'Savings goal'}</label><div class="nmr"><input id="gn${g.id}" data-l="goals" data-id="${g.id}" data-f="name" value="${esc(g.name)}"><button class="x" aria-label="Move ${esc(g.name)} up" title="Move up" data-a="up" data-id="${g.id}" ${i?'':'disabled'}>↑</button><button class="x" aria-label="Remove ${esc(g.name)}" title="Remove" data-a="del" data-l="goals" data-id="${g.id}">×</button></div></div><div><label for="gb${g.id}">${d?'Owed now':'Have now'}</label><input id="gb${g.id}" type="number" min="0" step="50" inputmode="decimal" data-l="goals" data-id="${g.id}" data-f="bal" value="${esc(g.bal)}"></div>${d?`<div><label>Target</label><input disabled value="Paid off"></div>`:`<div><label for="gt${g.id}">Target</label><input id="gt${g.id}" type="number" min="0" step="100" inputmode="decimal" data-l="goals" data-id="${g.id}" data-f="target" value="${esc(g.target)}"></div>`}<div><label for="gc${g.id}">${pw()[3]}</label><input id="gc${g.id}" type="number" min="0" step="25" inputmode="decimal" placeholder="Auto" data-l="goals" data-id="${g.id}" data-f="cap" value="${num(g.cap)||''}"></div><p class="ghint" id="gh${g.id}"></p></div>`}).join('')||'<p class="mut">No goals yet.</p>';
  $('evs').innerHTML=S.events.map(e=>`<div class="row r-ev"><div class="nm"><label for="vn${e.id}"><span class="tag${e.type==='in'?'':' d'}">${e.type==='in'?'+':'−'}</span>${e.type==='in'?'Windfall':'Planned spending'}</label><div class="nmr"><input id="vn${e.id}" data-l="events" data-id="${e.id}" data-f="name" value="${esc(e.name)}"><button class="x" aria-label="Remove ${esc(e.name)}" title="Remove" data-a="del" data-l="events" data-id="${e.id}">×</button></div></div><div><label for="va${e.id}">Amount</label><input id="va${e.id}" type="number" min="0" step="50" data-l="events" data-id="${e.id}" data-f="amt" value="${esc(e.amt)}"></div><div><label for="vm${e.id}">Month</label><select id="vm${e.id}" data-l="events" data-id="${e.id}" data-f="ym">${monthOpts(S.start,36,e.ym)}</select></div><div><label for="vg${e.id}">${e.type==='in'?'Into':'From'}</label><select id="vg${e.id}" data-l="events" data-id="${e.id}" data-f="goal">${S.goals.map(g=>opt(g.id,g.name,e.goal)).join('')}</select></div></div>`).join('')||'<p class="mut small">None planned.</p>';
@@ -448,7 +453,7 @@ function reqCheck(){
  box('nb-invest',[...m.budget.length?[{id:'',t:'Finish your budget first'}]:[],...m.save.length?[{id:'',t:'Finish your savings goals first'}]:[]],'Your investing plan needs these first:');
  return m.budget.length+m.save.length;
 }
-function out(){out0();reqCheck()}
+function out(){if(dateMode()&&/^\d{4}-\d{2}-\d{2}$/.test(S.startDay||''))S.start=S.startDay.slice(0,7);out0();reqCheck()}
 function out0(){
  const inc=monthlyInc(),need=totExp('need'),want=totExp('want'),cap=inc-need-want,rate=inc>0?cap/inc:0;
  const sim=simulate(),pj=project(sim);
@@ -460,6 +465,7 @@ function out0(){
  const P=per(),W=pw(),pInc=inc/P,pCap=cap/P;const pct=x=>Math.round(x*100);
  $('incTot').textContent=fmt(perInc());$('incHint').textContent=(S.incomes.length>1?`${S.incomes.length} sources. `:'')+(S.income.freq==='month'?'':`About ${fmt(inc)} a month.`)+' This total feeds your budget.';
  $('fromBudget').innerHTML=`<div class="fromb"><span>Left over from your budget ${W[1]}</span><b class="${cap>0?'':'neg'}">${missing().budget.length?'–':fmt(pCap)}</b><a href="#budget">Edit budget</a></div><p class="mut small">${cap>0?(P===1?'':`About ${fmt(cap)} a month. `)+'Anything not given to a goal is kept as extra savings and moves into investing.':'Nothing is left to save. Lower some expenses on the Budget tab.'}</p>`;
+ {const n=paydaysFirst(),h=$('startHint');h.textContent=n==null?'':`${mLabel(S.start)} has ${n} payday${n===1?'':'s'} from this date, so it adds ${fmt(Math.max(0,cap)*firstF())} to your goals. Later months add about ${fmt(Math.max(0,cap))} (${fmt(Math.max(0,cap)/per())} ${pw()[2]}).`}
  S.goals.forEach(g=>{const h=$('gh'+g.id);if(!h)return;const full=g.kind==='debt'?num(g.bal)<=0.5&&!(g.bal===''):num(g.target)>0&&num(g.bal)>=num(g.target)-0.5;h.textContent=!full?'':g.kind==='debt'?'Paid off.':num(g.cap)>0?`Already full, so this ${fmt(num(g.cap))} goes to your other goals.`:'Already full.'});
  {const isFull=g=>g.kind==='debt'?num(g.bal)<=0.5:num(g.target)>0&&num(g.bal)>=num(g.target)-0.5,fullFixed=S.goals.filter(g=>num(g.cap)>0&&isFull(g)),fixedG=S.goals.filter(g=>num(g.cap)>0),assigned=fixedG.reduce((a,g)=>a+num(g.cap),0),freed=fullFixed.reduce((a,g)=>a+num(g.cap),0),rest=pCap-assigned+freed,autoG=S.goals.filter(g=>!(num(g.cap)>0));
   const pctA=pCap>0?Math.min(100,(assigned-freed)/pCap*100):0;
