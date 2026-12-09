@@ -584,16 +584,17 @@ function buildPdf(){
  const tx=(t,x,yy,o)=>doc.text(latin(t),x,yy,o||{});
  const inc=monthlyInc(),cap=capacity(),P=per(),W=pw(),sim=simulate(),pj=project(sim);
  const saveGoals=S.goals.filter(g=>g.kind==='save'),doneYM=sim.done>=0?addM(S.start,sim.done):null;
+ const invOn=S.inv.gate==='go',full=goalsFull(),savedNow=saveGoals.reduce((a,g)=>a+num(g.bal),0);
  const today=new Date().toLocaleDateString('en',{day:'numeric',month:'long',year:'numeric'});
  // header band
  fill([45,58,166]);doc.rect(0,0,PW,96,'F');fill([30,38,120]);doc.circle(PW-30,-10,95,'F');fill(C.salmon);doc.setGState&&doc.setGState(new doc.GState({opacity:.55}));doc.circle(PW-170,74,22,'F');doc.setGState&&doc.setGState(new doc.GState({opacity:1}));
  fill(C.gold);doc.circle(PW-92,52,18,'F');fill(C.white);doc.circle(PW-62,52,8,'F');
- col(C.white);font('bold',24);tx('My money plan',M,50);font('normal',11);col([225,229,255]);tx('Budget, savings and investing plan | '+today,M,70);
+ col(C.white);font('bold',24);tx('My money plan',M,50);font('normal',11);col([225,229,255]);tx((invOn?'Budget, savings and investing plan | ':'Budget and savings plan | ')+today,M,70);
  const head=cap<=0?'Spending is higher than pay':doneYM?`Savings done by ${mLabel(doneYM)}, then invest ${pf(pj.monthly)} a month`:'Money plan';
  
  y=120;
  // key figures
- const kf=[[pf(inc/P),'income '+W[2]],[pf(cap/P),'left to save '+W[2]],[doneYM?mLabel(doneYM):'Not yet','savings goals done'],[pf(pj.monthly),'to invest a month after']];
+ const kf=[[pf(inc/P),'income '+W[2]],[pf(cap/P),'left to save '+W[2]],[full?'Done':doneYM?mLabel(doneYM):'Not yet',full?'savings goals complete':'savings goals done'],invOn?[pf(pj.monthly),'to invest a month']:[pf(savedNow),'saved today']];
  const bw=(CW-30)/4;kf.forEach(([v,l],i)=>{const x=M+i*(bw+10);fill([250,242,243]);draw(C.rule);doc.roundedRect(x,y,bw,54,8,8,'FD');col(i===1&&cap<0?C.coral:C.b);font('bold',15);tx(v,x+10,y+24);col(C.mut);font('normal',9);tx(l,x+10,y+42)});
  y+=78;
  const section=(t,sub)=>{need(60);fill(C.b);doc.rect(M,y,4,18,'F');col(C.ink);font('bold',15);tx(t,M+12,y+14);y+=34;if(sub){col(C.mut);font('normal',10);const ls=doc.splitTextToSize(latin(sub),CW);doc.text(ls,M,y);y+=ls.length*13+4}};
@@ -616,20 +617,22 @@ function buildPdf(){
  const nd=totExp('need'),wt=totExp('want');
  para(`Needs ${Math.round(nd/Math.max(inc,1)*100)}%, wants ${Math.round(wt/Math.max(inc,1)*100)}%, savings ${Math.round(Math.max(0,cap)/Math.max(inc,1)*100)}% of take-home pay. ${cap/Math.max(inc,1)>=0.2?'This beats the common 50/30/20 guide.':'The common 50/30/20 guide aims for at least 20% to savings.'}`);
  // savings
- y+=6;section('2  Savings plan',`${pf(Math.max(0,cap))} a month goes into these goals from the top down, starting ${mLabel(S.start)}.${doneYM?` All goals are complete in ${mLabel(doneYM)}.`:' The goals are not reached at the current budget.'}`);
+ y+=6;section('2  Savings plan',`${pf(Math.max(0,cap))} a month is available for these goals, starting ${mLabel(S.start)}. Goals on Auto fill from the top down.${full?' Every goal is full today.':doneYM?` All goals are complete in ${mLabel(doneYM)}.`:' The goals are not reached at the current budget.'}`);
  table([{t:'#',w:22},{t:'Goal',w:180},{t:'Now',w:90,r:1},{t:'Target',w:90,r:1},{t:pw()[3],w:90,r:1}],S.goals.map((g,i)=>[String(i+1),g.name+(g.kind==='debt'?' (debt)':''),pf(num(g.bal)),g.kind==='debt'?'Paid off':pf(num(g.target)),num(g.cap)?pf(num(g.cap)):'Auto']));
  if(S.events.length)table([{t:'One-off',w:200},{t:'Month',w:90},{t:'Goal',w:150},{t:'Amount',w:90,r:1}],S.events.map(e=>[(e.type==='in'?'+ ':'- ')+e.name,mLabel(e.ym),(S.goals.find(g=>g.id===e.goal)||{}).name||'',pf(num(e.amt))]));
  const gc=S.goals.slice(0,6),w0=60,wg=Math.max(60,(460-w0-80)/Math.max(1,gc.length));
  need(80);col(C.ink);font('bold',11);tx('Month by month (end-of-month balances)',M,y+4);y+=14;
  table([{t:'Month',w:w0},...gc.map(g=>({t:g.name.length>16?g.name.slice(0,15)+'.':g.name,w:wg,r:1})),{t:'Total saved',w:80,r:1}],
   sim.rows.map((r,i)=>{const row=[mLabel(r.ym,true),...gc.map(g=>g.kind==='debt'?(r.bal[g.id]>0.5?'-'+pf(r.bal[g.id]):'Paid'):pf(r.bal[g.id])),pf(saveGoals.reduce((a,g)=>a+r.bal[g.id],0)+r.extra)];if(i===sim.done)row._b=1;row._c=gc.map(g=>g.kind==='debt'&&r.bal[g.id]>0.5?C.coral:null);row._c.unshift(null);return row}),{fs:8.5,rh:16});
- // investing
+ // investing (only once the person has started investing)
+ if(invOn){
  const I=S.inv,fiYear=pj.fiAt>=0?addM(pj.start,pj.fiAt):null;
  y+=6;section('3  Investing plan',`Starting ${mLabel(pj.start)} with ${pf(pj.monthly)} a month${pj.carry>0.5?` and ${pf(pj.carry)} of extra savings`:''}. Assumes ${num(I.ret)}% yearly return, ${num(I.infl)}% inflation and ${num(I.raise)}% yearly raise in contributions; figures in today's money.`);
  para(fiYear?`Financial independence around ${mLabel(fiYear).split(' ')[1]}: investments reach ${pf(pj.fi)}, enough for ${pf(pj.spend)} a year at a ${num(I.wr)}% withdrawal rate.`:`The target of ${pf(pj.fi)} (${pf(pj.spend)} a year at ${num(I.wr)}%) is not reached within ${pj.years} years at these settings.`);
  const mx=pj.pts[pj.pts.length-1].bal||1;
  table([{t:'After',w:70},{t:'Growth',w:170},{t:'Put in',w:90,r:1},{t:'Worth',w:90,r:1},{t:'Of FI target',w:80,r:1}],[5,10,15,20,25,30,40,50].filter(v=>v<=pj.years).map(v=>{const p=pj.pts.find(q=>q.y===v);return [v+' years',{bar:p.bal/mx,c:C.b},pf(p.con),pf(p.bal),pj.fi>0?Math.min(100,Math.round(p.bal/pj.fi*100))+'%':'']}));
  table([{t:'Account',w:200},{t:'Share',w:60,r:1},{t:'Per month',w:90,r:1},{t:'Per year',w:90,r:1},{t:'Yearly limit',w:90,r:1}],I.accts.map(a=>{const m=pj.monthly*num(a.share)/100,over=num(a.limit)>0&&m*12>num(a.limit);const r=[a.name,num(a.share)+'%',pf(m),pf(m*12),num(a.limit)?pf(num(a.limit)):'-'];r._c=[null,null,null,over?C.coral:null,null];return r}));
+ }
  // footers
  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);draw(C.rule);doc.setLineWidth(.6);doc.line(M,PH-34,PW-M,PH-34);col(C.mut);font('normal',8);tx('For planning and education only, not financial advice. Returns are assumptions; check contribution limits each year.',M,PH-20);tx(`${i} / ${n}`,PW-M,PH-20,{align:'right'})}
  return doc;
