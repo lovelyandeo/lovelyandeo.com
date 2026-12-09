@@ -825,8 +825,9 @@ function outT(){
  const cats=[...S.expenses.map(e=>({name:e.name||'Expense',f:t=>catId(t)===e.id})),{name:'Other spending',f:t=>!S.expenses.some(e=>e.id===catId(t))}];
  const crow=(name,vals,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${name}</td>${vals.map(v=>`<td>${v}</td>`).join('')}</tr>`;
  $('tBot').innerHTML=T.tx.length?`<h3>Month by month</h3><div class="scroll"><table class="tmm"><thead><tr><th>Category</th>${data.map(d=>`<th>${mLabel(d.m,true)}</th>`).join('')}</tr></thead><tbody>
+  ${crow('<b>Received</b>',data.map(d=>d.l.length?`<b>${fmt(d.in)}</b>`:'–'))}${crow('Budget',data.map(d=>d.l.length?fmt(budTot):'–'))}
   ${cats.map(c=>{const v=data.map(d=>sumT(d.l,'out',c.f));return v.some(x=>x>0.005)||c.name!=='Other spending'?crow(esc(c.name),v.map(x=>x>0.005?fmt(x):'–')):''}).join('')}
-  ${crow('<b>Total spent</b>',data.map(d=>d.l.length?`<b>${fmt(d.out)}</b>`:'–'))}${crow('Budget',data.map(()=>fmt(budTot)))}${crow('<b>Left in budget</b>',data.map(d=>d.l.length?`<b class="${budTot-d.out<-0.5?'neg':''}">${fmt(budTot-d.out)}</b>`:'–'),'done')}${crow('Received',data.map(d=>d.l.length?fmt(d.in):'–'))}
+  ${crow('<b>Total spent</b>',data.map(d=>d.l.length?`<b>${fmt(d.out)}</b>`:'–'))}${crow('<b>Left in budget</b><br><small class="mut" style="font-weight:400">goes to savings</small>',data.map(d=>d.l.length?`<b class="${budTot-d.out<-0.5?'neg':''}">${fmt(budTot-d.out)}</b>`:'–'),'done')}
   </tbody></table></div><p class="mut small">The last six months up to ${mLabel(ym)}. Use the arrows above to move between months.</p>`:'';
 }
 
