@@ -78,7 +78,7 @@ button.x{border:0;background:transparent;min-width:44px;padding:0;color:var(--mu
 button.x:hover{color:var(--b);background:color-mix(in srgb,var(--b) 8%,transparent)}
 .row{display:grid;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--rule)}
 .r-exp{grid-template-columns:minmax(0,1fr) 7.5em 6.5em 44px}
-.r-goal,.r-ev{grid-template-columns:repeat(3,minmax(0,1fr));padding:14px 0}
+.r-goal{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 0}.r-ev{grid-template-columns:repeat(3,minmax(0,1fr));padding:14px 0}
 .r-goal .nm,.r-ev .nm{grid-column:1/-1}
 .nmr{display:flex;gap:4px;align-items:center}
 .nmr input{flex:1;font-weight:600}
@@ -178,6 +178,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .txform{padding:14px;border:1px solid var(--rule);border-radius:14px;background:var(--card);margin:10px 0 6px}
 .txform .acts{margin-top:10px}
+.sllm{display:flex;justify-content:space-between;gap:8px;margin:14px 0 2px;font-size:15px}.sllm span{color:var(--mut)}.txl.sl li{grid-template-columns:minmax(0,1fr) auto 40px}
 .txl{list-style:none;margin:0;padding:0}.txl li{display:grid;grid-template-columns:4.4em minmax(0,1fr) auto 40px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
 .txc{display:flex;flex-direction:column;min-width:0}.txc b,.txc small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txc b{font-weight:600}.txc small{color:var(--mut);font-size:13px}
 .txd{font-size:13px;color:var(--mut)}.txa{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.txa.pos{color:var(--b)}
@@ -257,13 +258,24 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
 <section id="v-save" class="grid" hidden>
   <div>
     <h2>Savings goals</h2>
-    <p class="mut small">Split what's left over between your goals. Set an amount, or leave it on Auto to get whatever remains, filled from top to bottom. Tip: debt first, then a cash buffer, then the rest.</p>
+    <p class="mut small">Your goals fill from top to bottom: the first gets your savings until it's full, then the next. Tip: debt first, then a cash buffer, then the rest.</p>
     <div id="fromBudget"></div>
     <div><label for="start" id="startL">Plan starts</label><select id="start" data-k="start"></select><input type="date" id="startDay" data-k="startDay" hidden><p class="mut small" id="startHint" style="margin:6px 0 0"></p></div>
     <h3>Goals</h3>
     <div id="goals"></div>
-    <div id="alloc"></div>
-    <div class="acts"><button data-a="addGoal">+ Savings goal</button><button data-a="addDebt">+ Debt to pay off</button><button data-a="efund">Set emergency fund to <span id="efMonths">3</span> months of needs</button></div>
+        <div class="acts"><button data-a="addGoal">+ Savings goal</button><button data-a="addDebt">+ Debt to pay off</button><button data-a="efund">Set emergency fund to <span id="efMonths">3</span> months of needs</button></div>
+    <h3>Savings log</h3>
+    <p class="mut small">Each month, log what you actually put into each goal. The goal's balance updates, and your forecast is based on what you really save.</p>
+    <div class="txform">
+      <div class="two">
+        <div><label for="slM">Month</label><select id="slM"></select></div>
+        <div><label for="slG">Goal</label><select id="slG"></select></div>
+        <div><label for="slT">Type</label><select id="slT"><option value="in">Put in</option><option value="out">Took out</option></select></div>
+        <div><label for="slA">Amount</label><input id="slA" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+      </div>
+      <div class="acts"><button class="pdfb" data-a="addSlog">+ Add to log</button></div>
+    </div>
+    <div id="slList"></div>
     <h3>One-off spending and windfalls</h3>
     <p class="mut small">One-off money in or out, like a trip paid from your travel fund or a bonus.</p>
     <div id="evs"></div>
@@ -351,20 +363,21 @@ const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
 
 function example(){
  const s=thisYM;
- const g=[{id:uid(),name:'Emergency fund',kind:'save',bal:1000,target:6000,cap:0},{id:uid(),name:'Vacation',kind:'save',bal:0,target:2000,cap:200}];
+ const g=[{id:uid(),name:'Emergency fund',kind:'save',bal:3500,target:6000,cap:0},{id:uid(),name:'Vacation',kind:'save',bal:950,target:2000,cap:0}];
+ const slog=[[-3,0,1200],[-3,1,300],[-2,0,1000],[-2,1,300],[-1,0,1300],[-1,1,350]].map(([m,k,amt])=>({id:uid(),ym:addM(s,m),goal:g[k].id,amt}));
  return {v:1,expPer:true,capPer:true,saved:0,cur:'CAD',income:{amt:0,freq:'month'},incomes:[{id:uid(),name:'Salary',amt:3500}],
   expenses:[['Rent',1200,'need'],['Groceries',400,'need'],['Transit',100,'need'],['Phone',60,'need'],['Eating out',150,'want'],['Subscriptions',30,'want']].map(([name,amt,type])=>({id:uid(),name,amt,type})),
-  start:s,goals:g,
+  start:s,goals:g,slog,
   events:[{id:uid(),type:'in',name:'Tax refund',ym:addM(s,4),amt:800,goal:g[0].id}],
   efMonths:3,
   inv:{gate:'ask',chk:{},monthly:'',start:'',current:0,ret:6,infl:2,raise:2,spend:'',wr:4,years:30,accts:PRESETS.GEN.map(a=>({id:uid(),...a}))}};
 }
-function blank(){const e=example();e.incomes=[{id:uid(),name:'Salary',amt:0}];e.expenses=[{id:uid(),name:'Rent',amt:0,type:'need'}];e.goals=[{id:uid(),name:'Emergency fund',kind:'save',bal:0,target:0,cap:0}];e.events=[];e.inv.current=0;return e}
+function blank(){const e=example();e.incomes=[{id:uid(),name:'Salary',amt:0}];e.expenses=[{id:uid(),name:'Rent',amt:0,type:'need'}];e.goals=[{id:uid(),name:'Emergency fund',kind:'save',bal:0,target:0,cap:0}];e.slog=[];e.events=[];e.inv.current=0;return e}
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||S.v!==1)S=example();
-function migrate(d){if(!Array.isArray(d.incomes)){d.incomes=[{id:uid(),name:'Take-home pay',amt:num(d.income&&d.income.amt)}]}if(!d.expPer){const f=MULT[d.income.freq]||1;if(f!==1)d.expenses.forEach(e=>e.amt=Math.round(num(e.amt)/f));d.expPer=true}if(!d.capPer){const f=MULT[d.income.freq]||1;if(f!==1)(d.goals||[]).forEach(g=>{if(num(g.cap)>0)g.cap=Math.round(num(g.cap)/f)});d.capPer=true}return d}
+function migrate(d){if(!Array.isArray(d.incomes)){d.incomes=[{id:uid(),name:'Take-home pay',amt:num(d.income&&d.income.amt)}]}if(!d.expPer){const f=MULT[d.income.freq]||1;if(f!==1)d.expenses.forEach(e=>e.amt=Math.round(num(e.amt)/f));d.expPer=true}if(!d.capPer){const f=MULT[d.income.freq]||1;if(f!==1)(d.goals||[]).forEach(g=>{if(num(g.cap)>0)g.cap=Math.round(num(g.cap)/f)});d.capPer=true}(d.goals||[]).forEach(g=>g.cap=0);if(!Array.isArray(d.slog))d.slog=[];return d}
 let remote=null;
 
 const NARROW=matchMedia('(max-width:600px)');
@@ -394,15 +407,11 @@ const dLab=(d,yr)=>d.toLocaleDateString('en',yr?{month:'short',day:'numeric',yea
 function payDates(n){const d0=new Date(S.startDay+'T00:00'),f=S.income.freq,out=[];if(isNaN(d0))return out;
  if(f==='semi'){let y=d0.getFullYear(),m=d0.getMonth();while(out.length<n){for(const d of [new Date(y,m,15),new Date(y,m+1,0)])if(d>=d0&&out.length<n)out.push(d);m++;if(m>11){m=0;y++}}return out}
  const step=f==='week'?7:14;for(let k=0;k<n;k++){const d=new Date(d0);d.setDate(d.getDate()+k*step);out.push(d)}return out}
-function trackPace(){
- if(typeof T==='undefined'||!T.tx.length)return null;
- const inc=monthlyInc(),bt=totExp(),yms=[...new Set(T.tx.map(t=>t.d.slice(0,7)))].filter(m=>m<=thisYM).sort();
- const rows=yms.map(ym=>{const sp=T.tx.filter(t=>t.d.slice(0,7)===ym&&t.type==='out').reduce((a,t)=>a+num(t.amt),0);return {ym,planned:inc-bt,extra:bt-sp,actual:inc-sp,cur:ym===thisYM}});
- const done=rows.filter(r=>!r.cur).slice(-6),pace=done.length?done.reduce((a,r)=>a+r.actual,0)/done.length:null;
- return {rows,pace,n:done.length};
-}
+function slogMonths(){const l=S.slog||[];if(!l.length)return [];const first=l.reduce((m,e)=>e.ym<m?e.ym:m,thisYM),out=[];for(let ym=first;ym<=thisYM&&out.length<60;ym=addM(ym,1))out.push(ym);return out}
+const slogSum=ym=>(S.slog||[]).filter(e=>e.ym===ym).reduce((a,e)=>a+num(e.amt),0);
+function slogPace(){const done=slogMonths().filter(m=>m<thisYM).slice(-6);return done.length?{pace:done.reduce((a,m)=>a+slogSum(m),0)/done.length,n:done.length}:null}
 function simulateP(over){
- const P=per(),save=Math.max(0,over!=null?over:capacity())/P;const b={};S.goals.forEach(g=>b[g.id]=num(g.bal));
+ const P=per(),save=Math.max(0,over!=null?over:capacity())/P;let less=S.start===thisYM?Math.max(0,slogSum(thisYM)):0;const b={};S.goals.forEach(g=>b[g.id]=num(g.bal));
  const lastEv=S.events.reduce((m,e)=>Math.max(m,diffM(S.start,e.ym)),-1);
  const rows=[],prow=[];let extra=0,done=-1,pdone=-1,debtFree=S.goals.some(g=>g.kind==='debt'&&num(g.bal)>0)?-1:0,cur=null;
  const dates=payDates(Math.ceil(72*P)+2);
@@ -410,7 +419,7 @@ function simulateP(over){
   if(!cur||cur.ym!==ym){if(cur)rows.push(cur);cur={ym,give:{},bal:{},left:0,extra};
    S.events.filter(e=>e.ym===ym&&e.type==='in').forEach(e=>{const g=S.goals.find(x=>x.id===e.goal);if(!g)return;b[g.id]+=g.kind==='debt'?-num(e.amt):num(e.amt);if(g.kind==='debt'&&b[g.id]<0)b[g.id]=0});
    S.events.filter(e=>e.ym===ym&&e.type==='spend').forEach(e=>{if(b[e.goal]!=null)b[e.goal]-=num(e.amt)})}
-  let avail=save;const give={};
+  let avail=save;if(less>0&&ym===S.start){const c=Math.min(less,avail);avail-=c;less-=c}const give={};
   for(const pass of [0,1])for(const g of S.goals){const fixed=num(g.cap)>0;if(pass===1&&fixed)continue;if(pass===0&&!fixed)continue;const need=g.kind==='debt'?b[g.id]:Math.max(0,num(g.target)-b[g.id]);const x=Math.max(0,Math.min(need,fixed?num(g.cap):Infinity,avail));give[g.id]=(give[g.id]||0)+x;avail-=x;b[g.id]+=g.kind==='debt'?-x:x}
   extra+=avail;S.goals.forEach(g=>cur.give[g.id]=(cur.give[g.id]||0)+(give[g.id]||0));cur.left+=avail;cur.bal={...b};cur.extra=extra;
   prow.push({d,ym,give,bal:{...b},left:avail,extra});
@@ -428,7 +437,7 @@ function simulate(over){
  const lastEv=S.events.reduce((m,e)=>Math.max(m,diffM(S.start,e.ym)),-1);
  const rows=[];let extra=0,done=-1,debtFree=S.goals.some(g=>g.kind==='debt'&&num(g.bal)>0)?-1:0;
  for(let i=0;i<72;i++){
-  const ym=addM(S.start,i),f=i===0?ff:1;let avail=save*f;const give={};
+  const ym=addM(S.start,i),f=i===0?ff:1;let avail=save*f;if(i===0&&ym===thisYM)avail=Math.max(0,avail-Math.max(0,slogSum(thisYM)));const give={};
   S.events.filter(e=>e.ym===ym&&e.type==='in').forEach(e=>{const g=S.goals.find(x=>x.id===e.goal);if(!g)return;b[g.id]+=g.kind==='debt'?-num(e.amt):num(e.amt);if(g.kind==='debt'&&b[g.id]<0){b[g.id]=0}});
   S.events.filter(e=>e.ym===ym&&e.type==='spend').forEach(e=>{if(b[e.goal]!=null)b[e.goal]-=num(e.amt)});
   for(const pass of [0,1])for(const g of S.goals){const fixed=num(g.cap)>0;if(pass===1&&fixed)continue;if(pass===0&&!fixed)continue;const need=g.kind==='debt'?b[g.id]:Math.max(0,num(g.target)-b[g.id]);const cap=fixed?num(g.cap)*per()*f:Infinity;const x=Math.max(0,Math.min(need,cap,avail));give[g.id]=(give[g.id]||0)+x;avail-=x;b[g.id]+=g.kind==='debt'?-x:x}
@@ -460,6 +469,11 @@ function project(sim){
 /* ---------- input rendering ---------- */
 const $=id=>document.getElementById(id);
 function opt(v,l,sel){return `<option value="${esc(v)}"${String(v)===String(sel)?' selected':''}>${esc(l)}</option>`}
+function renderSlog(){
+ const m=$('slM'),g=$('slG'),pm=m.value||thisYM,pg=g.value;m.innerHTML=Array.from({length:13},(_,i)=>addM(thisYM,-i)).map(ym=>opt(ym,mLabel(ym),pm)).join('');
+ g.innerHTML=S.goals.map(x=>opt(x.id,x.kind==='debt'?'Pay down '+x.name:x.name,pg)).join('');
+ const ms=[...new Set((S.slog||[]).map(e=>e.ym))].sort().reverse().slice(0,6);
+ $('slList').innerHTML=ms.length?ms.map(ym=>{const l=S.slog.filter(e=>e.ym===ym);return `<div class="sllm"><b>${mLabel(ym)}</b><span>${fmt(slogSum(ym))} saved</span></div><ul class="txl sl">${l.map(e=>{const go=S.goals.find(x=>x.id===e.goal);return `<li><span class="txc"><b>${esc(go?go.name:'Removed goal')}</b>${e.src?`<small>${esc(e.src)}</small>`:''}</span><span class="txa${e.amt>=0?' pos':''}">${e.amt>=0?'+':'−'}${fmt(Math.abs(num(e.amt)),2)}</span><button class="x" aria-label="Delete this entry" title="Delete" data-a="delSlog" data-id="${e.id}">×</button></li>`}).join('')}</ul>`}).join(''):'<p class="mut small">Nothing logged yet.</p>'}
 function monthOpts(from,n,sel,blankL){let h=blankL?opt('',blankL,sel):'';for(let i=0;i<n;i++){const ym=addM(from,i);h+=opt(ym,mLabel(ym),sel)}return h}
 function inputs(){
  $('freq').value=S.income.freq;
@@ -473,7 +487,8 @@ function inputs(){
  {const dm=dateMode(),sd=$('startDay');$('start').hidden=dm;sd.hidden=!dm;$('startL').htmlFor=dm?'startDay':'start';$('startL').textContent=dm?'Plan starts (first payday)':'Plan starts';
   if(dm){if(!S.startDay||S.startDay.slice(0,7)!==S.start)S.startDay=S.start===thisYM?thisYM+'-'+pad(now.getDate()):S.start+'-01';sd.min=addM(thisYM,-12)+'-01';sd.max=addM(thisYM,24)+'-28';sd.value=S.startDay}}
  $('efMonths').textContent=S.efMonths||3;
- $('goals').innerHTML=S.goals.map((g,i)=>{const d=g.kind==='debt';return `<div class="row r-goal"><div class="nm"><label for="gn${g.id}"><span class="tag${d?' d':''}">${i+1}</span>${d?'Debt to pay off':'Savings goal'}</label><div class="nmr"><input id="gn${g.id}" data-l="goals" data-id="${g.id}" data-f="name" value="${esc(g.name)}"><button class="x" aria-label="Move ${esc(g.name)} up" title="Move up" data-a="up" data-id="${g.id}" ${i?'':'disabled'}>↑</button><button class="x" aria-label="Remove ${esc(g.name)}" title="Remove" data-a="del" data-l="goals" data-id="${g.id}">×</button></div></div><div><label for="gb${g.id}">${d?'Owed now':'Have now'}</label><input id="gb${g.id}" type="number" min="0" step="50" inputmode="decimal" data-l="goals" data-id="${g.id}" data-f="bal" value="${esc(g.bal)}"></div>${d?`<div><label>Target</label><input disabled value="Paid off"></div>`:`<div><label for="gt${g.id}">Target</label><input id="gt${g.id}" type="number" min="0" step="100" inputmode="decimal" data-l="goals" data-id="${g.id}" data-f="target" value="${esc(g.target)}"></div>`}<div><label for="gc${g.id}">${pw()[3]}</label><input id="gc${g.id}" type="number" min="0" step="25" inputmode="decimal" placeholder="Auto" data-l="goals" data-id="${g.id}" data-f="cap" value="${num(g.cap)||''}"></div><p class="ghint" id="gh${g.id}"></p></div>`}).join('')||'<p class="mut">No goals yet.</p>';
+ renderSlog();
+ $('goals').innerHTML=S.goals.map((g,i)=>{const d=g.kind==='debt';return `<div class="row r-goal"><div class="nm"><label for="gn${g.id}"><span class="tag${d?' d':''}">${i+1}</span>${d?'Debt to pay off':'Savings goal'}</label><div class="nmr"><input id="gn${g.id}" data-l="goals" data-id="${g.id}" data-f="name" value="${esc(g.name)}"><button class="x" aria-label="Move ${esc(g.name)} up" title="Move up" data-a="up" data-id="${g.id}" ${i?'':'disabled'}>↑</button><button class="x" aria-label="Remove ${esc(g.name)}" title="Remove" data-a="del" data-l="goals" data-id="${g.id}">×</button></div></div><div><label for="gb${g.id}">${d?'Owed now':'Have now'}</label><input id="gb${g.id}" type="number" min="0" step="50" inputmode="decimal" data-l="goals" data-id="${g.id}" data-f="bal" value="${esc(g.bal)}"></div>${d?`<div><label>Target</label><input disabled value="Paid off"></div>`:`<div><label for="gt${g.id}">Target</label><input id="gt${g.id}" type="number" min="0" step="100" inputmode="decimal" data-l="goals" data-id="${g.id}" data-f="target" value="${esc(g.target)}"></div>`}<p class="ghint" id="gh${g.id}"></p></div>`}).join('')||'<p class="mut">No goals yet.</p>';
  $('evs').innerHTML=S.events.map(e=>`<div class="row r-ev"><div class="nm"><label for="vn${e.id}"><span class="tag${e.type==='in'?'':' d'}">${e.type==='in'?'+':'−'}</span>${e.type==='in'?'Windfall':'Planned spending'}</label><div class="nmr"><input id="vn${e.id}" data-l="events" data-id="${e.id}" data-f="name" value="${esc(e.name)}"><button class="x" aria-label="Remove ${esc(e.name)}" title="Remove" data-a="del" data-l="events" data-id="${e.id}">×</button></div></div><div><label for="va${e.id}">Amount</label><input id="va${e.id}" type="number" min="0" step="50" data-l="events" data-id="${e.id}" data-f="amt" value="${esc(e.amt)}"></div><div><label for="vm${e.id}">Month</label><select id="vm${e.id}" data-l="events" data-id="${e.id}" data-f="ym">${monthOpts(S.start,36,e.ym)}</select></div><div><label for="vg${e.id}">${e.type==='in'?'Into':'From'}</label><select id="vg${e.id}" data-l="events" data-id="${e.id}" data-f="goal">${S.goals.map(g=>opt(g.id,g.name,e.goal)).join('')}</select></div></div>`).join('')||'<p class="mut small">None planned.</p>';
  const I=S.inv;$('im').value=I.monthly===''||I.monthly==null?'':Math.round(num(I.monthly)/per());$('imL').textContent=$('sMonL').textContent='Invest '+pw()[3].toLowerCase();
  ['current','ret','infl','raise','spend','wr','years'].forEach(k=>{document.querySelectorAll(`input:not([type=range])[data-k="inv.${k}"]`).forEach(el=>el.value=I[k]??'')});
@@ -531,7 +546,7 @@ function reqCheck(){
 function out(){if(dateMode()&&/^\d{4}-\d{2}-\d{2}$/.test(S.startDay||''))S.start=S.startDay.slice(0,7);out0();reqCheck();outT()}
 function out0(){
  const inc=monthlyInc(),need=totExp('need'),want=totExp('want'),cap=inc-need-want,rate=inc>0?cap/inc:0;
- const sim=simulate(),pj=project(sim);
+ const SP=slogPace(),sim=simulate(SP?SP.pace:null),pj=project(sim);
  const saveGoals=S.goals.filter(g=>g.kind==='save');
  const tgt=saveGoals.reduce((a,g)=>a+num(g.target),0),have=saveGoals.reduce((a,g)=>a+num(g.bal),0);
  const doneYM=sim.done>=0?addM(S.start,sim.done):null;
@@ -542,9 +557,6 @@ function out0(){
  $('fromBudget').innerHTML=`<div class="fromb"><span>Left over from your budget ${W[1]}</span><b class="${cap>0?'':'neg'}">${missing().budget.length?'–':fmt(pCap)}</b><a href="#budget">Edit budget</a></div><p class="mut small">${cap>0?(P===1?'':`About ${fmt(cap)} a month. `)+'Anything not given to a goal is kept as extra savings and moves into investing.':'Nothing is left to save. Lower some expenses on the Budget tab.'}</p>`;
  {const n=paydaysFirst(),h=$('startHint');h.textContent=n==null?'':`${mLabel(S.start)} has ${n} payday${n===1?'':'s'} from this date, so it adds ${fmt(Math.max(0,cap)*firstF())} to your goals. Later months add about ${fmt(Math.max(0,cap))} (${fmt(Math.max(0,cap)/per())} ${pw()[2]}).`}
  S.goals.forEach(g=>{const h=$('gh'+g.id);if(!h)return;const full=g.kind==='debt'?num(g.bal)<=0.5&&!(g.bal===''):num(g.target)>0&&num(g.bal)>=num(g.target)-0.5;h.textContent=!full?'':g.kind==='debt'?'Paid off.':num(g.cap)>0?`Already full, so this ${fmt(num(g.cap))} goes to your other goals.`:'Already full.'});
- {const isFull=g=>g.kind==='debt'?num(g.bal)<=0.5:num(g.target)>0&&num(g.bal)>=num(g.target)-0.5,fullFixed=S.goals.filter(g=>num(g.cap)>0&&isFull(g)),fixedG=S.goals.filter(g=>num(g.cap)>0),assigned=fixedG.reduce((a,g)=>a+num(g.cap),0),freed=fullFixed.reduce((a,g)=>a+num(g.cap),0),rest=pCap-assigned+freed,autoG=S.goals.filter(g=>!(num(g.cap)>0));
-  const pctA=pCap>0?Math.min(100,(assigned-freed)/pCap*100):0;
-  $('alloc').innerHTML=cap<=0?'':`<div class="alloc"><div class="alr"><span>Contributions</span><b class="${assigned>pCap+0.5?'neg':''}">${fmt(assigned-freed)} <span class="mut">of ${fmt(pCap)} ${W[2]}</span></b></div><div class="albar"><i style="width:${pctA}%"></i></div><p class="small mut" style="margin:6px 0 0">${assigned>pCap+0.5?`<span class="neg">Your contributions add up to more than you have left over. Lower one of them by ${fmt(assigned-pCap)}.</span>`:(fullFixed.length?`${fullFixed.map(g=>esc(g.name)).join(', ')} ${fullFixed.length>1?'are':'is'} already full, so ${fmt(freed)} ${W[2]} moves on. `:'')+(rest<0.5?'Every dollar left over is assigned to a goal.':autoG.length?`${fmt(rest)} ${W[2]} goes to goals on Auto (${autoG.map(g=>esc(g.name)).join(', ')}), in order.`:`${fmt(rest)} ${W[2]} is not assigned and builds up as extra savings.`)} When a goal is full, its contribution moves to goals on Auto, or to extra savings.</p></div>`;}
  const MS=missing(),mb=MS.budget.length>0,msv=mb||MS.save.length>0;
  $('strip').innerHTML=[[mb?'–':fmt(pInc),'income '+W[2]],[mb?'–':`<span class="${cap>=0?'':'neg'}">${fmt(pCap)}</span>`,'left to save '+W[2]],[msv?'–':fullNow?'Done':doneYM?mLabel(doneYM):'Not yet',fullNow&&!msv?'savings goals complete':'savings goals done'],[msv?'–':fmt(pj.monthly/P),'to invest '+W[2]+' after']].map(([b,s])=>`<div><b>${b}</b><small>${s}</small></div>`).join('');
   // ---- budget: donut + bars
@@ -566,21 +578,22 @@ function out0(){
  const shortfalls=sim.rows.flatMap(r=>saveGoals.filter(g=>r.bal[g.id]<-0.5).map(g=>`${g.name} in ${mLabel(r.ym)}`));
  const debtYM=sim.debtFree>=0?addM(S.start,sim.debtFree):null,hasDebt=S.goals.some(g=>g.kind==='debt'&&num(g.bal)>0);
  $('sTop').innerHTML=fullNow?`<div class="mut small">Savings goals</div><div class="big">Complete</div><p class="small">Every goal is full: ${fmt(have)} saved of ${fmt(tgt)}.${spendSoon.length?(()=>{const e=spendSoon[0],g=S.goals.find(x=>x.id===e.goal)||{},cs=pj.cuts,tot=cs.reduce((a,x)=>a+x.cut,0),parts=cs.length<=3?cs.map(x=>`${fmt(x.cut)} in ${mLabel(x.ym)}`).join(' and '):`${fmt(tot)} from ${mLabel(cs[0].ym)} to ${mLabel(cs[cs.length-1].ym)}`;return ` <span class="note" style="display:block">Heads up: ${esc(e.name)} (${mLabel(e.ym)}) takes ${esc(g.name||'a goal')} ${fmt(tot)} below its target. The top-up comes out of your investing: ${parts}.</span>`})():''} You're ready for the next step: put your ${fmt(sim.save/P)} ${W[2]} to work.</p><div class="gacts" style="margin:4px 0 8px"><button class="pdfb" data-a="startInv">Start investing</button></div>`:`<div class="mut small">${doneYM?'All savings goals complete in':'Savings goals'}</div><div class="big ${doneYM?'':'neg'}">${doneYM?mLabel(doneYM):'Not reached'}</div>
- <p class="small">${sim.save<=0?`There is nothing left to save ${W[1]}. Adjust your budget first.`:`${fmt(have)} saved of ${fmt(tgt)} today${hasDebt?`; ${debtYM?'debt-free by <b>'+mLabel(debtYM)+'</b>':'debt not paid off yet'}`:''}. You put ${fmt(sim.save/P)} ${W[2]} toward these goals.`}</p>
+ <p class="small">${sim.save<=0?`There is nothing left to save ${W[1]}. Adjust your budget first.`:`${fmt(have)} saved of ${fmt(tgt)} today${hasDebt?`; ${debtYM?'debt-free by <b>'+mLabel(debtYM)+'</b>':'debt not paid off yet'}`:''}. ${SP?` You're saving <b>${fmt(SP.pace)} a month</b> on average (${SP.n===1?'last month':`last ${SP.n} months`} in your savings log).`:` This uses your budget's ${fmt(sim.save/P)} ${W[2]} until you log your first full month below.`}`}</p>
  ${shortfalls.length?`<p class="note warn">Not enough saved for: ${esc(shortfalls.slice(0,3).join(', '))}. Give that goal more or move it up the list.</p>`:''}`;
  $('sLeg').innerHTML=saveGoals.map(g=>`<button class="leg${hlG&&hlG!==g.id?' off':''}" data-g="${g.id}" style="--c:${gcol[g.id]}" aria-pressed="${hlG===g.id}">${esc(g.name)}</button>`).join('')+(sim.extra>0.5?`<button class="leg${hlG&&hlG!=='extra'?' off':''}" data-g="extra" style="--c:${tint(45,'gold')}">Extra</button>`:'')+`<span class="leg dash" style="--c:var(--ink)">Total target</span>`;
  const PR=!!sim.prow,tRows=PR?sim.prow:sim.rows,tDone=PR?sim.pdone:sim.done,rLab=(r,i)=>PR?dLab(r.d,i===0||r.d.getMonth()===0&&tRows[i-1]&&tRows[i-1].d.getFullYear()!==r.d.getFullYear()):mLabel(r.ym,true);
- $('sBot').innerHTML=`<p class="mut small" style="margin-top:-4px">Hover the chart for each ${PR?'payday':'month'}; click a goal above to pick it out.</p><div class="scroll"${PR?' style="max-height:560px;overflow:auto"':''}><table><thead><tr><th>${PR?'Payday':'Month'}</th>${S.goals.map(g=>`<th>${esc(g.name)}</th>`).join('')}<th>Total saved</th>${sim.extra>0.5?'<th>Extra</th>':''}</tr></thead><tbody>${tRows.map((r,i)=>`<tr${i===tDone?' class="done"':''}><td>${rLab(r,i)}</td>${S.goals.map(g=>`<td title="Put in ${fmt(r.give[g.id])}"${g.kind==='debt'&&r.bal[g.id]>0.5?' class="neg"':''}>${g.kind==='debt'?(r.bal[g.id]>0.5?fmt(-r.bal[g.id]):'Paid'):fmt(r.bal[g.id])}</td>`).join('')}<td><b>${fmt(saveGoals.reduce((a,g)=>a+r.bal[g.id],0)+r.extra)}</b></td>${sim.extra>0.5?`<td>${r.extra>0.5?fmt(r.extra):'–'}</td>`:''}</tr>`).join('')}</tbody></table></div>
- <p class="mut small">Balances ${PR?'after each payday':'at the end of each month'}. Hover a figure to see what went in. Extra is what's left once every goal is full; it moves into investing.</p>`;
- {const tp=trackPace(),box=$('sProg');let pYM=null,line='';
-  if(!tp){box.innerHTML=`<h3>Your progress</h3><p class="mut small">Log your spending in <a href="#track">Track</a> to see what you actually save each month and when you'd reach your goals at that pace.</p>`}
-  else{
-   if(tp.pace!=null&&!fullNow){const ps=simulate(tp.pace);pYM=ps.done>=0?addM(S.start,ps.done):null;
-    const d=pYM&&doneYM?diffM(doneYM,pYM):null,mo=n=>`${n} month${n===1?'':'s'}`;
-    line=pYM?`At your actual pace of <b>${fmt(tp.pace)} a month</b> (${tp.n===1?'last month':`average of the last ${tp.n} months`}), your goals are complete in <b>${mLabel(pYM)}</b>${d==null?'':d<0?`, ${mo(-d)} ahead of plan.`:d>0?`, ${mo(d)} behind plan (${mLabel(doneYM)}). Staying within budget brings it back.`:', right on plan.'}`:`At your actual pace of ${fmt(tp.pace)} a month, your goals are not reached in the next six years. Staying within budget brings them back on track.`}
-   else if(tp.pace==null)line=`Your first full month in Track ends with ${mLabel(thisYM)}. After that you'll see your actual pace here.`;
-   box.innerHTML=`<h3>Your progress</h3>${line?`<p class="small">${line}</p>`:''}<div class="scroll"><table class="tmm"><thead><tr><th>Month</th><th>Planned to save</th><th>Left in budget</th><th>Saved</th></tr></thead><tbody>${tp.rows.slice(-12).map(r=>`<tr${r.cur?' class="mut"':''}><td>${mLabel(r.ym,true)}${r.cur?' <small>(so far)</small>':''}</td><td>${fmt(r.planned)}</td><td class="${r.extra<-0.5?'neg':''}">${r.extra>0.5?'+':''}${fmt(r.extra)}</td><td><b class="${r.actual<-0.5?'neg':''}">${fmt(r.actual)}</b></td></tr>`).join('')}</tbody></table></div><p class="mut small">Planned is what your budget leaves to save each month. Left in budget comes from Track: money you didn't spend adds to your savings, overspending takes from it. Saved is your income minus what you spent.</p>`}
-  if(pYM&&!fullNow&&pYM!==doneYM)$('sTop').insertAdjacentHTML('beforeend',`<p class="small" style="margin-top:-2px">At your tracked pace: <b>${mLabel(pYM)}</b>.</p>`)}
+ $('sBot').innerHTML=`<p class="mut small" style="margin-top:-4px">Hover the chart for each ${PR?'payday':'month'}; click a goal above to pick it out.</p>`;
+ {const ms=slogMonths().slice(-6),box=$('sProg');
+  if(!ms.length)box.innerHTML=`<h3>Your progress</h3><p class="mut small">Log what you put into each goal every month (Savings log, on the left). You'll see where your savings went here, and the forecast above will follow what you actually save.</p>`;
+  else{const lg=S.goals.filter(g=>(S.slog||[]).some(e=>e.goal===g.id)),cell=(v,b)=>Math.abs(v)<0.5?'–':`${b?'<b>':''}<span class="${v<-0.5?'neg':''}">${fmt(v)}</span>${b?'</b>':''}`,
+    lo=ym=>{const l=typeof txIn==='function'?txIn(ym):[];return l.length?inc-sumT(l,'out'):cap},
+    row=(h,f,cls)=>`<tr${cls?` class="${cls}"`:''}><th scope="row">${h}</th>${ms.map(f).join('')}</tr>`;
+   box.innerHTML=`<h3>Your progress</h3><div class="scroll"><table class="tmm"><thead><tr><th>Month</th>${ms.map(m=>`<th>${mLabel(m,true)}${m===thisYM?' <small>(so far)</small>':''}</th>`).join('')}</tr></thead><tbody>
+    ${row('Left over to save',m=>`<td>${fmt(lo(m))}</td>`)}
+    ${lg.map(g=>row(esc(g.kind==='debt'?'Paid on '+g.name:g.name),m=>`<td>${cell((S.slog||[]).filter(e=>e.ym===m&&e.goal===g.id).reduce((a,e)=>a+num(e.amt),0))}</td>`)).join('')}
+    ${row('<b>Total saved</b>',m=>`<td>${cell(slogSum(m),1)}</td>`,'done')}
+    ${row('Not saved',m=>{const v=lo(m)-slogSum(m);return `<td>${m===thisYM||Math.abs(v)<0.5?'–':`<span class="${v>0.5?'neg':''}">${fmt(v)}</span>`}</td>`})}
+   </tbody></table></div><p class="mut small">Left over to save is your income minus what you spent in Track (or your budget's plan when a month has nothing tracked). Not saved is left over money that didn't go into a goal.</p>`}}
  const rows=[{ym:addM(S.start,-1),bal:Object.fromEntries(S.goals.map(g=>[g.id,num(g.bal)])),extra:0},...tRows];
  const sC=$('saveChart');
  chart('saveChart',(Wd,H)=>{const L=Wd<520?46:60,R=14,T=28,B=26,iw=Wd-L-R,ih=H-T-B,n=rows.length;
@@ -667,6 +680,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  const acts={
   addInc:()=>S.incomes.push({id:uid(),name:'Other income',amt:0}),
   addExp:()=>S.expenses.push({id:uid(),name:'New expense',amt:0,type:'want'}),
+  addSlog:()=>{const a=num($('slA').value),g=S.goals.find(x=>x.id===$('slG').value);if(!(a>0)||!g){pdfMsg('Enter an amount first.');$('slA').focus();return}const v=$('slT').value==='out'?-a:a;
+   S.slog=S.slog||[];S.slog.push({id:uid(),ym:$('slM').value||thisYM,goal:g.id,amt:Math.round(v*100)/100});g.bal=Math.round((num(g.bal)+(g.kind==='debt'?-v:v))*100)/100;if(g.kind==='debt'&&g.bal<0)g.bal=0;$('slA').value='';pdfMsg(`Logged. ${g.name} is now ${fmt(num(g.bal))}.`)},
+  delSlog:()=>{const e=(S.slog||[]).find(x=>x.id===id);if(!e)return;const g=S.goals.find(x=>x.id===e.goal);if(g){g.bal=Math.round((num(g.bal)-(g.kind==='debt'?-e.amt:e.amt))*100)/100;if(g.bal<0)g.bal=0}S.slog=S.slog.filter(x=>x.id!==id)},
   addGoal:()=>S.goals.push({id:uid(),name:'New goal',kind:'save',bal:0,target:1000,cap:0}),
   addDebt:()=>S.goals.unshift({id:uid(),name:'Loan or card',kind:'debt',bal:500,target:0,cap:0}),
   addSpend:()=>S.goals.length&&S.events.push({id:uid(),type:'spend',name:'Planned purchase',ym:addM(S.start,2),amt:500,goal:(S.goals.find(g=>g.kind==='save')||S.goals[0]).id}),
@@ -680,7 +696,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
    T.tx.push({id:uid(),d,amt:Math.round(a*100)/100,type,cat,cn:(txCats(type).find(c=>c.id===cat)||{}).name||'',note:$('txN').value.trim().slice(0,80)});
    persist();persistT();tMonth=d.slice(0,7);$('txA').value='';$('txN').value='';$('txA').focus();out();pdfMsg(wasEx?'Added. The example transactions were cleared.':'Added.');return 'skip'},
   moveExtra:()=>{const ym=id,l=txIn(ym),u=totExp()-sumT(l,'out'),g=S.goals.find(x=>x.id===$('mvG').value);if(!g||u<=0.5)return 'skip';
-   if(g.kind==='debt')g.bal=Math.max(0,num(g.bal)-u);else g.bal=Math.round((num(g.bal)+u)*100)/100;
+   if(g.kind==='debt')g.bal=Math.max(0,num(g.bal)-u);else g.bal=Math.round((num(g.bal)+u)*100)/100;S.slog=S.slog||[];S.slog.push({id:uid(),ym,goal:g.id,amt:Math.round(u*100)/100,src:'Under budget in Track'});
    T.moved=T.moved||{};T.moved[ym]={amt:Math.round(u*100)/100,name:g.name};persist();persistT();inputs();out();pdfMsg(`Added ${fmt(u)} to ${g.name}. Your Save tab is updated.`);return 'skip'},
   clearEx:()=>{T={tx:[],noEx:true};persistT();out();pdfMsg('Examples cleared. Add your first transaction above.');return 'skip'},
   delTx:()=>{T.tx=T.tx.filter(t=>t.id!==id);if(!T.tx.length){T={tx:[],noEx:true}}persistT();out();return 'skip'},
@@ -695,7 +711,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   startInv:()=>{S.inv.start=S.start;if((S.inv.gate||'ask')==='ask')S.inv.gate='check';persist();inputs();location.hash='#invest';return 'skip'},
   chk:()=>{S.inv.chk=S.inv.chk||{};S.inv.chk[id]=!S.inv.chk[id]},
   addAcc:()=>S.inv.accts.push({id:uid(),name:'New account',share:0,limit:0}),
-  del:()=>{const k=b.dataset.l;if(k==='accts')S.inv.accts=S.inv.accts.filter(x=>x.id!==id);else{S[k]=S[k].filter(x=>x.id!==id);if(k==='goals')S.events=S.events.filter(x=>x.goal!==id)}},
+  del:()=>{const k=b.dataset.l;if(k==='accts')S.inv.accts=S.inv.accts.filter(x=>x.id!==id);else{S[k]=S[k].filter(x=>x.id!==id);if(k==='goals'){S.events=S.events.filter(x=>x.goal!==id);S.slog=(S.slog||[]).filter(x=>x.goal!==id)}}},
   up:()=>{const i=S.goals.findIndex(g=>g.id===id);if(i>0)[S.goals[i-1],S.goals[i]]=[S.goals[i],S.goals[i-1]]},
   efund:()=>{let g=S.goals.find(g=>/emergency/i.test(g.name));if(!g){g={id:uid(),name:'Emergency fund',kind:'save',bal:0,target:0,cap:0};S.goals.push(g)}g.target=Math.round(totExp('need')*(S.efMonths||3)/100)*100;S.efMonths=(S.efMonths||3)===3?6:3},
   reset:()=>{S=example();if(T.ex||!T.tx.length){T={tx:exampleTx(),ex:true};try{localStorage.removeItem(TKEY)}catch(e){}}},clear:()=>{S=blank();if(T.ex){T={tx:[],noEx:true};persistT()}},
@@ -717,7 +733,7 @@ function buildPdf(){
  let y=0;
  const need=h=>{if(y+h>PH-50){doc.addPage();y=M}};
  const tx=(t,x,yy,o)=>doc.text(latin(t),x,yy,o||{});
- const inc=monthlyInc(),cap=capacity(),P=per(),W=pw(),sim=simulate(),pj=project(sim);
+ const inc=monthlyInc(),cap=capacity(),P=per(),W=pw(),SP=slogPace(),sim=simulate(SP?SP.pace:null),pj=project(sim);
  const saveGoals=S.goals.filter(g=>g.kind==='save'),doneYM=sim.done>=0?addM(S.start,sim.done):null;
  const invOn=S.inv.gate==='go',full=goalsFull(),savedNow=saveGoals.reduce((a,g)=>a+num(g.bal),0);
  const today=new Date().toLocaleDateString('en',{day:'numeric',month:'long',year:'numeric'});
@@ -752,8 +768,8 @@ function buildPdf(){
  const nd=totExp('need'),wt=totExp('want');
  para(`Needs ${Math.round(nd/Math.max(inc,1)*100)}%, wants ${Math.round(wt/Math.max(inc,1)*100)}%, savings ${Math.round(Math.max(0,cap)/Math.max(inc,1)*100)}% of take-home pay. ${cap/Math.max(inc,1)>=0.2?'This beats the common 50/30/20 guide.':'The common 50/30/20 guide aims for at least 20% to savings.'}`);
  // savings
- y+=6;section('2  Savings plan',`${pf(Math.max(0,cap))} a month is available for these goals, starting ${mLabel(S.start)}. Goals on Auto fill from the top down.${full?' Every goal is full today.':doneYM?` All goals are complete in ${mLabel(doneYM)}.`:' The goals are not reached at the current budget.'}`);
- table([{t:'#',w:22},{t:'Goal',w:180},{t:'Now',w:90,r:1},{t:'Target',w:90,r:1},{t:pw()[3],w:90,r:1}],S.goals.map((g,i)=>[String(i+1),g.name+(g.kind==='debt'?' (debt)':''),pf(num(g.bal)),g.kind==='debt'?'Paid off':pf(num(g.target)),num(g.cap)?pf(num(g.cap)):'Auto']));
+ y+=6;section('2  Savings plan',`${pf(Math.max(0,cap))} a month is available for these goals, starting ${mLabel(S.start)}. Goals fill from the top down.${full?' Every goal is full today.':doneYM?` All goals are complete in ${mLabel(doneYM)}.`:' The goals are not reached at the current budget.'}`);
+ table([{t:'#',w:22},{t:'Goal',w:180},{t:'Now',w:90,r:1},{t:'Target',w:90,r:1}],S.goals.map((g,i)=>[String(i+1),g.name+(g.kind==='debt'?' (debt)':''),pf(num(g.bal)),g.kind==='debt'?'Paid off':pf(num(g.target))]));
  if(S.events.length)table([{t:'One-off',w:200},{t:'Month',w:90},{t:'Goal',w:150},{t:'Amount',w:90,r:1}],S.events.map(e=>[(e.type==='in'?'+ ':'- ')+e.name,mLabel(e.ym),(S.goals.find(g=>g.id===e.goal)||{}).name||'',pf(num(e.amt))]));
  const gc=S.goals.slice(0,6),w0=60,wg=Math.max(60,(460-w0-80)/Math.max(1,gc.length));
  need(80);col(C.ink);font('bold',11);tx('Month by month (end-of-month balances)',M,y+4);y+=14;
