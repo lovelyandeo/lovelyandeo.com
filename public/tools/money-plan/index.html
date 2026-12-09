@@ -198,6 +198,28 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .txform{padding:14px;border:1px solid var(--rule);border-radius:14px;background:var(--card);margin:10px 0 6px}
 .txform .acts{margin-top:10px}
+/* folder tabs */
+.ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;margin:22px 0 16px}
+.ctl .setg{margin-left:0}
+#nav{display:flex;flex-wrap:nowrap;gap:0;margin:0;padding:0 0 0 4px;align-items:flex-end;grid-template-columns:none}
+#nav a{position:relative;z-index:1;flex:0 0 auto;justify-content:center;min-width:128px;margin:0 -8px 0 0;padding:13px 28px 11px;min-height:0;border:0;border-radius:0;background:none;color:#fff;font-weight:600}
+#nav a::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);border-bottom:0;border-radius:12px 12px 0 0;transform:perspective(40px) rotateX(5deg);transform-origin:bottom}
+#nav a:hover::before{background:rgba(255,255,255,.22)}
+#nav a[aria-current]{z-index:3;color:var(--ink)}
+#nav a[aria-current]::before{background:var(--bg);border-color:var(--bg)}
+#nav a:nth-child(2){z-index:2}#nav a:nth-child(1){z-index:2}
+@media(max-width:600px){
+ .ctl{margin:18px 0 14px}.ctl .setg{flex:1 1 100%}.ctl .navpdf{flex:1 1 100%}
+ #nav{padding:0;margin:0 -4px}#nav a{flex:1 1 0;min-width:0;margin-right:-6px;padding:11px 2px 9px;font-size:15px}
+ #nav a:last-child{margin-right:0}#nav a::before{border-radius:10px 10px 0 0;transform:perspective(30px) rotateX(4deg)}
+ .guide{display:block;margin:18px 0 0;counter-reset:st}
+ .guide li{position:relative;padding:0 0 10px 46px;counter-increment:st}
+ .guide li::before{content:"";position:absolute;left:15px;top:34px;bottom:-4px;width:2px;background:rgba(255,255,255,.28)}
+ .guide li:last-child{padding-bottom:0}.guide li:last-child::before{display:none}
+ .guide li::after{content:counter(st);position:absolute;left:0;top:10px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#fff;font-weight:700;font-size:15px}
+ .guide a{padding:10px 14px}.guide small{display:none}.guide b{font-size:18px;margin:0 0 2px}
+}
+
 .helpfab~*{}footer{padding-bottom:72px}
 .more{margin-top:10px;min-height:38px;padding:6px 16px}
 .helpfab{position:fixed;right:18px;bottom:18px;z-index:40;min-height:44px;padding:8px 18px;border-radius:999px;background:var(--b);color:#fff;border:0;font-weight:600;box-shadow:0 6px 20px rgba(20,26,77,.25);cursor:pointer}
@@ -276,13 +298,15 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
     <li><a href="#save"><small>Step 3</small><b>Save</b><span>Set your goals and log what you put in. See when they're done.</span></a></li>
     <li><a href="#invest"><small>Step 4</small><b>Invest</b><span>Once your goals are full, plan how your money grows.</span></a></li>
   </ol>
+  <div class="ctl">
+    <div class="setg"><label for="freq">Budget</label><select id="freq" data-k="income.freq"><option value="month">Monthly</option><option value="semi">Twice a month</option><option value="biweek">Every 2 weeks</option><option value="week">Weekly</option><option value="year">Yearly</option></select><label for="cur">in</label><select id="cur" data-k="cur"></select></div>
+    <button class="navpdf" data-a="reset" id="exBtn">Show example</button>
+  </div>
   <nav id="nav">
     <a href="#budget" data-v="budget">Budget</a>
     <a href="#track" data-v="track">Track</a>
     <a href="#save" data-v="save">Save</a>
     <a href="#invest" data-v="invest">Invest</a>
-    <div class="setg"><label for="freq">Budget</label><select id="freq" data-k="income.freq"><option value="month">Monthly</option><option value="semi">Twice a month</option><option value="biweek">Every 2 weeks</option><option value="week">Weekly</option><option value="year">Yearly</option></select><label for="cur">in</label><select id="cur" data-k="cur"></select></div>
-    <button class="navpdf" data-a="reset" id="exBtn">Show example</button>
   </nav>
 </div></header>
 <div class="wrap">
