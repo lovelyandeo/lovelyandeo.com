@@ -90,6 +90,14 @@ button.x{border:0;background:transparent;min-width:44px;padding:0;color:var(--mu
 button.x:hover{color:var(--b);background:color-mix(in srgb,var(--b) 8%,transparent)}
 .row{display:grid;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--rule)}
 .r-exp{grid-template-columns:minmax(0,1fr) 7.5em 6.5em 44px}
+.r-exp+.r-exp label,.r-inc+.r-inc label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.r-exp+.r-exp,.r-inc+.r-inc{padding-top:4px}
+@media(max-width:600px){#exps .row,#incs .row{gap:6px;padding:4px 0;border-bottom:0}#exps .row:first-child,#incs .row:first-child{padding-top:0}
+ #exps input,#exps select,#incs input,#incs select{min-height:40px;padding:6px 8px;border-radius:8px}
+ #exps select{padding-right:22px;background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%}
+ .r-exp{grid-template-columns:minmax(0,1fr) 4.8em 5.4em 30px!important}.r-exp .ty{grid-column:auto!important}
+ .r-inc{grid-template-columns:minmax(0,1fr) 6em 30px!important}
+ #exps button.x,#incs button.x{min-width:30px;height:40px}}
 .r-goal{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 0}.r-ev{grid-template-columns:repeat(3,minmax(0,1fr));padding:14px 0}
 .r-goal .nm,.r-ev .nm{grid-column:1/-1}
 .nmr{display:flex;gap:4px;align-items:center}
