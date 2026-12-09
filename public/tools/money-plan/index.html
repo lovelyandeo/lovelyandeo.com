@@ -128,6 +128,26 @@ th:first-child,td:first-child{text-align:left}
 th{font-weight:600;color:var(--mut);font-size:13px}
 tbody tr:hover td{background:color-mix(in srgb,var(--b) 6%,transparent)}
 tr.done td{font-weight:700;color:var(--b);background:color-mix(in srgb,var(--b) 8%,transparent)}
+.gate{grid-column:1/-1;width:100%;max-width:720px;margin:0 auto}
+#v-invest.locked>*:not(#iGate){display:none}
+#v-invest:not(.locked) #iGate{display:none}
+.gate .panel{padding:28px}
+.gate h2{margin-top:0}
+.gate .bigb{font-size:17px;min-height:52px;padding:12px 26px;border-radius:999px;background:var(--b);color:#fff;border-color:var(--b)}
+.gate .bigb:hover{background:color-mix(in srgb,var(--b) 85%,#000)}
+.cklist{list-style:none;margin:18px 0;padding:0;display:grid;gap:8px}
+.ck{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;width:100%;text-align:left;font-weight:400;padding:12px 14px;border-radius:12px;border:1px solid var(--rule);background:color-mix(in srgb,var(--b) 4%,transparent);color:var(--ink);min-height:0}
+button.ck:hover{background:color-mix(in srgb,var(--b) 10%,transparent)}
+.ck .bx{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--rule);font-size:15px;font-weight:700;color:#fff}
+.ck.ok .bx{background:var(--b);border-color:var(--b)}
+.ck b{font-weight:600;display:block}
+.ck small{color:var(--mut);font-size:14px;display:block;margin-top:2px}
+.ck .rec{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:2px}
+.gacts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+.gacts .ghost{background:transparent}
+.ready{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;margin:6px 0 10px}
+.ready button{min-height:0;padding:4px 12px;font-size:14px;border-radius:999px}
+@media(max-width:600px){.gate .panel{padding:20px}.gacts button{flex:1 1 100%}}
 .note{font-size:14px;color:var(--ink);background:color-mix(in srgb,var(--b) 7%,transparent);border-radius:10px;padding:8px 12px;margin:12px 0}
 .warn{background:color-mix(in srgb,var(--coral) 12%,transparent)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -224,8 +244,10 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
 </section>
 
 <section id="v-invest" class="grid" hidden>
+  <div id="iGate" class="gate"></div>
   <div>
     <h2>Investing plan</h2>
+    <div id="iReady"></div>
     <p class="mut small">Starts once your savings goals are complete. Returns are assumptions, not promises; figures are shown in today's money (after inflation).</p>
     <div class="two">
       <div><label for="im">Invest per month</label><input id="im" type="number" min="0" step="50" data-k="inv.monthly" placeholder="auto"></div>
@@ -282,7 +304,7 @@ function example(){
   start:s,goals:g,
   events:[{id:uid(),type:'in',name:'Tax refund',ym:addM(s,4),amt:800,goal:g[0].id}],
   efMonths:3,
-  inv:{monthly:'',start:'',current:0,ret:6,infl:2,raise:2,spend:'',wr:4,years:30,accts:PRESETS.CA.map(a=>({id:uid(),...a}))}};
+  inv:{gate:'ask',chk:{},monthly:'',start:'',current:0,ret:6,infl:2,raise:2,spend:'',wr:4,years:30,accts:PRESETS.CA.map(a=>({id:uid(),...a}))}};
 }
 function blank(){const e=example();e.incomes=[{id:uid(),name:'Salary',amt:0}];e.expenses=[{id:uid(),name:'Rent',amt:0,type:'need'}];e.goals=[{id:uid(),name:'Emergency fund',kind:'save',bal:0,target:0,cap:0}];e.events=[];e.inv.current=0;return e}
 
@@ -441,6 +463,28 @@ function out(){
   sC._h={xs:rows.map((r,i)=>x(i)),dots:i=>layers.map(l=>[y(l.hi[i]),l.c]).slice(-1).concat(hlG?layers.filter(l=>l.id===hlG).map(l=>[y(l.hi[i]),l.c]):[]),
    tip:i=>{const r=rows[i];return `<b>${i===0?'Today':mLabel(r.ym)}</b>${S.goals.map(g=>g.kind==='debt'?(r.bal[g.id]>0.5?tipRow('var(--coral)',esc(g.name)+' owed',fmt(r.bal[g.id])):''):tipRow(gcol[g.id],esc(g.name),fmt(r.bal[g.id])+(num(g.target)?` <span style="opacity:.6">/ ${short(num(g.target))}</span>`:''))).join('')}${(r.extra||0)>0.5?tipRow(tint(45,'gold'),'Extra',fmt(r.extra)):''}<div class="tt"><span>Total saved</span><span>${fmt(tot(r))}</span></div>`}};
   return svg});
+ // ---- readiness gate
+ {const I=S.inv;I.chk=I.chk||{};const gate=I.gate||'ask';
+  const saveG=S.goals.filter(g=>g.kind==='save'),debtG=S.goals.filter(g=>g.kind==='debt');
+  const goalsNow=saveG.length>0&&saveG.every(g=>num(g.bal)>=num(g.target)-0.5)&&debtG.every(g=>num(g.bal)<=0.5);
+  const debtNow=debtG.every(g=>num(g.bal)<=0.5);
+  const ef=S.goals.find(g=>g.kind==='save'&&/emergency/i.test(g.name)),efNeed=need*3,efOk=!!ef&&efNeed>0&&num(ef.bal)>=efNeed;
+  const items=[
+   {ok:goalsNow,auto:1,rec:1,t:'Savings goals reached',d:goalsNow?'Every goal in your plan is full.':doneYM?`Your plan reaches them around ${mLabel(doneYM)}.`:'Your goals are not reached at this pace yet.'},
+   {ok:debtNow,auto:1,t:'High-interest debt paid off',d:debtNow?(debtG.length?'Your debts in this plan are paid off.':'No debt in your plan.'):`You still owe ${fmt(debtG.reduce((a,g)=>a+num(g.bal),0))}. Paying it off is usually a better return than investing.`},
+   {ok:efOk,auto:1,t:'Emergency fund covers 3 months of needs',d:ef?(efOk?`${fmt(num(ef.bal))} saved, enough for 3 months.`:`${fmt(num(ef.bal))} saved of about ${fmt(efNeed)} (3 months of needs).`):'Add an emergency fund goal on the Save tab.'},
+   {ok:!!I.chk.time,k:'time',t:"I won't need this money for at least 5 years",d:'Money for nearer plans is safer in savings.'},
+   {ok:!!I.chk.risk,k:'risk',t:'I understand investments can go down as well as up',d:'Markets rise and fall; staying invested through the dips matters.'},
+  ];
+  const nOk=items.filter(x=>x.ok).length,all=nOk===items.length;
+  const li=x=>{const inner=`<span class="bx">${x.ok?'✓':''}</span><span><b>${x.t}${x.rec?'<span class="rec">Recommended</span>':''}</b><small>${x.d}</small></span>`;return x.auto?`<li class="ck${x.ok?' ok':''}">${inner}</li>`:`<li><button type="button" class="ck${x.ok?' ok':''}" role="checkbox" aria-checked="${x.ok}" data-a="chk" data-id="${x.k}">${inner}</button></li>`};
+  $('v-invest').classList.toggle('locked',gate!=='go');
+  $('iGate').innerHTML=gate==='ask'?`<div class="panel"><h2>Before you invest</h2><p class="mut">Investing works best once your safety net is in place. Take a one-minute check to see if now is the right time.</p><div class="gacts"><button class="bigb" data-a="gateCheck">Are you ready to invest?</button></div></div>`
+   :`<div class="panel"><h2>Are you ready to invest?</h2><p class="mut small">The first three are checked from your plan. Tick the last two yourself.</p><ul class="cklist">${items.map(li).join('')}</ul>
+   ${all?`<p class="note">You're all set. Here is your investing plan.</p><div class="gacts"><button class="bigb" data-a="gateGo">Show my investing plan</button></div>`
+   :`<p class="note">${goalsNow?'A few boxes are still open.':`We recommend reaching your savings goals first${doneYM?` (around ${mLabel(doneYM)})`:''}. Your plan starts investing once they are done.`}</p><div class="gacts">${goalsNow?'':'<button class="bigb" data-a="gateSave">Go to my savings goals</button>'}<button class="ghost" data-a="gateGo">Invest anyway</button></div>`}</div>`;
+  $('iReady').innerHTML=gate==='go'?`<div class="ready"><span class="mut">Readiness check: <b style="color:var(--ink)">${nOk} of ${items.length}</b> done</span><button data-a="gateCheck">Review checklist</button></div>`:'';
+ }
  // ---- invest
  const I=S.inv,endPt=pj.pts[pj.pts.length-1];const sh=I.accts.reduce((a,x)=>a+num(x.share),0);
  const startsIn=Math.max(0,diffM(thisYM,pj.start));const fiYear=pj.fiAt>=0?addM(pj.start,pj.fiAt):null;
@@ -494,6 +538,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   addIn:()=>S.goals.length&&S.events.push({id:uid(),type:'in',name:'Bonus or refund',ym:addM(S.start,3),amt:500,goal:S.goals[S.goals.length-1].id}),
   pdf:()=>{savePdf();return 'skip'},
   autoInv:()=>{S.inv.monthly=''},
+  gateCheck:()=>{S.inv.gate='check';setTimeout(()=>$('iGate').scrollIntoView({block:'nearest'}),0)},
+  gateGo:()=>{S.inv.gate='go';setTimeout(()=>{window.dispatchEvent(new Event('resize'));$('v-invest').scrollIntoView({block:'start'})},0)},
+  gateSave:()=>{location.hash='#save';return 'skip'},
+  chk:()=>{S.inv.chk=S.inv.chk||{};S.inv.chk[id]=!S.inv.chk[id]},
   addAcc:()=>S.inv.accts.push({id:uid(),name:'New account',share:0,limit:0}),
   del:()=>{const k=b.dataset.l;if(k==='accts')S.inv.accts=S.inv.accts.filter(x=>x.id!==id);else{S[k]=S[k].filter(x=>x.id!==id);if(k==='goals')S.events=S.events.filter(x=>x.goal!==id)}},
   up:()=>{const i=S.goals.findIndex(g=>g.id===id);if(i>0)[S.goals[i-1],S.goals[i]]=[S.goals[i],S.goals[i-1]]},
