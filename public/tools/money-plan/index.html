@@ -221,7 +221,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
 <section id="v-budget" class="grid">
   <div>
     <h2>Your budget</h2>
-    <p class="mut small">Add every source of take-home income (after tax) and what you spend <span id="perEach">each month</span>. Mark each expense as a need or a want. Amounts follow the cadence and currency set at the top.</p>
+    <p class="mut small">Add your take-home pay and what you spend <span id="perEach">each month</span>. Mark each expense as a need or a want.</p>
     <h3 id="incHead">Monthly income</h3>
     <div id="incs"></div>
     <div class="inctot"><span>Total income</span><b id="incTot"></b></div>
@@ -237,7 +237,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
 <section id="v-save" class="grid" hidden>
   <div>
     <h2>Savings goals</h2>
-    <p class="mut small">Choose how much of what's left over goes to each goal every month. Leave a contribution on Auto and that goal gets whatever is left, filling from top to bottom. Put debt first, then your chequing buffer, then the rest.</p>
+    <p class="mut small">Split what's left over between your goals. Set an amount, or leave it on Auto to get whatever remains, filled from top to bottom. Tip: debt first, then a cash buffer, then the rest.</p>
     <div id="fromBudget"></div>
     <div><label for="start">Plan starts</label><select id="start" data-k="start"></select></div>
     <h3>Goals</h3>
@@ -245,7 +245,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
     <div id="alloc"></div>
     <div class="acts"><button data-a="addGoal">+ Savings goal</button><button data-a="addDebt">+ Debt to pay off</button><button data-a="efund">Set emergency fund to <span id="efMonths">3</span> months of needs</button></div>
     <h3>One-off spending and windfalls</h3>
-    <p class="mut small">Like booking a trip from your travel fund, or a tax refund or bonus coming in.</p>
+    <p class="mut small">One-off money in or out, like a trip paid from your travel fund or a bonus.</p>
     <div id="evs"></div>
     <div class="acts"><button data-a="addSpend">+ Spending</button><button data-a="addIn">+ Windfall</button></div>
   </div>
@@ -257,7 +257,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
   <div>
     <h2>Investing plan</h2>
     <div id="iReady"></div>
-    <p class="mut small">Starts once your savings goals are complete. Returns are assumptions, not promises; figures are shown in today's money (after inflation).</p>
+    <p class="mut small">Starts when your savings goals are done. Returns are estimates, not promises. Figures are in today's money.</p>
     <div class="two">
       <div><label for="im">Invest per month</label><input id="im" type="number" min="0" step="50" data-k="inv.monthly" placeholder="auto"></div>
       <div><label for="ist">Start investing</label><select id="ist" data-k="inv.start"></select></div>
@@ -273,14 +273,14 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
     <div><label for="country">Account set</label><select id="country"><option value="">Choose a preset…</option><option value="CA">Canada: FHSA, TFSA, RRSP</option><option value="US">United States: 401(k), Roth IRA, brokerage</option><option value="UK">United Kingdom: ISA, pension, LISA</option><option value="GEN">Simple: retirement, brokerage</option></select></div>
     <div id="accs"></div>
     <div class="acts"><button data-a="addAcc">+ Account</button></div>
-    <p class="mut small">Limits shown are yearly contribution limits for 2026; check them each year, and your own available room.</p>
+    <p class="mut small">Add each account's yearly limit, if it has one. Limits change, so check yours each year.</p>
   </div>
   <div class="res panel"><div id="iTop"></div><div class="sl"><div><label for="sRet">Yearly return <output id="oRet"></output></label><input type="range" id="sRet" min="0" max="12" step="0.5" data-k="inv.ret"></div><div><label for="sMon">Invest per month <output id="oMon"></output></label><input type="range" id="sMon" min="0" max="5000" step="25" data-k="inv.monthly"></div><div><label for="sInf">Inflation <output id="oInf"></output></label><input type="range" id="sInf" min="0" max="8" step="0.5" data-k="inv.infl"></div></div><div class="legend"><span class="leg" style="--c:var(--b)">Growth</span><span class="leg" style="--c:color-mix(in srgb,var(--sky) 55%,transparent)">What you put in</span><span class="leg dash" style="--c:var(--gold)">FI target</span></div><div class="fig"><svg id="invChart" role="img" aria-label="Investment growth by year"></svg><div class="tip" hidden></div></div><div id="iBot"></div></div>
 </section>
 </main>
 <footer>
-  <p>Example numbers are filled in to start; replace them with yours. <span id="saveState">Your plan saves in this browser only; nothing is sent anywhere.</span></p>
-  <p>This is a planning tool for education, not financial advice. Check tax rules and contribution room with your bank or a licensed adviser.</p>
+  <p>The example numbers are just a start; replace them with yours. <span id="saveState">Your plan saves in this browser only; nothing is sent anywhere.</span></p>
+  <p>For planning and learning only, not financial advice. Check tax rules and limits with your bank or an adviser.</p>
   <p>Made by <a class="lnk" href="/">Lovely Andeo</a>. <a class="lnk" href="/tools">More tools</a></p>
   <div class="acts"><button data-a="reset">Reset to example</button><button data-a="clear">Start blank</button></div>
 </footer>
@@ -435,7 +435,7 @@ function out(){
  const spendSoon=S.events.filter(e=>{if(e.type!=='spend'||diffM(S.start,e.ym)<0)return false;const g=S.goals.find(x=>x.id===e.goal);const r=sim.rows[diffM(S.start,e.ym)];return g&&g.kind==='save'&&r&&r.bal[g.id]<num(g.target)-0.5});
  const P=per(),W=pw(),pInc=inc/P,pCap=cap/P;const pct=x=>Math.round(x*100);
  $('incTot').textContent=fmt(perInc());$('incHint').textContent=(S.incomes.length>1?`${S.incomes.length} sources. `:'')+(S.income.freq==='month'?'':`About ${fmt(inc)} a month.`)+' This total feeds your budget.';
- $('fromBudget').innerHTML=`<div class="fromb"><span>Left over from your budget ${W[1]}</span><b class="${cap>0?'':'neg'}">${fmt(pCap)}</b><a href="#budget">Edit budget</a></div><p class="mut small">${cap>0?(P===1?'':`That is about ${fmt(cap)} a month, which is how the goals below are planned. `)+'Split it across the goals below. Anything not given to a goal builds up as extra savings and carries into investing.':'Your budget leaves nothing to save. Lower some expenses on the Budget tab.'}</p>`;
+ $('fromBudget').innerHTML=`<div class="fromb"><span>Left over from your budget ${W[1]}</span><b class="${cap>0?'':'neg'}">${fmt(pCap)}</b><a href="#budget">Edit budget</a></div><p class="mut small">${cap>0?(P===1?'':`About ${fmt(cap)} a month. `)+'Anything not given to a goal is kept as extra savings and moves into investing.':'Nothing is left to save. Lower some expenses on the Budget tab.'}</p>`;
  {const fixedG=S.goals.filter(g=>num(g.cap)>0),assigned=fixedG.reduce((a,g)=>a+num(g.cap),0),rest=pCap-assigned,autoG=S.goals.filter(g=>!(num(g.cap)>0));
   const pctA=pCap>0?Math.min(100,assigned/pCap*100):0;
   $('alloc').innerHTML=cap<=0?'':`<div class="alloc"><div class="alr"><span>Contributions</span><b class="${assigned>pCap+0.5?'neg':''}">${fmt(assigned)} <span class="mut">of ${fmt(pCap)} ${W[2]}</span></b></div><div class="albar"><i style="width:${pctA}%"></i></div><p class="small mut" style="margin:6px 0 0">${assigned>pCap+0.5?`<span class="neg">Your contributions add up to more than you have left over. Lower one of them by ${fmt(assigned-pCap)}.</span>`:rest<0.5?'Every dollar left over is assigned to a goal.':autoG.length?`${fmt(rest)} ${W[2]} goes to goals on Auto (${autoG.map(g=>esc(g.name)).join(', ')}), in order.`:`${fmt(rest)} ${W[2]} is not assigned and builds up as extra savings.`} When a goal is full, its contribution moves to goals on Auto, or to extra savings.</p></div>`;}
@@ -460,10 +460,10 @@ function out(){
  const debtYM=sim.debtFree>=0?addM(S.start,sim.debtFree):null,hasDebt=S.goals.some(g=>g.kind==='debt'&&num(g.bal)>0);
  $('sTop').innerHTML=fullNow?`<div class="mut small">Savings goals</div><div class="big">Complete</div><p class="small">Every goal is full: ${fmt(have)} saved of ${fmt(tgt)}.${spendSoon.length?(()=>{const e=spendSoon[0],g=S.goals.find(x=>x.id===e.goal)||{},cs=pj.cuts,tot=cs.reduce((a,x)=>a+x.cut,0),parts=cs.length<=3?cs.map(x=>`${fmt(x.cut)} in ${mLabel(x.ym)}`).join(' and '):`${fmt(tot)} from ${mLabel(cs[0].ym)} to ${mLabel(cs[cs.length-1].ym)}`;return ` <span class="note" style="display:block">Heads up: ${esc(e.name)} (${mLabel(e.ym)}) takes ${esc(g.name||'a goal')} ${fmt(tot)} below its target. The top-up comes out of your investing: ${parts}.</span>`})():''} You're ready for the next step: put your ${fmt(sim.save)} a month to work.</p><div class="gacts" style="margin:4px 0 8px"><button class="pdfb" data-a="startInv">Start investing</button></div>`:`<div class="mut small">${doneYM?'All savings goals complete in':'Savings goals'}</div><div class="big ${doneYM?'':'neg'}">${doneYM?mLabel(doneYM):'Not reached'}</div>
  <p class="small">${sim.save<=0?'There is nothing left to save each month. Adjust your budget first.':`${fmt(have)} saved of ${fmt(tgt)} today${hasDebt?`; ${debtYM?'debt-free by <b>'+mLabel(debtYM)+'</b>':'debt not paid off yet'}`:''}. You put ${fmt(sim.save)} a month toward these goals.`}</p>
- ${shortfalls.length?`<p class="note warn">Not enough saved for: ${esc(shortfalls.slice(0,3).join(', '))}. Raise that goal's monthly cap or move it up the list.</p>`:''}`;
+ ${shortfalls.length?`<p class="note warn">Not enough saved for: ${esc(shortfalls.slice(0,3).join(', '))}. Give that goal more or move it up the list.</p>`:''}`;
  $('sLeg').innerHTML=saveGoals.map(g=>`<button class="leg${hlG&&hlG!==g.id?' off':''}" data-g="${g.id}" style="--c:${gcol[g.id]}" aria-pressed="${hlG===g.id}">${esc(g.name)}</button>`).join('')+(sim.extra>0.5?`<button class="leg${hlG&&hlG!=='extra'?' off':''}" data-g="extra" style="--c:${tint(45,'gold')}">Extra</button>`:'')+`<span class="leg dash" style="--c:var(--ink)">Total target</span>`;
  $('sBot').innerHTML=`<p class="mut small" style="margin-top:-4px">Hover the chart for each month; click a goal above to pick it out.</p><div class="scroll"><table><thead><tr><th>Month</th>${S.goals.map(g=>`<th>${esc(g.name)}</th>`).join('')}<th>Total saved</th>${sim.extra>0.5?'<th>Extra</th>':''}</tr></thead><tbody>${sim.rows.map((r,i)=>`<tr${i===sim.done?' class="done"':''}><td>${mLabel(r.ym,true)}</td>${S.goals.map(g=>`<td title="Put in ${fmt(r.give[g.id])}"${g.kind==='debt'&&r.bal[g.id]>0.5?' class="neg"':''}>${g.kind==='debt'?(r.bal[g.id]>0.5?fmt(-r.bal[g.id]):'Paid'):fmt(r.bal[g.id])}</td>`).join('')}<td><b>${fmt(saveGoals.reduce((a,g)=>a+r.bal[g.id],0)+r.extra)}</b></td>${sim.extra>0.5?`<td>${r.extra>0.5?fmt(r.extra):'–'}</td>`:''}</tr>`).join('')}</tbody></table></div>
- <p class="mut small">End-of-month balances. Hover a figure to see what went in that month. Extra is money left after every goal is full; it carries into investing.</p>`;
+ <p class="mut small">Balances at the end of each month. Hover a figure to see what went in. Extra is what's left once every goal is full; it moves into investing.</p>`;
  const rows=[{ym:addM(S.start,-1),bal:Object.fromEntries(S.goals.map(g=>[g.id,num(g.bal)])),extra:0},...sim.rows];
  const sC=$('saveChart');
  chart('saveChart',(Wd,H)=>{const L=Wd<520?46:60,R=14,T=28,B=26,iw=Wd-L-R,ih=H-T-B,n=rows.length;
@@ -487,18 +487,18 @@ function out(){
   const goalsNow=saveG.length>0&&saveG.every(g=>num(g.bal)>=num(g.target)-0.5)&&debtG.every(g=>num(g.bal)<=0.5);
   const debtNow=debtG.every(g=>num(g.bal)<=0.5);
   const items=[
-   {ok:goalsNow,auto:1,rec:1,t:'Savings goals reached',d:goalsNow?'Every goal in your plan is full.':doneYM?`Your plan reaches them around ${mLabel(doneYM)}.`:'Your goals are not reached at this pace yet.'},
-   {ok:debtNow,auto:1,t:'Debt-free',d:debtNow?(debtG.length?'Your debts in this plan are paid off.':'No debt in your plan.'):`You still owe ${fmt(debtG.reduce((a,g)=>a+num(g.bal),0))}. Paying it off is usually a better return than investing.`},
-   {ok:!!I.chk.time,k:'time',t:"I won't need this money for at least 5 years",d:'Money for nearer plans is safer in savings.'},
-   {ok:!!I.chk.risk,k:'risk',t:'I understand investments can go down as well as up',d:'Markets rise and fall; staying invested through the dips matters.'},
+   {ok:goalsNow,auto:1,rec:1,t:'Savings goals reached',d:goalsNow?'Every goal in your plan is full.':doneYM?`Your plan reaches them around ${mLabel(doneYM)}.`:'Not reached at this pace yet.'},
+   {ok:debtNow,auto:1,t:'Debt-free',d:debtNow?(debtG.length?'Your debts in this plan are paid off.':'No debt in your plan.'):`You still owe ${fmt(debtG.reduce((a,g)=>a+num(g.bal),0))}. Paying it off usually beats investing.`},
+   {ok:!!I.chk.time,k:'time',t:"I won't need this money for at least 5 years",d:'Money you need sooner is safer in savings.'},
+   {ok:!!I.chk.risk,k:'risk',t:'I understand investments can go down as well as up',d:'Prices go up and down. It pays to stay invested through the dips.'},
   ];
   const nOk=items.filter(x=>x.ok).length,all=nOk===items.length;
   const li=x=>{const inner=`<span class="bx">${x.ok?'✓':''}</span><span><b>${x.t}${x.rec?'<span class="rec">Recommended</span>':''}</b><small>${x.d}</small></span>`;return x.auto?`<li class="ck auto${x.ok?' ok':''}">${inner}</li>`:`<li><button type="button" class="ck${x.ok?' ok':''}" role="checkbox" aria-checked="${x.ok}" data-a="chk" data-id="${x.k}">${inner}</button></li>`};
   $('v-invest').classList.toggle('locked',gate!=='go');
-  $('iGate').innerHTML=gate==='ask'?`<div class="panel"><h2>Before you invest</h2><p class="mut">Investing works best once your safety net is in place. Take a one-minute check to see if now is the right time.</p><div class="gacts"><button class="bigb" data-a="gateCheck">Are you ready to invest?</button></div></div>`
-   :`<div class="panel"><h2>Are you ready to invest?</h2><p class="mut small">The first two update on their own from your plan. Tick the last two yourself.</p><ul class="cklist">${items.map(li).join('')}</ul>
+  $('iGate').innerHTML=gate==='ask'?`<div class="panel"><h2>Before you invest</h2><p class="mut">Build your safety net before you invest. This quick check tells you if you're ready.</p><div class="gacts"><button class="bigb" data-a="gateCheck">Are you ready to invest?</button></div></div>`
+   :`<div class="panel"><h2>Are you ready to invest?</h2><p class="mut small">The first two fill in from your plan. Tick the other two yourself.</p><ul class="cklist">${items.map(li).join('')}</ul>
    ${all?`<div class="gacts"><button class="bigb" data-a="gateGo">Start investing</button></div>`
-   :`<p class="note">${goalsNow?'A few boxes are still open.':`We recommend reaching your savings goals first${doneYM?` (around ${mLabel(doneYM)})`:''}. Your plan starts investing once they are done.`}</p><div class="gacts"><button class="bigb" data-a="gateSave">Go to savings</button><button class="ghost" data-a="gateGo">Invest anyway</button></div>`}</div>`;
+   :`<p class="note">${goalsNow?'Some boxes are still unticked.':`Finish your savings goals first${doneYM?` (around ${mLabel(doneYM)})`:''}. Your plan starts investing after that.`}</p><div class="gacts"><button class="bigb" data-a="gateSave">Go to savings</button><button class="ghost" data-a="gateGo">Invest anyway</button></div>`}</div>`;
   $('iReady').innerHTML=gate==='go'?`<div class="ready"><span class="mut">Readiness check: <b style="color:var(--ink)">${nOk} of ${items.length}</b> done</span><button data-a="gateCheck">Review checklist</button></div>`:'';
  }
  // ---- invest
@@ -506,7 +506,7 @@ function out(){
  const startsIn=Math.max(0,diffM(thisYM,pj.start));const fiYear=pj.fiAt>=0?addM(pj.start,pj.fiAt):null;
  const at=y=>pj.pts.find(p=>p.y===y);const auto=I.monthly===''||I.monthly==null;
  $('iTop').innerHTML=`<div class="mut small">${fiYear?'Financial independence reached around':'Invested after '+pj.years+' years'}</div><div class="big">${fiYear?mLabel(fiYear).split(' ')[1]:short(endPt.bal)}</div>
- <p class="small">${fiYear?`About ${Math.round(pj.fiAt/12)} years after you start, your investments reach <b>${fmt(pj.fi)}</b>: enough to cover ${fmt(pj.spend)} a year at a ${num(I.wr)}% withdrawal rate.`:`Your target of ${fmt(pj.fi)} (${fmt(pj.spend)} a year at ${num(I.wr)}%) is not reached in ${pj.years} years at these settings.`} Starting ${mLabel(pj.start)}${startsIn?`, ${startsIn} months from now`:''}, with ${fmt(pj.monthly)} a month${auto?' (all of what you save)':` <button class="x lnk" style="min-width:0;min-height:0;font-size:14px" data-a="autoInv">use all savings</button>`}${pj.carry>0.5?` and ${fmt(pj.carry)} of extra savings to begin with`:''}.</p>${pj.cuts.length?`<p class="note">To top your savings back up after planned spending, you invest less ${pj.cuts.length===1?`in ${mLabel(pj.cuts[0].ym)} (${fmt(pj.cuts[0].cut)} less)`:`from ${mLabel(pj.cuts[0].ym)} to ${mLabel(pj.cuts[pj.cuts.length-1].ym)} (${fmt(pj.cuts.reduce((a,x)=>a+x.cut,0))} less in total)`}.</p>`:''}<p class="note">Adjusted for ${num(I.infl)}% inflation: amounts are in today's money. After ${pj.years} years, ${short(endPt.bal)} in today's money is about <b>${short(endPt.nom)}</b> in future dollars.</p>`;
+ <p class="small">${fiYear?`About ${Math.round(pj.fiAt/12)} years after you start, your investments reach <b>${fmt(pj.fi)}</b>: enough to cover ${fmt(pj.spend)} a year at a ${num(I.wr)}% withdrawal rate.`:`Your target of ${fmt(pj.fi)} (${fmt(pj.spend)} a year at ${num(I.wr)}%) is not reached in ${pj.years} years at these settings.`} Starting ${mLabel(pj.start)}${startsIn?`, ${startsIn} months from now`:''}, with ${fmt(pj.monthly)} a month${auto?' (all of what you save)':` <button class="x lnk" style="min-width:0;min-height:0;font-size:14px" data-a="autoInv">use all savings</button>`}${pj.carry>0.5?` and ${fmt(pj.carry)} of extra savings to begin with`:''}.</p>${pj.cuts.length?`<p class="note">To refill your savings after planned spending, you invest less ${pj.cuts.length===1?`in ${mLabel(pj.cuts[0].ym)} (${fmt(pj.cuts[0].cut)} less)`:`from ${mLabel(pj.cuts[0].ym)} to ${mLabel(pj.cuts[pj.cuts.length-1].ym)} (${fmt(pj.cuts.reduce((a,x)=>a+x.cut,0))} less in total)`}.</p>`:''}<p class="note">Adjusted for ${num(I.infl)}% inflation: amounts are in today's money. After ${pj.years} years, ${short(endPt.bal)} in today's money is about <b>${short(endPt.nom)}</b> in future dollars.</p>`;
  const sR=$('sRet'),sM=$('sMon'),sI=$('sInf');if(document.activeElement!==sI)sI.value=num(I.infl);sI.style.setProperty('--p',num(I.infl)/8*100+'%');$('oInf').textContent=num(I.infl)+'%';const mMax=Math.max(1000,Math.ceil(Math.max(cap,pj.monthly,0)*2/250)*250);sM.max=mMax;
  if(document.activeElement!==sR)sR.value=num(I.ret);if(document.activeElement!==sM)sM.value=pj.monthly;
  sR.style.setProperty('--p',num(I.ret)/12*100+'%');sM.style.setProperty('--p',Math.min(100,pj.monthly/mMax*100)+'%');
@@ -515,7 +515,7 @@ function out(){
  <h3>This year by account</h3>
  <div class="scroll"><table><thead><tr><th>Account</th><th>Per month</th><th>Per year</th><th>Limit</th></tr></thead><tbody>${I.accts.map(a=>{const m=pj.monthly*num(a.share)/100,yr=m*12,over=num(a.limit)>0&&yr>num(a.limit);return `<tr><td>${esc(a.name)}</td><td>${fmt(m)}</td><td class="${over?'neg':''}">${fmt(yr)}</td><td>${num(a.limit)?fmt(num(a.limit)):'–'}</td></tr>`}).join('')}</tbody></table></div>
  ${Math.round(sh)!==100?`<p class="note warn">Account shares add up to ${Math.round(sh)}%, not 100%.</p>`:''}${I.accts.some(a=>num(a.limit)>0&&pj.monthly*num(a.share)/100*12>num(a.limit))?'<p class="note warn">An account in red goes over its yearly limit. Move some of its share to another account.</p>':''}
- <p class="mut small">Assumes a steady ${num(I.ret)}% return and ${num(I.infl)}% inflation. Worth today and the chart are in today's money (what it would buy now); Future $ is the number you would see on your statement. Real markets rise and fall. Taxes and fees not included.</p>`;
+ <p class="mut small">Assumes a steady ${num(I.ret)}% return and ${num(I.infl)}% inflation. Worth today shows what the money would buy now; Future $ is what your statement would show. Real markets go up and down. Taxes and fees are not included.</p>`;
  const iC=$('invChart');const y0=+pj.start.slice(0,4);
  chart('invChart',(Wd,H)=>{const L=Wd<520?46:60,R=14,T=24,B=26,iw=Wd-L-R,ih=H-T-B,Pt=pj.pts,n=Pt.length;
   const mxv=Math.max(Pt[n-1].bal,Math.min(pj.fi,Pt[n-1].bal*1.6),1);const tk=ticks(mxv,4),top=tk[tk.length-1];
