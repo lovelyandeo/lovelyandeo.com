@@ -55,6 +55,9 @@ export default function RootLayout({
               "(function(){try{var t=localStorage.getItem('la-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';var r=document.documentElement;if(t==='dark')r.classList.add('dark');r.style.colorScheme=t}catch(e){}})()",
           }}
         />
+        {/* Vercel Web Analytics: page views only, no cookies */}
+        <script dangerouslySetInnerHTML={{ __html: "window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};" }} />
+        <script defer src="/_vercel/insights/script.js" />
       </head>
       <body className="font-crimson antialiased">{children}</body>
     </html>
