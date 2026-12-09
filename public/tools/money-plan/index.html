@@ -274,6 +274,16 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .tmm th:first-child,.tmm td:first-child{position:sticky;left:0;z-index:1;background:var(--card);text-align:left;box-shadow:inset -1px 0 0 var(--rule)}
 .tmm tr.done td:first-child{background:linear-gradient(color-mix(in srgb,var(--b) 8%,transparent),color-mix(in srgb,var(--b) 8%,transparent)),var(--card)}
 @media(max-width:600px){nav{grid-template-columns:repeat(4,minmax(0,1fr))}nav a{padding:8px 4px}nav a i{display:none}.tsum{gap:6px}.tsum div{padding:8px}.tsum b{font-size:17px}.bvr{grid-template-columns:minmax(5em,7em) minmax(0,1fr) auto;font-size:13px;gap:8px}.txl li{grid-template-columns:3.6em minmax(0,1fr) auto 36px;gap:6px}}
+
+/* phones: smaller icons and icon buttons */
+@media(max-width:600px){
+ button.x,#exps button.x,#incs button.x{min-width:32px;height:34px;min-height:0;font-size:18px}.pen svg{width:15px;height:15px}
+ .tnav button.x{min-width:36px;height:36px}
+ .helpfab{min-height:36px;padding:6px 13px;font-size:13px;right:10px;bottom:10px}.helpp{bottom:54px}
+ .ghost,.more{min-height:34px;padding:5px 14px;font-size:14px}
+ .rmenu>button{min-height:38px}
+ .ipop button.x,.helpp button.x{min-width:32px;height:32px}
+}
 </style>
 
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=JetBrains+Mono&display=swap" rel="stylesheet">
