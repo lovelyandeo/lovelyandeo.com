@@ -675,7 +675,7 @@ function out0(){
     ${lg.map(g=>row(esc(g.kind==='debt'?'Paid on '+g.name:g.name),m=>`<td>${cell((S.slog||[]).filter(e=>pOf(slD(e))===m&&e.goal===g.id).reduce((a,e)=>a+num(e.amt),0))}</td>`)).join('')}
     ${row('<b>Total saved</b>',m=>`<td>${cell(slogSumP(m),1)}</td>`,'done')}
     ${row('Unallocated',m=>{const v=leftP(m).v-slogSumP(m);return `<td>${m===c||Math.abs(v)<0.5?'–':`<span class="${v>0.5?'neg':''}">${fmt(v)}</span>`}</td>`})}
-   </tbody></table></div><p class="mut small">Left over to save is your pay minus what you spent in Track (or your budget's plan when nothing is tracked). Unallocated is left-over money that wasn't put into any goal.</p>`}}
+   </tbody></table></div><p class="mut small">Your budget plans <b>${fmt(Math.max(0,capacity()/per()))} ${pw()[2]}</b> to save. Left over to save starts from that: if you spend less than your budget in Track, the difference is added; if you spend more, it's taken off. That's why it changes from one ${pNoun()} to the next. ${pNounC()}s with nothing tracked use the planned amount. Unallocated is left-over money that wasn't put into any goal.</p>`}}
  const rows=[{ym:addM(S.start,-1),bal:Object.fromEntries(S.goals.map(g=>[g.id,num(g.bal)])),extra:0},...tRows];
  const sC=$('saveChart');
  chart('saveChart',(Wd,H)=>{const L=Wd<520?46:60,R=14,T=28,B=26,iw=Wd-L-R,ih=H-T-B,n=rows.length;
