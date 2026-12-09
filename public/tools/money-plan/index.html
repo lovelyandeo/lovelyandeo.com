@@ -178,7 +178,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .txform{padding:14px;border:1px solid var(--rule);border-radius:14px;background:var(--card);margin:10px 0 6px}
 .txform .acts{margin-top:10px}
-.sllm{display:flex;justify-content:space-between;gap:8px;margin:14px 0 2px;font-size:15px}.sllm span{color:var(--mut)}.txl.sl li{grid-template-columns:minmax(0,1fr) auto 40px}
+.sllm{display:flex;justify-content:space-between;gap:8px;margin:14px 0 2px;font-size:15px}.sllm span{color:var(--mut)}.txl.slg li{grid-template-columns:minmax(0,1fr) auto 40px}
 .txl{list-style:none;margin:0;padding:0}.txl li{display:grid;grid-template-columns:4.4em minmax(0,1fr) auto 40px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
 .txc{display:flex;flex-direction:column;min-width:0}.txc b,.txc small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txc b{font-weight:600}.txc small{color:var(--mut);font-size:13px}
 .txd{font-size:13px;color:var(--mut)}.txa{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.txa.pos{color:var(--b)}
@@ -473,7 +473,7 @@ function renderSlog(){
  const m=$('slM'),g=$('slG'),pm=m.value||thisYM,pg=g.value;m.innerHTML=Array.from({length:13},(_,i)=>addM(thisYM,-i)).map(ym=>opt(ym,mLabel(ym),pm)).join('');
  g.innerHTML=S.goals.map(x=>opt(x.id,x.kind==='debt'?'Pay down '+x.name:x.name,pg)).join('');
  const ms=[...new Set((S.slog||[]).map(e=>e.ym))].sort().reverse().slice(0,6);
- $('slList').innerHTML=ms.length?ms.map(ym=>{const l=S.slog.filter(e=>e.ym===ym);return `<div class="sllm"><b>${mLabel(ym)}</b><span>${fmt(slogSum(ym))} saved</span></div><ul class="txl sl">${l.map(e=>{const go=S.goals.find(x=>x.id===e.goal);return `<li><span class="txc"><b>${esc(go?go.name:'Removed goal')}</b>${e.src?`<small>${esc(e.src)}</small>`:''}</span><span class="txa${e.amt>=0?' pos':''}">${e.amt>=0?'+':'−'}${fmt(Math.abs(num(e.amt)),2)}</span><button class="x" aria-label="Delete this entry" title="Delete" data-a="delSlog" data-id="${e.id}">×</button></li>`}).join('')}</ul>`}).join(''):'<p class="mut small">Nothing logged yet.</p>'}
+ $('slList').innerHTML=ms.length?ms.map(ym=>{const l=S.slog.filter(e=>e.ym===ym);return `<div class="sllm"><b>${mLabel(ym)}</b><span>${fmt(slogSum(ym))} saved</span></div><ul class="txl slg">${l.map(e=>{const go=S.goals.find(x=>x.id===e.goal);return `<li><span class="txc"><b>${esc(go?go.name:'Removed goal')}</b>${e.src?`<small>${esc(e.src)}</small>`:''}</span><span class="txa${e.amt>=0?' pos':''}">${e.amt>=0?'+':'−'}${fmt(Math.abs(num(e.amt)),2)}</span><button class="x" aria-label="Delete this entry" title="Delete" data-a="delSlog" data-id="${e.id}">×</button></li>`}).join('')}</ul>`}).join(''):'<p class="mut small">Nothing logged yet.</p>'}
 function monthOpts(from,n,sel,blankL){let h=blankL?opt('',blankL,sel):'';for(let i=0;i<n;i++){const ym=addM(from,i);h+=opt(ym,mLabel(ym),sel)}return h}
 function inputs(){
  $('freq').value=S.income.freq;
@@ -592,8 +592,8 @@ function out0(){
     ${row('Left over to save',m=>`<td>${fmt(lo(m))}</td>`)}
     ${lg.map(g=>row(esc(g.kind==='debt'?'Paid on '+g.name:g.name),m=>`<td>${cell((S.slog||[]).filter(e=>e.ym===m&&e.goal===g.id).reduce((a,e)=>a+num(e.amt),0))}</td>`)).join('')}
     ${row('<b>Total saved</b>',m=>`<td>${cell(slogSum(m),1)}</td>`,'done')}
-    ${row('Not saved',m=>{const v=lo(m)-slogSum(m);return `<td>${m===thisYM||Math.abs(v)<0.5?'–':`<span class="${v>0.5?'neg':''}">${fmt(v)}</span>`}</td>`})}
-   </tbody></table></div><p class="mut small">Left over to save is your income minus what you spent in Track (or your budget's plan when a month has nothing tracked). Not saved is left over money that didn't go into a goal.</p>`}}
+    ${row('Unallocated',m=>{const v=lo(m)-slogSum(m);return `<td>${m===thisYM||Math.abs(v)<0.5?'–':`<span class="${v>0.5?'neg':''}">${fmt(v)}</span>`}</td>`})}
+   </tbody></table></div><p class="mut small">Left over to save is your income minus what you spent in Track (or your budget's plan when a month has nothing tracked). Unallocated is left-over money that wasn't put into any goal.</p>`}}
  const rows=[{ym:addM(S.start,-1),bal:Object.fromEntries(S.goals.map(g=>[g.id,num(g.bal)])),extra:0},...tRows];
  const sC=$('saveChart');
  chart('saveChart',(Wd,H)=>{const L=Wd<520?46:60,R=14,T=28,B=26,iw=Wd-L-R,ih=H-T-B,n=rows.length;
