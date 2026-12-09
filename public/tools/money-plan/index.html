@@ -11,6 +11,12 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lovelyandeo.com/tools/money-plan">
 <meta name="theme-color" content="#f6f1ea">
+<link rel="manifest" href="/tools/money-plan/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/tools/money-plan/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Money Plan">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -281,7 +287,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
     <div id="evs"></div>
     <div class="acts"><button data-a="addSpend">+ Spending</button><button data-a="addIn">+ Windfall</button></div>
   </div>
-  <div class="res panel"><div class="needbox" id="nb-save"></div><div id="sTop"></div><div class="legend" id="sLeg"></div><div class="fig"><svg id="saveChart" role="img" aria-label="Savings balances by month"></svg><div class="tip" hidden></div></div><div id="sBot"></div><div id="sProg"></div></div>
+  <div class="res panel"><div id="bkS"></div><div class="needbox" id="nb-save"></div><div id="sTop"></div><div class="legend" id="sLeg"></div><div class="fig"><svg id="saveChart" role="img" aria-label="Savings balances by month"></svg><div class="tip" hidden></div></div><div id="sBot"></div><div id="sProg"></div></div>
 </section>
 
 <section id="v-invest" class="grid" hidden>
@@ -325,12 +331,13 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
     </div>
     <h3 id="txListH">This month</h3>
     <div id="txList"></div>
-    <h3>Your data</h3>
-    <p class="mut small">Your transactions live only in this browser. Download a backup now and then; you can restore it here or on another device.</p>
+    <h3 id="yourData">Your data</h3>
+    <p class="mut small">Everything you enter stays in this browser. A backup is one file with your whole record: budget, transactions, savings goals and log, and investing plan. Restore it here or on another device.</p>
+    <div id="instTip"></div>
     <div class="acts"><button data-a="backup">Download backup</button><button data-a="restore">Restore backup</button><button data-a="txCsv">Export to spreadsheet</button></div>
     <input type="file" id="restoreF" accept=".json,application/json" hidden>
   </div>
-  <div class="res panel"><div id="tTop"></div><div id="tFig"><div class="fig"><svg id="trackChart" role="img" aria-label="Money in and out by month"></svg><div class="tip" hidden></div></div><div class="tleg"><span><i style="--c:var(--b)"></i>Received</span><span><i style="--c:var(--coral)"></i>Spent</span><span><i style="--c:var(--ink);height:2px;vertical-align:3px"></i>Budget</span></div></div><div id="tBot"></div></div>
+  <div class="res panel"><div id="bkT"></div><div id="tTop"></div><div id="tFig"><div class="fig"><svg id="trackChart" role="img" aria-label="Money in and out by month"></svg><div class="tip" hidden></div></div><div class="tleg"><span><i style="--c:var(--b)"></i>Received</span><span><i style="--c:var(--coral)"></i>Spent</span><span><i style="--c:var(--ink);height:2px;vertical-align:3px"></i>Budget</span></div></div><div id="tBot"></div></div>
 </section>
 </main>
 <footer>
@@ -364,7 +371,7 @@ const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
 function example(){
  const s=thisYM;
  const g=[{id:uid(),name:'Emergency fund',kind:'save',bal:3500,target:6000,cap:0},{id:uid(),name:'Vacation',kind:'save',bal:950,target:2000,cap:0}];
- const slog=[[-3,0,1200],[-3,1,300],[-2,0,1000],[-2,1,300],[-1,0,1300],[-1,1,350]].map(([m,k,amt])=>({id:uid(),ym:addM(s,m),goal:g[k].id,amt}));
+ const slog=[[-3,0,1200],[-3,1,300],[-2,0,1000],[-2,1,300],[-1,0,1300],[-1,1,350]].map(([m,k,amt])=>({id:uid(),ym:addM(s,m),goal:g[k].id,amt,ex:1}));
  return {v:1,expPer:true,capPer:true,saved:0,cur:'CAD',income:{amt:0,freq:'month'},incomes:[{id:uid(),name:'Salary',amt:3500}],
   expenses:[['Rent',1200,'need'],['Groceries',400,'need'],['Transit',100,'need'],['Phone',60,'need'],['Eating out',150,'want'],['Subscriptions',30,'want']].map(([name,amt,type])=>({id:uid(),name,amt,type})),
   start:s,goals:g,slog,
@@ -543,7 +550,7 @@ function reqCheck(){
  box('nb-invest',[...m.budget.length?[{id:'',t:'Finish your budget first'}]:[],...m.save.length?[{id:'',t:'Finish your savings goals first'}]:[]],'Your investing plan needs these first:');
  return m.budget.length+m.save.length;
 }
-function out(){if(dateMode()&&/^\d{4}-\d{2}-\d{2}$/.test(S.startDay||''))S.start=S.startDay.slice(0,7);out0();reqCheck();outT()}
+function out(){if(dateMode()&&/^\d{4}-\d{2}-\d{2}$/.test(S.startDay||''))S.start=S.startDay.slice(0,7);out0();reqCheck();outT();bkCheck()}
 function out0(){
  const inc=monthlyInc(),need=totExp('need'),want=totExp('want'),cap=inc-need-want,rate=inc>0?cap/inc:0;
  const SP=slogPace(),sim=simulate(SP?SP.pace:null),pj=project(sim);
@@ -680,6 +687,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  const acts={
   addInc:()=>S.incomes.push({id:uid(),name:'Other income',amt:0}),
   addExp:()=>S.expenses.push({id:uid(),name:'New expense',amt:0,type:'want'}),
+  bkLater:()=>{try{localStorage.setItem('bsi-backup-snooze',String(Date.now()+7*864e5))}catch(e){}},
   addSlog:()=>{const a=num($('slA').value),g=S.goals.find(x=>x.id===$('slG').value);if(!(a>0)||!g){pdfMsg('Enter an amount first.');$('slA').focus();return}const v=$('slT').value==='out'?-a:a;
    S.slog=S.slog||[];S.slog.push({id:uid(),ym:$('slM').value||thisYM,goal:g.id,amt:Math.round(v*100)/100});g.bal=Math.round((num(g.bal)+(g.kind==='debt'?-v:v))*100)/100;if(g.kind==='debt'&&g.bal<0)g.bal=0;$('slA').value='';pdfMsg(`Logged. ${g.name} is now ${fmt(num(g.bal))}.`)},
   delSlog:()=>{const e=(S.slog||[]).find(x=>x.id===id);if(!e)return;const g=S.goals.find(x=>x.id===e.goal);if(g){g.bal=Math.round((num(g.bal)-(g.kind==='debt'?-e.amt:e.amt))*100)/100;if(g.bal<0)g.bal=0}S.slog=S.slog.filter(x=>x.id!==id)},
@@ -702,7 +710,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   delTx:()=>{T.tx=T.tx.filter(t=>t.id!==id);if(!T.tx.length){T={tx:[],noEx:true}}persistT();out();return 'skip'},
   tPrev:()=>{tMonth=addM(tMonth,-1);out();return 'skip'},
   tNext:()=>{tMonth=addM(tMonth,1);out();return 'skip'},
-  backup:()=>{saveFile(`money-plan-backup-${todayISO()}.json`,new Blob([JSON.stringify({app:'money-plan',v:1,saved:new Date().toISOString(),plan:S,track:T})],{type:'application/json'}));return 'skip'},
+  backup:()=>{try{localStorage.setItem('bsi-backup-at',String(Date.now()));localStorage.removeItem('bsi-backup-snooze')}catch(e){}setTimeout(out,50);saveFile(`money-plan-backup-${todayISO()}.json`,new Blob([JSON.stringify({app:'money-plan',v:1,saved:new Date().toISOString(),plan:S,track:T})],{type:'application/json'}));return 'skip'},
   restore:()=>{$('restoreF').click();return 'skip'},
   txCsv:()=>{if(!T.tx.length){pdfMsg('No transactions to export yet.');return 'skip'}const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
    const rows=[['Date','Type','Category','Amount','Note'],...[...T.tx].sort((a,b)=>a.d.localeCompare(b.d)).map(t=>[t.d,t.type==='in'?'Received':'Spent',catName(t),(t.type==='in'?1:-1)*num(t.amt),t.note||''])];
@@ -831,6 +839,15 @@ function coach(ym,list,spent,budTot,bud){
   return `<div class="note"><b>Nice work: you stayed ${fmt(u)} under budget in ${mon}.</b> That means you could save ${fmt(can)}, ${fmt(u)} more than planned. Move the extra into a goal so it fills sooner.${goals.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><select id="mvG" style="flex:1 1 160px;min-height:40px">${goals.map(g=>opt(g.id,g.kind==='debt'?'Pay down '+g.name:g.name,'')).join('')}</select><button class="pdfb" data-a="moveExtra" data-id="${ym}" style="min-height:40px">Add ${fmt(u)} to this goal</button></div>`:''}</div>`}
  const o=-u,why=top?` Most of it ${past?'was':'is'} ${esc(top.name)} (${fmt(top.a-top.b)} over).`:'';
  return `<div class="note warn"><b>${fmt(o)} over budget${past?` in ${mon}`:' this month'}.</b> That ${past?'left':'leaves'} only ${fmt(can)} to save instead of ${fmt(plan)}.${why} ${past?`Try to keep ${top&&top.b>0?esc(top.name):'spending'} within budget this month.`:`Cutting back for the rest of ${mon} protects your savings.`}</div>`}
+function bkCheck(){
+ const real=(!T.ex&&T.tx.length>0)||(S.slog||[]).some(e=>!e.ex),ls=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},set=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
+ let html='';
+ if(real){const nowT=Date.now(),D=864e5;if(!ls('bsi-first-at'))set('bsi-first-at',nowT);
+  const last=ls('bsi-backup-at'),first=ls('bsi-first-at')||nowT,snz=ls('bsi-backup-snooze');
+  const due=last?nowT-last>30*D:nowT-first>7*D;
+  if(due&&nowT>snz){const days=Math.floor((nowT-last)/D);
+   html=`<div class="note warn bkn" style="margin:0 0 14px"><b>${last?`Your last backup was ${days} days ago.`:"You haven't backed up your record yet."}</b> Your record lives only in this browser. Clearing your browsing data, or not opening this page for a while in Safari, can erase it. <span class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="pdfb" data-a="backup" style="min-height:40px">Download backup</button><button class="ghost" data-a="bkLater" style="min-height:40px">Remind me next week</button></span></div>`}}
+ ['bkT','bkS'].forEach(id=>{const el=$(id);if(el)el.innerHTML=html})}
 function outT(){
  const P=per(),ym=tMonth,list=txIn(ym).sort((a,b)=>b.d.localeCompare(a.d));
  const spent=sumT(list,'out'),recv=sumT(list,'in'),net=recv-spent,budTot=totExp();
@@ -889,6 +906,18 @@ inputs();route();
  b.addEventListener('click',function(){var n=cur()==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('la-theme',n)}catch(e){}paint();window.dispatchEvent(new Event('resize'))});
  paint();
 })();
+</script>
+<script>
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/tools/money-plan-sw.js').catch(()=>{}));
+(function(){var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,android=/Android/.test(navigator.userAgent),ios=!android&&(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)),ev=null;
+ function show(){var el=document.getElementById('instTip');if(!el||standalone)return;var t='';
+  if(ev)t='<p class="small" style="margin:0 0 8px">Install it as an app: it opens from your home screen and keeps your record safer.</p><div class="acts" style="margin:0 0 10px"><button class="pdfb" id="instBtn">Install app</button></div>';
+  else if(ios)t='<p class="note small"><b>Install it on your iPhone or iPad.</b> In Safari, tap Share, then Add to Home Screen. It opens like an app, and Safari won\'t clear your record if you skip a few weeks.</p>';
+  else if(android)t='<p class="note small"><b>Install it on your phone.</b> Open your browser menu, then tap Install app or Add to Home screen. It opens like an app.</p>';
+  el.innerHTML=t;var b=document.getElementById('instBtn');if(b)b.onclick=function(){ev.prompt();ev.userChoice.finally(function(){ev=null;show()})}}
+ addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;show()});
+ addEventListener('appinstalled',function(){ev=null;standalone=true;show()});
+ addEventListener('load',show)})();
 </script>
 </body>
 </html>
