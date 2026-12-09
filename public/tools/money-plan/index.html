@@ -369,7 +369,7 @@ function project(sim){
  const fi=spend/(Math.max(0.5,num(I.wr))/100);
  const r=Math.pow((1+num(I.ret)/100)/(1+num(I.infl)/100),1/12)-1;
  const years=Math.min(50,Math.max(5,Math.round(num(I.years))||30));
- const carry=sim.done>=0?sim.extra:0,cur0=num(I.current)+carry;const pts=[{y:0,bal:cur0,con:cur0,nom:cur0}];let bal=cur0,con=bal,c=monthly,fiAt=-1;
+ const carry=sim.done>=0&&diffM(auto,start)>=0?sim.extra:0,cur0=num(I.current)+carry;const pts=[{y:0,bal:cur0,con:cur0,nom:cur0}];let bal=cur0,con=bal,c=monthly,fiAt=-1;
  for(let m=1;m<=years*12;m++){if(m>1&&(m-1)%12===0)c*=1+num(I.raise)/100;bal=bal*(1+r)+c;con+=c;if(fiAt<0&&fi>0&&bal>=fi)fiAt=m;if(m%12===0){const f=Math.pow(1+num(I.infl)/100,m/12);pts.push({y:m/12,bal,con,nom:bal*f})}}
  return {monthly,start,auto,spend,fi,pts,fiAt,years,carry};
 }
@@ -429,13 +429,15 @@ function out(){
  const saveGoals=S.goals.filter(g=>g.kind==='save');
  const tgt=saveGoals.reduce((a,g)=>a+num(g.target),0),have=saveGoals.reduce((a,g)=>a+num(g.bal),0);
  const doneYM=sim.done>=0?addM(S.start,sim.done):null;
+ const fullNow=saveGoals.length>0&&saveGoals.every(g=>num(g.bal)>=num(g.target)-0.5)&&S.goals.every(g=>g.kind!=='debt'||num(g.bal)<=0.5);
+ const spendSoon=S.events.filter(e=>e.type==='spend'&&diffM(S.start,e.ym)>=0);
  const P=per(),W=pw(),pInc=inc/P,pCap=cap/P;const pct=x=>Math.round(x*100);
  $('incTot').textContent=fmt(perInc());$('incHint').textContent=(S.incomes.length>1?`${S.incomes.length} sources. `:'')+(S.income.freq==='month'?'':`About ${fmt(inc)} a month.`)+' This total feeds your budget.';
  $('fromBudget').innerHTML=`<div class="fromb"><span>Left over from your budget ${W[1]}</span><b class="${cap>0?'':'neg'}">${fmt(pCap)}</b><a href="#budget">Edit budget</a></div><p class="mut small">${cap>0?(P===1?'':`That is about ${fmt(cap)} a month, which is how the goals below are planned. `)+'Split it across the goals below. Anything not given to a goal builds up as extra savings and carries into investing.':'Your budget leaves nothing to save. Lower some expenses on the Budget tab.'}</p>`;
  {const fixedG=S.goals.filter(g=>num(g.cap)>0),assigned=fixedG.reduce((a,g)=>a+num(g.cap),0),rest=pCap-assigned,autoG=S.goals.filter(g=>!(num(g.cap)>0));
   const pctA=pCap>0?Math.min(100,assigned/pCap*100):0;
   $('alloc').innerHTML=cap<=0?'':`<div class="alloc"><div class="alr"><span>Contributions</span><b class="${assigned>pCap+0.5?'neg':''}">${fmt(assigned)} <span class="mut">of ${fmt(pCap)} ${W[2]}</span></b></div><div class="albar"><i style="width:${pctA}%"></i></div><p class="small mut" style="margin:6px 0 0">${assigned>pCap+0.5?`<span class="neg">Your contributions add up to more than you have left over. Lower one of them by ${fmt(assigned-pCap)}.</span>`:rest<0.5?'Every dollar left over is assigned to a goal.':autoG.length?`${fmt(rest)} ${W[2]} goes to goals on Auto (${autoG.map(g=>esc(g.name)).join(', ')}), in order.`:`${fmt(rest)} ${W[2]} is not assigned and builds up as extra savings.`} When a goal is full, its contribution moves to goals on Auto, or to extra savings.</p></div>`;}
- $('strip').innerHTML=[[fmt(pInc),'income '+W[2]],[`<span class="${cap>=0?'':'neg'}">${fmt(pCap)}</span>`,'left to save '+W[2]],[doneYM?mLabel(doneYM):'Not yet','savings goals done'],[fmt(pj.monthly),'to invest a month after']].map(([b,s])=>`<div><b>${b}</b><small>${s}</small></div>`).join('');
+ $('strip').innerHTML=[[fmt(pInc),'income '+W[2]],[`<span class="${cap>=0?'':'neg'}">${fmt(pCap)}</span>`,'left to save '+W[2]],[fullNow?'Done':doneYM?mLabel(doneYM):'Not yet',fullNow?'savings goals complete':'savings goals done'],[fmt(pj.monthly),'to invest a month after']].map(([b,s])=>`<div><b>${b}</b><small>${s}</small></div>`).join('');
   // ---- budget: donut + bars
  const needs=S.expenses.filter(e=>e.type==='need').sort((a,b)=>num(b.amt)-num(a.amt)),wants=S.expenses.filter(e=>e.type!=='need').sort((a,b)=>num(b.amt)-num(a.amt));
  const shade=(arr,c)=>arr.map((e,i)=>({e,c:tint(Math.round(100-i*(45/Math.max(1,arr.length-1))),c)}));
@@ -454,7 +456,7 @@ function out(){
  if(hlG&&!S.goals.some(g=>g.id===hlG)&&hlG!=='extra')hlG=null;
  const shortfalls=sim.rows.flatMap(r=>saveGoals.filter(g=>r.bal[g.id]<-0.5).map(g=>`${g.name} in ${mLabel(r.ym)}`));
  const debtYM=sim.debtFree>=0?addM(S.start,sim.debtFree):null,hasDebt=S.goals.some(g=>g.kind==='debt'&&num(g.bal)>0);
- $('sTop').innerHTML=`<div class="mut small">${doneYM?'All savings goals complete in':'Savings goals'}</div><div class="big ${doneYM?'':'neg'}">${doneYM?mLabel(doneYM):'Not reached'}</div>
+ $('sTop').innerHTML=fullNow?`<div class="mut small">Savings goals</div><div class="big">Complete</div><p class="small">Every goal is full: ${fmt(have)} saved of ${fmt(tgt)}.${spendSoon.length?` Your planned spending (${esc(spendSoon[0].name)}, ${mLabel(spendSoon[0].ym)}) will dip a goal; the chart shows it refilled by ${doneYM?mLabel(doneYM):'later'}.`:''} You're ready for the next step: put your ${fmt(sim.save)} a month to work.</p><div class="gacts" style="margin:4px 0 8px"><button class="pdfb" data-a="startInv">Start investing</button></div>`:`<div class="mut small">${doneYM?'All savings goals complete in':'Savings goals'}</div><div class="big ${doneYM?'':'neg'}">${doneYM?mLabel(doneYM):'Not reached'}</div>
  <p class="small">${sim.save<=0?'There is nothing left to save each month. Adjust your budget first.':`${fmt(have)} saved of ${fmt(tgt)} today${hasDebt?`; ${debtYM?'debt-free by <b>'+mLabel(debtYM)+'</b>':'debt not paid off yet'}`:''}. You put ${fmt(sim.save)} a month toward these goals.`}</p>
  ${shortfalls.length?`<p class="note warn">Not enough saved for: ${esc(shortfalls.slice(0,3).join(', '))}. Raise that goal's monthly cap or move it up the list.</p>`:''}`;
  $('sLeg').innerHTML=saveGoals.map(g=>`<button class="leg${hlG&&hlG!==g.id?' off':''}" data-g="${g.id}" style="--c:${gcol[g.id]}" aria-pressed="${hlG===g.id}">${esc(g.name)}</button>`).join('')+(sim.extra>0.5?`<button class="leg${hlG&&hlG!=='extra'?' off':''}" data-g="extra" style="--c:${tint(45,'gold')}">Extra</button>`:'')+`<span class="leg dash" style="--c:var(--ink)">Total target</span>`;
@@ -553,6 +555,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   gateCheck:()=>{S.inv.gate='check';setTimeout(()=>$('iGate').scrollIntoView({block:'nearest'}),0)},
   gateGo:()=>{S.inv.gate='go';setTimeout(()=>{window.dispatchEvent(new Event('resize'));$('v-invest').scrollIntoView({block:'start'})},0)},
   gateSave:()=>{location.hash='#save';return 'skip'},
+  startInv:()=>{S.inv.start=S.start;if((S.inv.gate||'ask')==='ask')S.inv.gate='check';persist();inputs();location.hash='#invest';return 'skip'},
   chk:()=>{S.inv.chk=S.inv.chk||{};S.inv.chk[id]=!S.inv.chk[id]},
   addAcc:()=>S.inv.accts.push({id:uid(),name:'New account',share:0,limit:0}),
   del:()=>{const k=b.dataset.l;if(k==='accts')S.inv.accts=S.inv.accts.filter(x=>x.id!==id);else{S[k]=S[k].filter(x=>x.id!==id);if(k==='goals')S.events=S.events.filter(x=>x.goal!==id)}},
