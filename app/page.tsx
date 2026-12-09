@@ -189,7 +189,7 @@ function MissionTimeline() {
           <div className="flex items-center gap-2 font-mono-x text-xs text-[#9aa6ff] mb-2">
             <Led /> readout | {m.date}
           </div>
-          <h3 className="font-display text-2xl sm:text-3xl text-[#f6f1ea] mb-2 leading-snug">{m.title}</h3>
+          <h3 className="font-display text-xl sm:text-3xl text-[#f6f1ea] mb-2 leading-snug">{m.title}</h3>
           <p className="text-[#c9cdea] leading-relaxed max-w-3xl">{m.text}</p>
         </div>
       </div>
@@ -209,7 +209,7 @@ function ResearchSlides() {
   }, [i, paused, n])
   return (
     <div
-      className={`${screen} p-6 sm:p-10`}
+      className={`${screen} p-5 sm:p-10`}
       style={screenGrid}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -231,8 +231,8 @@ function ResearchSlides() {
                 <span className="text-xs px-3 py-1 rounded-full bg-[#9aa6ff] text-[#0b0f2e]">{p.label}</span>
                 <span className={meta}>{p.when}</span>
               </div>
-              <h3 className="font-display text-[#f6f1ea] mb-3 leading-snug text-3xl sm:text-4xl max-w-3xl">{p.title}</h3>
-              <p className="text-[#c9cdea] leading-relaxed mb-4 text-lg max-w-3xl">{p.text}</p>
+              <h3 className="font-display text-[#f6f1ea] mb-3 leading-snug text-2xl sm:text-4xl max-w-3xl">{p.title}</h3>
+              <p className="text-[#c9cdea] leading-relaxed mb-4 text-base sm:text-lg max-w-3xl">{p.text}</p>
               <div className="text-sm text-[#e8957e] mb-5">{p.where}</div>
               <div className="flex flex-wrap gap-2 mt-auto">
                 {p.tags.map((t) => (
@@ -342,7 +342,7 @@ export default function Portfolio() {
       <SiteHeader home />
 
       {/* Hero: mission control */}
-      <section className="relative pt-6 sm:pt-10 px-4 sm:px-8">
+      <section className="relative pt-6 sm:pt-10 px-3 sm:px-8">
         <Sparkles />
         <div className="max-w-6xl mx-auto relative">
           <MissionControl />
@@ -361,16 +361,16 @@ export default function Portfolio() {
             <img
               src="/lovely-aviation.jpg"
               alt="Lovely Andeo at an aerospace museum, in front of a Canadian delta-wing aircraft"
-              className="w-full h-full min-h-[300px] max-h-[460px] object-cover object-[50%_60%]"
+              className="w-full h-full min-h-[260px] max-h-[340px] sm:min-h-[300px] sm:max-h-[460px] object-cover object-[50%_60%]"
             />
           </div>
-          <div className={`${sub} p-6 sm:p-8 flex flex-col justify-center`}>
-            <p className="text-lg text-[#e1e4f5] leading-relaxed mb-5">
+          <div className={`${sub} p-5 sm:p-8 flex flex-col justify-center`}>
+            <p className="text-base sm:text-lg text-[#e1e4f5] leading-relaxed mb-5">
               I'm a Space Market Intelligence Analyst at Resonance, working on Space Insider. I analyze the
               whole space industry, from companies, missions, funding rounds, news to market size, then turn it into analysis
               and forecasts people can act on.
             </p>
-            <p className="text-lg text-[#c9cdea] leading-relaxed">
+            <p className="text-base sm:text-lg text-[#c9cdea] leading-relaxed">
               I also enjoy organizing and creating systems that make everyday life run better.
             </p>
           </div>
@@ -403,14 +403,14 @@ export default function Portfolio() {
         intro="I want Filipino students to take up space in the space sector, so I build communities and programs that create opportunities for them."
       >
         <article className={`${sub} grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] overflow-hidden`} style={screenGrid}>
-          <div className="p-6 sm:p-8">
+          <div className="p-5 sm:p-8">
             <div className="flex items-center gap-2 text-sm text-[#e8957e] mb-3">
               <Users className="w-4 h-4" />
               Founder | Chairperson 2021 – 2024
             </div>
-            <h3 className="font-display text-3xl text-[#f6f1ea] mb-1 leading-snug">SEDS Philippines</h3>
+            <h3 className="font-display text-2xl sm:text-3xl text-[#f6f1ea] mb-1 leading-snug">SEDS Philippines</h3>
             <div className={`${meta} mb-5`}>Apr 2021 – present</div>
-            <p className="text-[#c9cdea] leading-relaxed mb-6 text-lg">
+            <p className="text-[#c9cdea] leading-relaxed mb-6 text-base sm:text-lg">
               Founded the Philippines' first nationwide student space organization, encouraging hundreds of students
               across the Philippines to take up space in the space sector and creating opportunities for them.
             </p>
@@ -449,7 +449,7 @@ export default function Portfolio() {
               key={a.name}
               tabIndex={0}
               style={screenGrid}
-              className={`group ${sub} p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1 hover:ring-2 hover:ring-[#f2b64a] hover:bg-[#232b75] hover:shadow-[0_12px_30px_-8px_rgba(242,182,74,0.35)] focus-visible:-translate-y-1 focus-visible:ring-2 focus-visible:ring-[#f2b64a] focus:outline-none`}
+              className={`group ${sub} p-5 sm:p-7 transition-all duration-300 hover:-translate-y-1 hover:ring-2 hover:ring-[#f2b64a] hover:bg-[#232b75] hover:shadow-[0_12px_30px_-8px_rgba(242,182,74,0.35)] focus-visible:-translate-y-1 focus-visible:ring-2 focus-visible:ring-[#f2b64a] focus:outline-none`}
             >
               <div className="relative w-14 h-14 mb-5">
                 <span className="absolute inset-0 rounded-full bg-[#c78b22]/20 transition-all duration-300 group-hover:bg-[#c78b22]/40 group-hover:shadow-[0_0_18px_rgba(242,182,74,0.6)]" />
@@ -469,9 +469,9 @@ export default function Portfolio() {
       {/* Tools and shop */}
       <Panel label="tools and shop" status="online" title="Things I've built">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <a href="/tools" className={`group ${sub} p-6 sm:p-8 hover:ring-[#f2b64a] transition-colors flex flex-col`} style={screenGrid}>
+          <a href="/tools" className={`group ${sub} p-5 sm:p-8 hover:ring-[#f2b64a] transition-colors flex flex-col`} style={screenGrid}>
             <div className={`${meta} mb-2`}>free tools</div>
-            <h3 className="font-display text-2xl sm:text-3xl text-[#f6f1ea] mb-3">Budget, Save, Invest planner</h3>
+            <h3 className="font-display text-xl sm:text-3xl text-[#f6f1ea] mb-3">Budget, Save, Invest planner</h3>
             <p className="text-[#c9cdea] leading-relaxed mb-6 flex-1">
               Plan every pay, see when your savings goals are done, then project your investments. It runs in your
               browser, so your numbers stay on your device.
@@ -480,11 +480,11 @@ export default function Portfolio() {
               Open tools <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </span>
           </a>
-          <a href="/shop" className={`group ${sub} p-6 sm:p-8 hover:ring-[#f2b64a] transition-colors flex flex-col`} style={screenGrid}>
+          <a href="/shop" className={`group ${sub} p-5 sm:p-8 hover:ring-[#f2b64a] transition-colors flex flex-col`} style={screenGrid}>
             <div className={`${meta} mb-2 flex items-center gap-2`}>
               <Led blink /> shop
             </div>
-            <h3 className="font-display text-2xl sm:text-3xl text-[#f6f1ea] mb-3">Digital downloads</h3>
+            <h3 className="font-display text-xl sm:text-3xl text-[#f6f1ea] mb-3">Digital downloads</h3>
             <p className="text-[#c9cdea] leading-relaxed mb-6 flex-1">
               Templates, planners and guides I've made. The first products are on the launch pad.
             </p>
@@ -499,9 +499,9 @@ export default function Portfolio() {
 
       {/* Contact */}
       <Panel id="contact" label="comms" status="channel open" title="Let's connect">
-        <div className={`${screen} p-6 sm:p-10`} style={screenGrid}>
+        <div className={`${screen} p-5 sm:p-10`} style={screenGrid}>
           <div className="relative">
-            <p className="text-lg text-[#c9cdea] leading-relaxed mb-8 max-w-xl">
+            <p className="text-base sm:text-lg text-[#c9cdea] leading-relaxed mb-8 max-w-xl">
               Want to talk about the space industry, research, or space education? I'd love to hear from you.
             </p>
             <div className="flex flex-wrap gap-3">

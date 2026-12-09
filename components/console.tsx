@@ -39,7 +39,7 @@ export const meta = "font-mono-x text-xs sm:text-sm text-[#8f97cf]"
 export function ConsoleBox({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
     <div
-      className={`relative rounded-[28px] bg-[#141a4d] p-4 sm:p-6 lg:p-8 metal ring-1 ring-[#2a3170] ${className}`}
+      className={`relative rounded-[28px] bg-[#141a4d] p-3 sm:p-6 lg:p-8 metal ring-1 ring-[#2a3170] ${className}`}
     >
       <Screw className="left-3 top-3" />
       <Screw className="right-3 top-3" />
@@ -66,7 +66,7 @@ export function Panel({
   children: React.ReactNode
 }) {
   return (
-    <section id={id} className="px-4 sm:px-8 scroll-mt-20">
+    <section id={id} className="px-3 sm:px-8 scroll-mt-20">
       <ConsoleBox className="max-w-6xl mx-auto">
         <div className="flex items-center justify-between gap-4 px-4 sm:px-3 mb-5 font-mono-x text-[11px] sm:text-xs uppercase tracking-[0.14em] text-[#8f97cf]">
           <span>module | {label}</span>
@@ -75,9 +75,9 @@ export function Panel({
           </span>
         </div>
         {title && (
-          <div className="px-2 sm:px-3 mb-7">
-            <h2 className="font-display text-4xl sm:text-5xl text-[#f6f1ea]">{title}</h2>
-            {intro && <p className="mt-3 text-lg text-[#c9cdea] leading-relaxed max-w-3xl">{intro}</p>}
+          <div className="px-2 sm:px-3 mb-5 sm:mb-7">
+            <h2 className="font-display text-[28px] leading-tight sm:text-5xl text-[#f6f1ea]">{title}</h2>
+            {intro && <p className="mt-3 text-base sm:text-lg text-[#c9cdea] leading-relaxed max-w-3xl">{intro}</p>}
           </div>
         )}
         {children}

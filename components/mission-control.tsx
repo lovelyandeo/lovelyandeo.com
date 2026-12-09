@@ -172,7 +172,7 @@ export default function MissionControl() {
   }
 
   return (
-    <div className="relative rounded-[28px] bg-[#141a4d] p-4 sm:p-6 lg:p-7 metal ring-1 ring-[#2a3170]">
+    <div className="relative rounded-[28px] bg-[#141a4d] p-3 sm:p-6 lg:p-7 metal ring-1 ring-[#2a3170]">
       <Screw className="left-3 top-3" />
       <Screw className="right-3 top-3" />
       <Screw className="left-3 bottom-3" />
@@ -222,7 +222,7 @@ export default function MissionControl() {
               <span className="absolute -inset-x-6 -inset-y-5 rounded-[40px] bg-[#0b0f2e]/85 blur-xl -z-0" aria-hidden="true" />
               <div className="relative">
               <div className="font-mono-x text-xs text-[#e8957e] mb-3">incoming transmission</div>
-              <h1 className="font-display text-5xl sm:text-6xl leading-[1.02] text-[#f6f1ea] mb-3">
+              <h1 className="font-display text-4xl sm:text-6xl leading-[1.02] text-[#f6f1ea] mb-3">
                 Hi, I'm <span className="italic text-[#9aa6ff]">Lovely</span>
               </h1>
               <p className="flex items-center justify-center sm:justify-start gap-1.5 text-sm text-[#8f97cf] mb-4">
