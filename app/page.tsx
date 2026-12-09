@@ -402,7 +402,7 @@ export default function Portfolio() {
         title="Building space communities"
         intro="I want Filipino students to take up space in the space sector, so I build communities and programs that create opportunities for them."
       >
-        <article className={`${sub} grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] overflow-hidden`}>
+        <article className={`${sub} grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] overflow-hidden`} style={screenGrid}>
           <div className="p-6 sm:p-8">
             <div className="flex items-center gap-2 text-sm text-[#e8957e] mb-3">
               <Users className="w-4 h-4" />
@@ -448,6 +448,7 @@ export default function Portfolio() {
             <div
               key={a.name}
               tabIndex={0}
+              style={screenGrid}
               className={`group ${sub} p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1 hover:ring-2 hover:ring-[#f2b64a] hover:bg-[#232b75] hover:shadow-[0_12px_30px_-8px_rgba(242,182,74,0.35)] focus-visible:-translate-y-1 focus-visible:ring-2 focus-visible:ring-[#f2b64a] focus:outline-none`}
             >
               <div className="relative w-14 h-14 mb-5">
@@ -468,7 +469,7 @@ export default function Portfolio() {
       {/* Tools and shop */}
       <Panel label="tools and shop" status="online" title="Things I've built">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <a href="/tools" className={`group ${sub} p-6 sm:p-8 hover:ring-[#f2b64a] transition-colors flex flex-col`}>
+          <a href="/tools" className={`group ${sub} p-6 sm:p-8 hover:ring-[#f2b64a] transition-colors flex flex-col`} style={screenGrid}>
             <div className={`${meta} mb-2`}>free tools</div>
             <h3 className="font-display text-2xl sm:text-3xl text-[#f6f1ea] mb-3">Budget, Save, Invest planner</h3>
             <p className="text-[#c9cdea] leading-relaxed mb-6 flex-1">
@@ -479,7 +480,7 @@ export default function Portfolio() {
               Open tools <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </span>
           </a>
-          <a href="/shop" className={`group ${sub} p-6 sm:p-8 hover:ring-[#f2b64a] transition-colors flex flex-col`}>
+          <a href="/shop" className={`group ${sub} p-6 sm:p-8 hover:ring-[#f2b64a] transition-colors flex flex-col`} style={screenGrid}>
             <div className={`${meta} mb-2 flex items-center gap-2`}>
               <Led blink /> shop
             </div>
