@@ -213,13 +213,13 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 /* folder tabs */
 .ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;margin:22px 0 16px}
 .ctl .setg{margin-left:0}
-#nav{display:flex;flex-wrap:nowrap;gap:0;margin:0;padding:0 0 0 4px;align-items:flex-end;grid-template-columns:none}
-#nav a{position:relative;z-index:1;flex:0 0 auto;justify-content:center;min-width:128px;margin:0 -8px 0 0;padding:13px 28px 11px;min-height:0;border:0;border-radius:0;background:none;color:#fff;font-weight:600}
-#nav a::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);border-bottom:0;border-radius:12px 12px 0 0;transform:perspective(40px) rotateX(5deg);transform-origin:bottom}
-#nav a:hover::before{background:rgba(255,255,255,.22)}
-#nav a[aria-current]{z-index:3;color:var(--ink)}
-#nav a[aria-current]::before{background:var(--bg);border-color:var(--bg)}
-#nav a:nth-child(2){z-index:2}#nav a:nth-child(1){z-index:2}
+:is(#nav,#navFix){display:flex;flex-wrap:nowrap;gap:0;margin:0;padding:0 0 0 4px;align-items:flex-end;grid-template-columns:none}
+:is(#nav,#navFix) a{position:relative;z-index:1;flex:0 0 auto;justify-content:center;min-width:128px;margin:0 -8px 0 0;padding:13px 28px 11px;min-height:0;border:0;border-radius:0;background:none;color:#fff;font-weight:600}
+:is(#nav,#navFix) a::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);border-bottom:0;border-radius:12px 12px 0 0;transform:perspective(40px) rotateX(5deg);transform-origin:bottom}
+:is(#nav,#navFix) a:hover::before{background:rgba(255,255,255,.22)}
+:is(#nav,#navFix) a[aria-current]{z-index:3;color:var(--ink)}
+:is(#nav,#navFix) a[aria-current]::before{background:var(--bg);border-color:var(--bg)}
+:is(#nav,#navFix) a:nth-child(2){z-index:2}:is(#nav,#navFix) a:nth-child(1){z-index:2}
 @media(max-width:600px){
  .ctl{margin:16px 0 12px;flex-wrap:nowrap;gap:6px}
  .ctl .setg{flex:1 1 auto;min-width:0;padding:3px;gap:4px;justify-content:flex-start}
@@ -230,8 +230,8 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
  .guide li{padding:0 0 8px 40px}.guide li::before{left:13px;top:30px}
  .guide li::after{width:28px;height:28px;top:9px;font-size:14px}
  .guide a{padding:8px 12px}.guide b{font-size:16px}.guide span{font-size:13px;line-height:1.4}
- #nav{padding:0;margin:0 -4px}#nav a{flex:1 1 0;min-width:0;margin-right:-6px;padding:11px 2px 9px;font-size:15px}
- #nav a:last-child{margin-right:0}#nav a::before{border-radius:10px 10px 0 0;transform:perspective(30px) rotateX(4deg)}
+ :is(#nav,#navFix){padding:0;margin:0 -4px}:is(#nav,#navFix) a{flex:1 1 0;min-width:0;margin-right:-6px;padding:11px 2px 9px;font-size:15px}
+ :is(#nav,#navFix) a:last-child{margin-right:0}:is(#nav,#navFix) a::before{border-radius:10px 10px 0 0;transform:perspective(30px) rotateX(4deg)}
  .guide{display:block;margin:18px 0 0;counter-reset:st}
  .guide li{position:relative;padding:0 0 10px 46px;counter-increment:st}
  .guide li::before{content:"";position:absolute;left:15px;top:34px;bottom:-4px;width:2px;background:rgba(255,255,255,.28)}
@@ -284,6 +284,14 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
  .rmenu>button{min-height:38px}
  .ipop button.x,.helpp button.x{min-width:32px;height:32px}
 }
+
+/* phones: folder tabs pin to the top once the steps scroll away */
+#navFix{display:none}
+@media(max-width:600px){
+ #navFix{display:flex;position:fixed;top:0;left:0;right:0;z-index:35;margin:0;padding:8px 12px 0;background:var(--hero);box-shadow:0 6px 16px rgba(10,13,51,.25);transform:translateY(-110%);transition:transform .2s ease;visibility:hidden}
+ #navFix.on{transform:none;visibility:visible}
+}
+@media(max-width:600px) and (prefers-reduced-motion:reduce){#navFix{transition:none}}
 </style>
 
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=JetBrains+Mono&display=swap" rel="stylesheet">
@@ -349,6 +357,12 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
   </nav>
 </div></header>
 <div class="wrap">
+<nav id="navFix" aria-label="Sections">
+    <a href="#budget" data-v="budget">Budget</a>
+    <a href="#track" data-v="track">Track</a>
+    <a href="#save" data-v="save">Save</a>
+    <a href="#invest" data-v="invest">Invest</a>
+</nav>
 <main>
 <section id="v-budget" class="grid">
   <div class="exn" id="ex-budget" hidden></div>
@@ -1075,6 +1089,8 @@ function route(){const v=['budget','track','save','invest'].includes(location.ha
  document.querySelectorAll('nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  out()}
 addEventListener('hashchange',route);
+{const nf=$('navFix'),nv=$('nav');if(nf&&nv&&'IntersectionObserver' in window){new IntersectionObserver(([e])=>{nf.classList.toggle('on',!e.isIntersecting&&e.boundingClientRect.top<0)}).observe(nv);
+ nf.addEventListener('click',e=>{if(!e.target.closest('a'))return;setTimeout(()=>{const m=document.querySelector('main');scrollTo({top:m.getBoundingClientRect().top+scrollY-nf.offsetHeight+1})},0)})}}
 document.addEventListener('click',()=>{if(rmJust){rmJust=false;return}rmHide()});
 addEventListener('scroll',()=>{if(rm)rmHide()},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){rmHide();const h=$('helpP');if(h&&!h.hidden)h.hidden=true}});
