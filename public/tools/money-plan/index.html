@@ -40,6 +40,12 @@ h2{font-weight:800;font-size:clamp(22px,2.6vw,28px);line-height:1.1;letter-spaci
 h3{font-size:16px;font-weight:600;margin:24px 0 8px}
 p{margin:0 0 10px}.mut{color:var(--mut)}.small{font-size:14px}
 .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 0}
+.guide{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 0}
+.guide a{display:block;height:100%;box-sizing:border-box;color:inherit;text-decoration:none;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:12px 16px;transition:background .15s}
+.guide a:hover{background:rgba(255,255,255,.2)}
+.guide small{display:block;font-size:13px;color:rgba(255,255,255,.75);letter-spacing:.02em}
+.guide b{display:block;font-size:20px;margin:2px 0 4px}
+.guide span{display:block;font-size:14px;line-height:1.4;color:rgba(255,255,255,.88)}
 .strip div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:12px 16px;backdrop-filter:blur(4px)}
 .strip b{display:block;font-size:clamp(20px,2.4vw,28px);font-weight:800;white-space:nowrap;letter-spacing:-.02em}
 .strip small{font-size:13px;color:rgba(255,255,255,.75)}
@@ -175,7 +181,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;max-width:calc(100% - 32px);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
 .toast:empty{display:none}
 [hidden]{display:none!important}
-@media(max-width:760px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.strip,.guide{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}}
 @media(max-width:600px){.hero{background:radial-gradient(circle at 105% -5%,rgba(232,149,126,.35) 0 120px,transparent 121px),radial-gradient(ellipse at 0% 120%,rgba(240,221,224,.16),transparent 55%),linear-gradient(135deg,var(--hero),color-mix(in srgb,var(--hero) 82%,#1a1f5c))}.r-exp{grid-template-columns:minmax(0,1fr) 6.5em 44px}.r-exp .ty{grid-column:1/3}.r-acc{grid-template-columns:1fr 5em 44px}.r-acc .lim{grid-column:1/3}.bgrid{grid-template-columns:minmax(0,1fr)}.donut{max-width:240px;margin:0 auto}.bar{grid-template-columns:7em minmax(0,1fr) 5em}.sl{grid-template-columns:minmax(0,1fr)}th,td{padding:6px 4px}.panel{padding:16px}}
 @media(max-width:600px){nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}nav a{justify-content:center;padding:8px 6px;gap:6px}.setg{grid-column:1/-1;margin:0;justify-content:space-between;padding:4px 6px 4px 14px}.setg select{flex:1;min-width:0}.navpdf{grid-column:1/-1;width:100%}.acts button{flex:1 1 calc(50% - 4px)}.acts button[data-a=efund]{flex-basis:100%}footer .acts button{flex:1 1 calc(50% - 4px)}.r-ev{grid-template-columns:repeat(2,minmax(0,1fr))}.r-ev>div:last-child{grid-column:1/-1}#iBot .scroll:first-child th:nth-child(5),#iBot .scroll:first-child td:nth-child(5){display:none}}
@@ -220,25 +226,38 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
 .site .tg{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:#141a4d;border:1px solid #2a3170;color:#f2b64a;display:grid;place-items:center}
 .site .tg:hover{background:#1b2260}
 .site .tg svg{width:16px;height:16px}
-@media(max-width:480px){.site .nm{display:none}.site .lk{gap:12px}}
+.site .ins{display:inline-flex;align-items:center;gap:6px;min-height:0;height:40px;padding:0 14px;border-radius:999px;background:#c78b22;border:0;color:#141a4d;font:600 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.site .ins[hidden]{display:none}
+.site .ins:hover{background:#d99b30}
+.site .ins svg{width:16px;height:16px}
+.ipop{position:fixed;z-index:50;top:72px;right:16px;max-width:320px;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(20,26,77,.18);font-size:15px;line-height:1.45}
+.ipop .t{display:block;margin-bottom:4px}
+.ipop ol{margin:6px 0 0;padding-left:20px}
+.ipop button{margin-top:10px;min-height:36px;padding:4px 14px}
+@media(max-width:480px){.site .nm{display:none}.site .lk{gap:10px}.site .lk>a:first-child{display:none}.site .ins{padding:0 12px}.ipop{left:12px;right:12px;max-width:none}}
 </style>
 <script>(function(){try{var t=localStorage.getItem('la-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}})()</script>
 </head>
 <body>
 <div class="site"><div class="wrap">
   <a class="brand" href="/" aria-label="Lovely Andeo, home"><span class="lg">LA</span><span class="nm">Lovely Andeo</span></a>
-  <div class="lk"><a href="/">Home</a><a href="/shop">Shop</a><a class="on" href="/tools">Tools</a><button class="tg" id="themeTg" type="button"></button></div>
+  <div class="lk"><a href="/">Home</a><a href="/shop">Shop</a><a class="on" href="/tools">Tools</a><button class="tg" id="themeTg" type="button"></button><button class="ins" id="instTop" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg><span class="il"></span></button></div>
 </div></div>
 <header class="hero"><div class="wrap">
   <p class="kick">tools | personal finance</p>
   <h1 id="headline">Your money plan</h1>
   <p id="sub">Budget every pay, build your savings, then grow your investments.</p>
-  <div class="strip" id="strip"></div>
+  <ol class="guide" aria-label="How to use this page">
+    <li><a href="#budget"><small>Step 1</small><b>Budget</b><span>Add your pay and what you spend each month to see what's left to save.</span></a></li>
+    <li><a href="#track"><small>Step 2</small><b>Track</b><span>Log your spending through the month and stay within your budget.</span></a></li>
+    <li><a href="#save"><small>Step 3</small><b>Save</b><span>Set your goals and log what you put in. See when they're done.</span></a></li>
+    <li><a href="#invest"><small>Step 4</small><b>Invest</b><span>Once your goals are full, plan how your money grows.</span></a></li>
+  </ol>
   <nav id="nav">
-    <a href="#budget" data-v="budget"><i>1</i>Budget</a>
-    <a href="#track" data-v="track"><i>2</i>Track</a>
-    <a href="#save" data-v="save"><i>3</i>Save</a>
-    <a href="#invest" data-v="invest"><i>4</i>Invest</a>
+    <a href="#budget" data-v="budget">Budget</a>
+    <a href="#track" data-v="track">Track</a>
+    <a href="#save" data-v="save">Save</a>
+    <a href="#invest" data-v="invest">Invest</a>
     <div class="setg"><label for="freq">Budget</label><select id="freq" data-k="income.freq"><option value="month">Monthly</option><option value="semi">Twice a month</option><option value="biweek">Every 2 weeks</option><option value="week">Weekly</option><option value="year">Yearly</option></select><label for="cur">in</label><select id="cur" data-k="cur"></select></div>
     <button class="navpdf" data-a="pdf">Save as PDF</button>
   </nav>
@@ -565,7 +584,6 @@ function out0(){
  {const n=paydaysFirst(),h=$('startHint');h.textContent=n==null?'':`${mLabel(S.start)} has ${n} payday${n===1?'':'s'} from this date, so it adds ${fmt(Math.max(0,cap)*firstF())} to your goals. Later months add about ${fmt(Math.max(0,cap))} (${fmt(Math.max(0,cap)/per())} ${pw()[2]}).`}
  S.goals.forEach(g=>{const h=$('gh'+g.id);if(!h)return;const full=g.kind==='debt'?num(g.bal)<=0.5&&!(g.bal===''):num(g.target)>0&&num(g.bal)>=num(g.target)-0.5;h.textContent=!full?'':g.kind==='debt'?'Paid off.':num(g.cap)>0?`Already full, so this ${fmt(num(g.cap))} goes to your other goals.`:'Already full.'});
  const MS=missing(),mb=MS.budget.length>0,msv=mb||MS.save.length>0;
- $('strip').innerHTML=[[mb?'–':fmt(pInc),'income '+W[2]],[mb?'–':`<span class="${cap>=0?'':'neg'}">${fmt(pCap)}</span>`,'left to save '+W[2]],[msv?'–':fullNow?'Done':doneYM?mLabel(doneYM):'Not yet',fullNow&&!msv?'savings goals complete':'savings goals done'],[msv?'–':fmt(pj.monthly/P),'to invest '+W[2]+' after']].map(([b,s])=>`<div><b>${b}</b><small>${s}</small></div>`).join('');
   // ---- budget: donut + bars
  const needs=S.expenses.filter(e=>e.type==='need').sort((a,b)=>num(b.amt)-num(a.amt)),wants=S.expenses.filter(e=>e.type!=='need').sort((a,b)=>num(b.amt)-num(a.amt));
  const shade=(arr,c)=>arr.map((e,i)=>({e,c:tint(Math.round(100-i*(45/Math.max(1,arr.length-1))),c)}));
@@ -909,15 +927,20 @@ inputs();route();
 </script>
 <script>
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/tools/money-plan-sw.js').catch(()=>{}));
-(function(){var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,android=/Android/.test(navigator.userAgent),ios=!android&&(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)),ev=null;
- function show(){var el=document.getElementById('instTip');if(!el||standalone)return;var t='';
-  if(ev)t='<p class="small" style="margin:0 0 8px">Install it as an app: it opens from your home screen and keeps your record safer.</p><div class="acts" style="margin:0 0 10px"><button class="pdfb" id="instBtn">Install app</button></div>';
-  else if(ios)t='<p class="note small"><b>Install it on your iPhone or iPad.</b> In Safari, tap Share, then Add to Home Screen. It opens like an app, and Safari won\'t clear your record if you skip a few weeks.</p>';
-  else if(android)t='<p class="note small"><b>Install it on your phone.</b> Open your browser menu, then tap Install app or Add to Home screen. It opens like an app.</p>';
-  el.innerHTML=t;var b=document.getElementById('instBtn');if(b)b.onclick=function(){ev.prompt();ev.userChoice.finally(function(){ev=null;show()})}}
- addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;show()});
- addEventListener('appinstalled',function(){ev=null;standalone=true;show()});
- addEventListener('load',show)})();
+(function(){var ua=navigator.userAgent,standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,android=/Android/.test(ua),ios=!android&&(/iP(hone|ad|od)/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)),macSafari=!ios&&/Macintosh/.test(ua)&&/Version\/(1[7-9]|[2-9]\d)/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Chromium|Edg|Firefox/.test(ua),ev=null,narrow=matchMedia('(max-width:480px)');
+ function steps(){if(ios)return ['<b class="t">Add it to your Home Screen</b>','<ol><li>Tap the Share button in Safari (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p style="margin:8px 0 0">It opens like an app, and Safari won\'t clear your record if you skip a few weeks.</p>'];
+  if(android)return ['<b class="t">Add it to your Home Screen</b>','<ol><li>Open your browser menu (the three dots).</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>'];
+  if(macSafari)return ['<b class="t">Add it to your Dock</b>','<ol><li>In the menu bar, click <b>File</b>.</li><li>Click <b>Add to Dock</b>.</li></ol>'];
+  return ['<b class="t">Install it as an app</b>','<ol><li><b>Chrome or Edge:</b> click the install icon at the right end of the address bar, or open the browser menu and choose <b>Install</b>.</li><li><b>Safari on Mac:</b> File, then <b>Add to Dock</b>.</li></ol><p style="margin:8px 0 0">On your phone, open this page and tap this button again for the steps.</p>']}
+ function paint(){var b=document.getElementById('instTop'),tip=document.getElementById('instTip');if(!b)return;
+  var ok=!standalone;b.hidden=!ok;
+  b.querySelector('.il').textContent=narrow.matches?'Install':macSafari?'Add to Dock':(ios||android)?'Add to Home Screen':'Install app';
+  if(tip){tip.innerHTML=ok?'<p class="small mut" style="margin:0 0 10px">Tip: install it with the <b>'+(macSafari?'Add to Dock':'Add to Home Screen')+'</b> button at the top right. It opens like an app.</p>':''}}
+ function pop(){var old=document.querySelector('.ipop');if(old){old.remove();return}var s=steps();if(!s)return;var d=document.createElement('div');d.className='ipop';d.setAttribute('role','dialog');d.setAttribute('aria-label','How to install');d.innerHTML=s[0]+s[1]+'<button type="button" class="ghost">Got it</button>';d.querySelector('button').onclick=function(){d.remove()};document.body.appendChild(d)}
+ addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#instTop');if(!b)return;if(ev){ev.prompt();ev.userChoice.finally(function(){ev=null;paint()})}else pop()});
+ addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;paint()});
+ addEventListener('appinstalled',function(){ev=null;standalone=true;paint()});
+ narrow.addEventListener('change',paint);paint();addEventListener('load',paint)})();
 </script>
 </body>
 </html>
