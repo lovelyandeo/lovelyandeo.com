@@ -274,6 +274,17 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .txl{list-style:none;margin:0;padding:0}.txl li{display:grid;grid-template-columns:4.4em minmax(0,1fr) auto 40px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
 .txc{display:flex;flex-direction:column;min-width:0}.txc b,.txc small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txc b{font-weight:600}.txc small{color:var(--mut);font-size:13px}
 .txd{font-size:13px;color:var(--mut)}.txa{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.txa.pos{color:var(--b)}
+.pstrip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:16px 0 0;padding:11px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--card);font-size:15px;line-height:1.4}
+.pstrip:empty{display:none}.pstrip b{color:var(--b)}.pstrip .pp{font-weight:700}.pstrip .sep{color:var(--rule)}.pstrip button{min-height:34px;padding:4px 14px;font-size:14px}
+.pstrip .pbarline{flex:1 0 100%;height:6px;border-radius:99px;background:color-mix(in srgb,var(--b) 12%,transparent);overflow:hidden;margin-top:4px}.pstrip .pbarline i{display:block;height:100%;background:var(--b);border-radius:99px}
+.payd{margin-top:14px;max-width:340px}
+@media (max-width:600px){.pstrip{flex-direction:column;align-items:flex-start;gap:2px;font-size:14px;padding:10px 14px;margin-top:12px}.pstrip .sep{display:none}.pstrip .pbarline{margin-top:6px;width:100%}.pbar .tnav b{font-size:16px}}
+.pbar{margin:12px 0 4px;padding:12px 14px;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--b) 4%,transparent)}
+.pbar .tnav{margin-bottom:6px}.pbar .tnav b{font-size:17px;text-align:center}.pbar .tnav b small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
+.pbar p{margin:4px 0 0;font-size:14px;color:var(--mut)}.pbar .acts{margin-top:8px}
+.pbar.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.pbon input[data-l=pb]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,var(--card))}
+.tnote{margin:8px 0 12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--b) 6%,transparent);font-size:14px;line-height:1.5}
 .tnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.tnav b{font-size:22px}
 .tsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 10px}.tsum div{background:color-mix(in srgb,var(--b) 7%,transparent);border-radius:12px;padding:10px 12px;min-width:0}.tsum small{display:block;color:var(--mut);font-size:13px}.tsum b{display:block;font-size:22px;color:var(--b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bva{display:grid;gap:8px;margin:6px 0 14px}.bvr{display:grid;grid-template-columns:minmax(6em,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}.bvr>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bvb{height:8px;border-radius:4px;background:color-mix(in srgb,var(--b) 12%,transparent);overflow:hidden}.bvb i{display:block;height:100%;background:var(--b);border-radius:4px}.bvb i.over{background:var(--coral)}
@@ -371,17 +382,20 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
     <a href="#save" data-v="save">Save</a>
     <a href="#invest" data-v="invest">Invest</a>
 </nav>
+<div class="pstrip" id="pstrip" aria-live="polite"></div>
 <main>
 <section id="v-budget" class="grid">
   <div class="exn" id="ex-budget" hidden></div>
   <div>
     <h2>Your budget</h2>
     <p class="mut small">Add your take-home pay and what you spend <span id="perEach">each month</span>. Mark each expense as a need or a want.</p>
+    <div class="pbar" id="pbar"></div>
     <h3 id="incHead">Monthly income</h3>
     <div id="incs"></div>
     <div class="inctot"><span>Total income</span><b id="incTot"></b></div>
     <p class="small mut" id="incHint" style="margin:4px 0 0"></p>
     <div class="acts"><button data-a="addInc">+ Add income</button></div>
+    <div class="payd"><label for="payDay" id="payDayL">Payday</label><input type="date" id="payDay" data-k="payDay"><p class="small mut" id="payHint" style="margin:6px 0 0"></p></div>
     <h3 id="expHead">Monthly spending</h3>
     <div id="exps"></div>
     <div class="acts"><button data-a="addExp">+ Add expense</button></div>
@@ -519,12 +533,12 @@ function example(){
  const slog=[[-3,0,1200],[-3,1,300],[-2,0,1000],[-2,1,300],[-1,0,1300],[-1,1,350]].map(([m,k,amt])=>({id:uid(),ym:addM(s,m),d:addM(s,m)+'-01',goal:g[k].id,amt,ex:1}));
  return {v:1,expPer:true,capPer:true,saved:0,cur:'CAD',income:{amt:0,freq:'month'},incomes:[{id:uid(),name:'Salary',amt:3500}],
   expenses:[['Rent',1200,'need'],['Groceries',400,'need'],['Transit',100,'need'],['Phone',60,'need'],['Eating out',150,'want'],['Subscriptions',30,'want']].map(([name,amt,type])=>({id:uid(),name,amt,type})),
-  start:s,goals:g,slog,isEx:true,
+  start:s,payDay:s+'-01',goals:g,slog,isEx:true,
   events:[{id:uid(),type:'in',name:'Tax refund',ym:addM(s,4),amt:800,goal:g[0].id}],
   efMonths:3,
   inv:{gate:'go',chk:{},monthly:'',start:'',current:2500,ret:6,infl:2,raise:2,spend:'',wr:4,years:30,accts:PRESETS.CA.map(a=>({id:uid(),...a}))}};
 }
-function blank(){const e=example();delete e.isEx;e.incomes=[{id:uid(),name:'Salary',amt:''}];e.expenses=[{id:uid(),name:'Rent',amt:'',type:'need'}];e.goals=[{id:uid(),name:'Emergency fund',kind:'save',bal:'',target:'',cap:0}];e.slog=[];e.events=[];e.inv.current=0;return e}
+function blank(){const e=example();delete e.isEx;e.incomes=[{id:uid(),name:'Salary',amt:''}];e.expenses=[{id:uid(),name:'Rent',amt:'',type:'need'}];e.goals=[{id:uid(),name:'Emergency fund',kind:'save',bal:'',target:'',cap:0}];e.slog=[];e.events=[];e.payDay='';e.inv.current=0;return e}
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
@@ -545,27 +559,42 @@ const per=()=>MULT[S.income.freq]||1;
 const totExp=t=>S.expenses.filter(e=>!t||e.type===t).reduce((a,e)=>a+num(e.amt),0)*per();
 const capacity=()=>monthlyInc()-totExp();
 const PNOUN={month:'month',semi:'pay period',biweek:'pay period',week:'week',year:'year'};
-const pNoun=()=>PNOUN[S.income.freq]||'month',pNounC=()=>{const n=pNoun();return n[0].toUpperCase()+n.slice(1)};
+const pNoun=()=>{const f=S.income.freq,d=payD();return (f==='month'||f==='year')&&d&&(f==='month'?d.getDate()!==1:d.getDate()!==1||d.getMonth()!==0)?'pay period':PNOUN[f]||'month'},pNounC=()=>{const n=pNoun();return n[0].toUpperCase()+n.slice(1)};
 const isoD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const dayISO=()=>isoD(new Date());
-function pAnchor(){const a=new Date((/^\d{4}-\d{2}-\d{2}$/.test(S.startDay||'')?S.startDay:(S.start||thisYM)+'-01')+'T00:00');return isNaN(a)?new Date(2026,0,1):a}
-function pOf(iso){const f=S.income.freq,d=new Date(iso.slice(0,10)+'T00:00');
- if(f==='year')return iso.slice(0,4)+'-01-01';
- if(f==='semi')return iso.slice(0,8)+(d.getDate()<=15?'01':'16');
+function payD(){const v=S.payDay;if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return null;const d=new Date(v+'T00:00');return isNaN(d)?null:d}
+function pAnchor(){const p=payD();if(p)return p;const a=new Date((/^\d{4}-\d{2}-\d{2}$/.test(S.startDay||'')?S.startDay:(S.start||thisYM)+'-01')+'T00:00');return isNaN(a)?new Date(2026,0,1):a}
+const dim=(y,m)=>new Date(y,m+1,0).getDate();
+// Pay periods start on payday. Without a payday set: months start on the 1st, twice-a-month on the 1st and 16th (as before)
+function payDays(){const p=payD();const D=p?p.getDate():1;return {D,D1:((D-1)%15)+1,M:p?p.getMonth():0}}
+function mStart(y,m){const {D}=payDays();const x=new Date(y,m,1);return new Date(x.getFullYear(),x.getMonth(),Math.min(D,dim(x.getFullYear(),x.getMonth())))}
+function sStarts(y,m){const {D1}=payDays();const x=new Date(y,m,1),Y=x.getFullYear(),M=x.getMonth();return [new Date(Y,M,D1),new Date(Y,M,Math.min(D1+15,dim(Y,M)))]}
+function yStart(y){const {D,M}=payDays();return new Date(y,M,Math.min(D,dim(y,M)))}
+function pOf(iso){const f=S.income.freq,d=new Date(iso.slice(0,10)+'T00:00'),y=d.getFullYear(),m=d.getMonth();
+ if(f==='year'){const s=yStart(y);return isoD(d<s?yStart(y-1):s)}
+ if(f==='semi'){const [a,b]=sStarts(y,m);return isoD(d>=b?b:d>=a?a:sStarts(y,m-1)[1])}
  if(f==='week'||f==='biweek'){const st=f==='week'?7:14,a=pAnchor(),k=Math.floor(Math.round((d-a)/864e5)/st),x=new Date(a);x.setDate(x.getDate()+k*st);return isoD(x)}
- return iso.slice(0,7)+'-01'}
-function pAdd(id,n){const f=S.income.freq,d=new Date(id+'T00:00');
- if(f==='year'){d.setFullYear(d.getFullYear()+n);return isoD(d)}
- if(f==='month'){d.setDate(1);d.setMonth(d.getMonth()+n);return isoD(d)}
- if(f==='semi'){const k=(d.getFullYear()*12+d.getMonth())*2+(d.getDate()>15?1:0)+n,y=Math.floor(k/24),r=k-y*24;return y+'-'+pad(Math.floor(r/2)+1)+'-'+(r%2?'16':'01')}
+ const s=mStart(y,m);return isoD(d<s?mStart(y,m-1):s)}
+function pAdd(id,n){const f=S.income.freq,d=new Date(id+'T00:00'),y=d.getFullYear(),m=d.getMonth();
+ if(f==='year')return isoD(yStart(y+n));
+ if(f==='month')return isoD(mStart(y,m+n));
+ if(f==='semi'){const half=d>=sStarts(y,m)[1]?1:0,k=(y*12+m)*2+half+n,Y=Math.floor(k/24),r=k-Y*24;return isoD(sStarts(Y,Math.floor(r/2))[r%2])}
  d.setDate(d.getDate()+n*(f==='week'?7:14));return isoD(d)}
 function pEnd(id){const n=new Date(pAdd(id,1)+'T00:00');n.setDate(n.getDate()-1);return n}
-function pLabel(id,sh){const f=S.income.freq,d=new Date(id+'T00:00');
- if(f==='year')return String(d.getFullYear());
- if(f==='month')return mLabel(id.slice(0,7),sh);
+function pLabel(id,sh){const f=S.income.freq,d=new Date(id+'T00:00'),first=id.slice(5)==='01-01';
+ if(f==='year'&&first)return String(d.getFullYear());
+ if(f==='month'&&id.slice(8)==='01')return mLabel(id.slice(0,7),sh);
  const e=pEnd(id),m1=d.toLocaleDateString('en',{month:'short'}),m2=e.toLocaleDateString('en',{month:'short'}),yr=sh?'':', '+e.getFullYear();
  return (m1===m2?`${m1} ${d.getDate()}–${e.getDate()}`:`${m1} ${d.getDate()}–${m2} ${e.getDate()}`)+yr}
-function pTick(id){const f=S.income.freq,d=new Date(id+'T00:00');return f==='year'?String(d.getFullYear()):f==='month'?d.toLocaleDateString('en',{month:'short'}):d.toLocaleDateString('en',{month:'short',day:'numeric'})}
+function pTick(id){const f=S.income.freq,d=new Date(id+'T00:00');return f==='year'&&id.slice(5)==='01-01'?String(d.getFullYear()):f==='month'&&id.slice(8)==='01'?d.toLocaleDateString('en',{month:'short'}):d.toLocaleDateString('en',{month:'short',day:'numeric'})}
+// ---------- a budget can be changed for one pay period; everything else keeps the usual budget
+function withP(p,fn){const o=S.pb&&S.pb[p];if(!o)return fn();const keep=[...S.expenses.map(e=>[e,e.amt]),...S.incomes.map(x=>[x,x.amt])];
+ S.expenses.forEach(e=>{if(o.exp&&o.exp[e.id]!=null)e.amt=o.exp[e.id]});S.incomes.forEach(x=>{if(o.inc&&o.inc[x.id]!=null)x.amt=o.inc[x.id]});
+ try{return fn()}finally{keep.forEach(([it,v])=>it.amt=v)}}
+const dayN=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
+const dWk=iso=>new Date(iso+'T00:00').toLocaleDateString('en',{weekday:'short',month:'short',day:'numeric'});
+const inDays=n=>n===0?'today':n===1?'tomorrow':`in ${n} days`;
+let bPer=null;
 const curP=()=>pOf(dayISO());
 const pIn=(iso,id)=>iso>=id&&iso<=isoD(pEnd(id));
 migrate(S);
@@ -589,7 +618,7 @@ const slogSumP=p=>(S.slog||[]).filter(e=>pOf(slD(e))===p).reduce((a,e)=>a+num(e.
 const slogSumM=ym=>(S.slog||[]).filter(e=>slD(e).slice(0,7)===ym).reduce((a,e)=>a+num(e.amt),0);
 function slogPace(){const c=curP(),done=slogPers().filter(p=>p<c).slice(-6);if(!done.length)return null;const perP=done.reduce((a,p)=>a+slogSumP(p),0)/done.length;return {pace:perP*per(),perP,n:done.length}}
 const txInP=p=>{const e=isoD(pEnd(p));return T.tx.filter(t=>t.d>=p&&t.d<=e)};
-function leftP(p){const l=txInP(p);return l.length?{v:perInc()-sumT(l,'out'),src:'Track'}:{v:capacity()/per(),src:'budget'}}
+function leftP(p){return withP(p,()=>{const l=txInP(p);return l.length?{v:perInc()-sumT(l,'out'),src:'Track'}:{v:capacity()/per(),src:'budget'}})}
 function simulateP(over){
  const P=per(),save=Math.max(0,over!=null?over:capacity())/P;let less=S.start===thisYM?Math.max(0,slogSumM(thisYM)):0;const b={};S.goals.forEach(g=>b[g.id]=num(g.bal));
  const lastEv=S.events.reduce((m,e)=>Math.max(m,diffM(S.start,e.ym)),-1);
@@ -661,10 +690,18 @@ function slHint(){const el=$('slHint'),sel=$('slM');if(!el||!sel||!sel.value)ret
 function monthOpts(from,n,sel,blankL){let h=blankL?opt('',blankL,sel):'';for(let i=0;i<n;i++){const ym=addM(from,i);h+=opt(ym,mLabel(ym),sel)}return h}
 function inputs(){
  $('freq').value=S.income.freq;
- $('incs').innerHTML=S.incomes.map(x=>`<div class="row r-inc"><div><label for="in${x.id}">Source</label><input id="in${x.id}" data-l="incomes" data-id="${x.id}" data-f="name" value="${esc(x.name)}"></div><div><label for="ia${x.id}">${pw()[3]}</label><input id="ia${x.id}" type="number" min="0" step="50" inputmode="decimal" data-l="incomes" data-id="${x.id}" data-f="amt" value="${esc(x.amt)}"></div><button class="x pen" aria-label="Edit or delete ${esc(x.name)}" title="Edit or delete" data-a="rowMenu" data-k="incomes" data-id="${x.id}"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button></div>`).join('')||'<p class="mut small">No income added yet.</p>';
+ if(!bPer)bPer=curP();else bPer=pOf(bPer);
+ const pbo=S.pb&&S.pb[bPer],amtIn=(g,it)=>pbo?`data-l="pb" data-g="${g}" data-id="${it.id}" data-f="amt" value="${esc(pbo[g]&&pbo[g][it.id]!=null?pbo[g][it.id]:it.amt)}"`:null;
+ {const c=curP(),lab=bPer===c?'This pay period':bPer<c?'Past pay period':'Coming pay period';
+  $('pbar').className='pbar'+(pbo?' on':'');$('v-budget').classList.toggle('pbon',!!pbo);
+  $('pbar').innerHTML=`<div class="tnav"><button class="x" data-a="bPrev" aria-label="Previous pay period" title="Previous pay period">‹</button><b>${pLabel(bPer)}<small>${lab}</small></b><button class="x" data-a="bNext" aria-label="Next pay period" title="Next pay period">›</button></div>`+
+   (pbo?`<p><b style="color:var(--ink)">Custom budget for this pay period.</b> Amounts you change here only count for ${pLabel(bPer)}. Names and new items are shared.</p><div class="acts"><button class="ghost" data-a="pbReset">Go back to my usual budget</button></div>`
+       :`<p>Using your usual budget. Is this pay period different? Change the amounts just for ${pLabel(bPer)}.</p><div class="acts"><button data-a="pbCustom">Change for this pay period</button></div>`)}
+ {const pd=$('payDay'),f=S.income.freq;pd.value=S.payDay||'';$('payDayL').textContent=f==='semi'?'First payday of the month':f==='month'?'Payday (any month)':'A payday (any one)';}
+ $('incs').innerHTML=S.incomes.map(x=>`<div class="row r-inc"><div><label for="in${x.id}">Source</label><input id="in${x.id}" data-l="incomes" data-id="${x.id}" data-f="name" value="${esc(x.name)}"></div><div><label for="ia${x.id}">${pw()[3]}</label><input id="ia${x.id}" type="number" min="0" step="50" inputmode="decimal" ${amtIn('inc',x)||`data-l="incomes" data-id="${x.id}" data-f="amt" value="${esc(x.amt)}"`}></div><button class="x pen" aria-label="Edit or delete ${esc(x.name)}" title="Edit or delete" data-a="rowMenu" data-k="incomes" data-id="${x.id}"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button></div>`).join('')||'<p class="mut small">No income added yet.</p>';
  $('incHead').textContent=pw()[0]+' income';
  $('cur').innerHTML=CURS.map(c=>opt(c,c,S.cur)).join('');
- $('exps').innerHTML=S.expenses.map(e=>`<div class="row r-exp"><div><label for="en${e.id}">Item</label><input id="en${e.id}" data-l="expenses" data-id="${e.id}" data-f="name" value="${esc(e.name)}"></div><div><label for="ea${e.id}">${pw()[3]}</label><input id="ea${e.id}" type="number" min="0" step="10" data-l="expenses" data-id="${e.id}" data-f="amt" value="${esc(e.amt)}"></div><div class="ty"><label for="et${e.id}">Type</label><select id="et${e.id}" data-l="expenses" data-id="${e.id}" data-f="type">${opt('need','Need',e.type)}${opt('want','Want',e.type)}</select></div><button class="x pen" aria-label="Edit or delete ${esc(e.name)}" title="Edit or delete" data-a="rowMenu" data-k="expenses" data-id="${e.id}"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button></div>`).join('')||'<p class="mut">No expenses yet.</p>';
+ $('exps').innerHTML=S.expenses.map(e=>`<div class="row r-exp"><div><label for="en${e.id}">Item</label><input id="en${e.id}" data-l="expenses" data-id="${e.id}" data-f="name" value="${esc(e.name)}"></div><div><label for="ea${e.id}">${pw()[3]}</label><input id="ea${e.id}" type="number" min="0" step="10" ${amtIn('exp',e)||`data-l="expenses" data-id="${e.id}" data-f="amt" value="${esc(e.amt)}"`}></div><div class="ty"><label for="et${e.id}">Type</label><select id="et${e.id}" data-l="expenses" data-id="${e.id}" data-f="type">${opt('need','Need',e.type)}${opt('want','Want',e.type)}</select></div><button class="x pen" aria-label="Edit or delete ${esc(e.name)}" title="Edit or delete" data-a="rowMenu" data-k="expenses" data-id="${e.id}"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button></div>`).join('')||'<p class="mut">No expenses yet.</p>';
  $('expHead').textContent=pw()[0]+' spending';$('perEach').textContent=pw()[1];
  if(!$('txD').value)$('txD').value=todayISO();fillTxCats();
  $('start').innerHTML=monthOpts(addM(thisYM,-12),36,S.start);
@@ -733,7 +770,35 @@ function reqCheck(){
  box('nb-invest',[...m.budget.length?[{id:'',t:'Finish your budget first'}]:[],...m.save.length?[{id:'',t:'Finish your savings goals first'}]:[]],'Your investing plan needs these first:');
  return m.budget.length+m.save.length;
 }
-function out(){{const rb=$('exBtn');if(rb)rb.textContent=S.isEx?'Remove example':'Show example'}exNotes();if(dateMode()&&/^\d{4}-\d{2}-\d{2}$/.test(S.startDay||''))S.start=S.startDay.slice(0,7);out0();reqCheck();outT();bkCheck()}
+function out(){{const rb=$('exBtn');if(rb)rb.textContent=S.isEx?'Remove example':'Show example'}exNotes();if(dateMode()&&/^\d{4}-\d{2}-\d{2}$/.test(S.startDay||''))S.start=S.startDay.slice(0,7);out0();reqCheck();outT();bkCheck();outTime()}
+function budgetView(){
+ const inc=monthlyInc(),need=totExp('need'),want=totExp('want'),cap=inc-need-want,rate=inc>0?cap/inc:0;
+ const P=per(),W=pw(),pInc=inc/P,pCap=cap/P;const pct=x=>Math.round(x*100);
+ const cust=!!(S.pb&&S.pb[bPer]),Wl=cust?'in '+pLabel(bPer):W[1];
+ $('incTot').textContent=fmt(perInc());
+  // ---- budget: donut + bars
+ const needs=S.expenses.filter(e=>e.type==='need').sort((a,b)=>num(b.amt)-num(a.amt)),wants=S.expenses.filter(e=>e.type!=='need').sort((a,b)=>num(b.amt)-num(a.amt));
+ const shade=(arr,c)=>arr.map((e,i)=>({e,c:tint(Math.round(100-i*(45/Math.max(1,arr.length-1))),c)}));
+ const segs=[...shade(needs,'navy'),...shade(wants,'sky')].map(({e,c})=>({id:e.id,name:e.name,v:num(e.amt),c}));
+ if(pCap>0)segs.push({id:'',name:'Savings',v:pCap,c:'var(--b)',sav:true});
+ const denom=Math.max(pInc,segs.reduce((a,x)=>a+x.v,0),1);
+ window._dn={items:segs.map(x=>({name:x.name,c:x.c,big:fmt(x.v),sub:`${pct(x.v/denom)}% of pay | ${W[2]}`})),def:pInc>0?{name:'Savings rate',c:cap>=0?'var(--b)':'var(--coral)',big:pct(rate)+'%',sub:`${pct(need/inc)}% needs | ${pct(want/inc)}% wants`}:{name:'Add your pay',c:'var(--mut)',big:'–',sub:'to see the split'}};
+ $('bTop').innerHTML=`<div class="mut small">Left to save ${Wl}</div><div class="big ${cap>=0?'':'neg'}">${fmt(pCap)}</div><p class="small">${cap>=0?`That is a <b>${pct(rate)}% savings rate</b>, or ${P===1?'':`about ${fmt(cap)} a month and `}${fmt(cap*12)} a year.`:`You are ${fmt(-pCap)} short ${W[1]}. Trim wants first.`}${cap>0?' <a class="lnk" href="#save">See it go into your savings goals</a>':''}</p>`;
+ $('bBars').innerHTML=segs.map((x,i)=>`<div class="bar" data-i="${i}" data-id="${x.id}" title="${x.sav?'':'Click to edit'}"><span>${x.sav?'<b>Savings</b>':esc(x.name)}</span><div class="t"><i style="width:${x.v/denom*100}%;background:${x.c}"></i></div><span class="v">${x.sav?'<b>'+fmt(x.v)+'</b>':fmt(x.v)}</span></div>`).join('')+`<div class="legend" style="margin-top:8px"><span class="leg" style="--c:var(--navy)">Needs ${pct(need/Math.max(inc,1))}%</span><span class="leg" style="--c:var(--sky)">Wants ${pct(want/Math.max(inc,1))}%</span><span class="leg" style="--c:var(--b)">Savings ${pct(Math.max(0,cap)/Math.max(inc,1))}%</span></div>`;
+ $('bNote').innerHTML=`<p class="note">${inc<=0?'Add your income to start.':rate>=0.2?`You beat the common 50/30/20 guide (50% needs, 30% wants, 20% savings).`:`The common 50/30/20 guide aims for at least 20% to savings, ${fmt(pInc*0.2)} ${W[2]} here.`}${need/Math.max(inc,1)>0.5?' Needs are above 50% of pay.':''}</p><p class="mut small">Hover the chart or a row to see each amount; click a row to edit it.</p>`;
+ chart('donut',(w,h)=>{const sz=Math.min(w,h),cx=w/2,cy=h/2,r1=sz/2-6,r0=r1*.66;let a=0,svg=`<circle cx="${cx}" cy="${cy}" r="${(r0+r1)/2}" fill="none" stroke="${tint(8)}" stroke-width="${r1-r0}"/>`;
+  segs.forEach((x,i)=>{if(x.v<=0)return;const a1=a+x.v/denom*Math.PI*2;svg+=`<path data-i="${i}" d="${arc(cx,cy,r0,r1,a,a1)}" fill="${x.c}" stroke="var(--card)" stroke-width="2"><title>${esc(x.name)}: ${fmt(x.v)}</title></path>`;a=a1});return svg});
+ setB(hlB!=null&&hlB<segs.length?hlB:null);
+}
+function outTime(){
+ const t=dayISO(),c=curP(),nx=pAdd(c,1),len=dayN(c,nx),day=dayN(c,t)+1,left=dayN(t,nx),f=S.income.freq,has=!!payD();
+ const ph=$('payHint');if(ph)ph.innerHTML=has?`Your pay period runs <b>${pLabel(c)}</b>. Next payday: <b>${dWk(nx)}</b>, ${inDays(left)}.`+(f==='semi'?(()=>{const {D1}=payDays();return ` Paydays are the ${ord(D1)} and ${D1+15>=28?'the last day':'the '+ord(D1+15)} of each month.`})():'')
+  :`Set the date you get paid and your budget, tracking and savings follow your pay periods (for example the 25th to the 24th).`;
+ const fb=$('fromBudget');if(fb&&has){const nc=withP(nx,()=>capacity()/per());if(nc>0)fb.insertAdjacentHTML('beforeend',`<p class="small" style="margin-top:-2px">Next payday is <b>${dWk(nx)}</b> (${inDays(left)}). About ${fmt(nc)} of it can go to your goals.</p>`)}
+ const st=$('pstrip');if(!st)return;
+ if(!has){st.innerHTML=`<span>When's your payday? Set it to see what's left in this pay period and when more money comes in.</span><button class="ghost" data-a="goField" data-id="payDay">Set my payday</button>`;return}
+ st.innerHTML=`<span><span class="pp">This pay period:</span> ${pLabel(c)}</span><span class="sep">|</span><span>Day ${day} of ${len}</span><span class="sep">|</span><span>Next payday <b>${dWk(nx)}</b>, ${inDays(left)}</span><span class="pbarline" aria-hidden="true"><i style="width:${Math.min(100,day/len*100)}%"></i></span>`}
+const ord=d=>{const n=+String(d).slice(-2);return d+(n>10&&n<14?'th':['th','st','nd','rd'][d%10]||'th')};
 function out0(){
  const inc=monthlyInc(),need=totExp('need'),want=totExp('want'),cap=inc-need-want,rate=inc>0?cap/inc:0;
  const SP=slogPace(),sim=simulate(SP?SP.pace:null),pj=project(sim);
@@ -748,19 +813,7 @@ function out0(){
  {const n=paydaysFirst(),h=$('startHint');h.textContent=n==null?'':`${mLabel(S.start)} has ${n} payday${n===1?'':'s'} from this date, so it adds ${fmt(Math.max(0,cap)*firstF())} to your goals. Later months add about ${fmt(Math.max(0,cap))} (${fmt(Math.max(0,cap)/per())} ${pw()[2]}).`}
  S.goals.forEach(g=>{const h=$('gh'+g.id);if(!h)return;const full=g.kind==='debt'?num(g.bal)<=0.5&&!(g.bal===''):num(g.target)>0&&num(g.bal)>=num(g.target)-0.5;h.textContent=!full?'':g.kind==='debt'?'Paid off.':num(g.cap)>0?`Already full, so this ${fmt(num(g.cap))} goes to your other goals.`:'Already full.'});
  const MS=missing(),mb=MS.budget.length>0,msv=mb||MS.save.length>0;
-  // ---- budget: donut + bars
- const needs=S.expenses.filter(e=>e.type==='need').sort((a,b)=>num(b.amt)-num(a.amt)),wants=S.expenses.filter(e=>e.type!=='need').sort((a,b)=>num(b.amt)-num(a.amt));
- const shade=(arr,c)=>arr.map((e,i)=>({e,c:tint(Math.round(100-i*(45/Math.max(1,arr.length-1))),c)}));
- const segs=[...shade(needs,'navy'),...shade(wants,'sky')].map(({e,c})=>({id:e.id,name:e.name,v:num(e.amt),c}));
- if(pCap>0)segs.push({id:'',name:'Savings',v:pCap,c:'var(--b)',sav:true});
- const denom=Math.max(pInc,segs.reduce((a,x)=>a+x.v,0),1);
- window._dn={items:segs.map(x=>({name:x.name,c:x.c,big:fmt(x.v),sub:`${pct(x.v/denom)}% of pay | ${W[2]}`})),def:pInc>0?{name:'Savings rate',c:cap>=0?'var(--b)':'var(--coral)',big:pct(rate)+'%',sub:`${pct(need/inc)}% needs | ${pct(want/inc)}% wants`}:{name:'Add your pay',c:'var(--mut)',big:'–',sub:'to see the split'}};
- $('bTop').innerHTML=`<div class="mut small">Left to save ${W[1]}</div><div class="big ${cap>=0?'':'neg'}">${fmt(pCap)}</div><p class="small">${cap>=0?`That is a <b>${pct(rate)}% savings rate</b>, or ${P===1?'':`about ${fmt(cap)} a month and `}${fmt(cap*12)} a year.`:`You are ${fmt(-pCap)} short ${W[1]}. Trim wants first.`}${cap>0?' <a class="lnk" href="#save">See it go into your savings goals</a>':''}</p>`;
- $('bBars').innerHTML=segs.map((x,i)=>`<div class="bar" data-i="${i}" data-id="${x.id}" title="${x.sav?'':'Click to edit'}"><span>${x.sav?'<b>Savings</b>':esc(x.name)}</span><div class="t"><i style="width:${x.v/denom*100}%;background:${x.c}"></i></div><span class="v">${x.sav?'<b>'+fmt(x.v)+'</b>':fmt(x.v)}</span></div>`).join('')+`<div class="legend" style="margin-top:8px"><span class="leg" style="--c:var(--navy)">Needs ${pct(need/Math.max(inc,1))}%</span><span class="leg" style="--c:var(--sky)">Wants ${pct(want/Math.max(inc,1))}%</span><span class="leg" style="--c:var(--b)">Savings ${pct(Math.max(0,cap)/Math.max(inc,1))}%</span></div>`;
- $('bNote').innerHTML=`<p class="note">${inc<=0?'Add your income to start.':rate>=0.2?`You beat the common 50/30/20 guide (50% needs, 30% wants, 20% savings).`:`The common 50/30/20 guide aims for at least 20% to savings, ${fmt(pInc*0.2)} ${W[2]} here.`}${need/Math.max(inc,1)>0.5?' Needs are above 50% of pay.':''}</p><p class="mut small">Hover the chart or a row to see each amount; click a row to edit it.</p>`;
- chart('donut',(w,h)=>{const sz=Math.min(w,h),cx=w/2,cy=h/2,r1=sz/2-6,r0=r1*.66;let a=0,svg=`<circle cx="${cx}" cy="${cy}" r="${(r0+r1)/2}" fill="none" stroke="${tint(8)}" stroke-width="${r1-r0}"/>`;
-  segs.forEach((x,i)=>{if(x.v<=0)return;const a1=a+x.v/denom*Math.PI*2;svg+=`<path data-i="${i}" d="${arc(cx,cy,r0,r1,a,a1)}" fill="${x.c}" stroke="var(--card)" stroke-width="2"><title>${esc(x.name)}: ${fmt(x.v)}</title></path>`;a=a1});return svg});
- setB(hlB!=null&&hlB<segs.length?hlB:null);
+ withP(bPer,budgetView);
  // ---- save
  const gcol={};saveGoals.forEach((g,i)=>gcol[g.id]=tint([100,70,46,28,16][i%5]));S.goals.filter(g=>g.kind==='debt').forEach(g=>gcol[g.id]='var(--coral)');
  if(hlG&&!S.goals.some(g=>g.id===hlG)&&hlG!=='extra')hlG=null;
@@ -856,7 +909,9 @@ function out0(){
 /* ---------- events ---------- */
 function setPath(k,v){const p=k.split('.');let o=S;while(p.length>1)o=o[p.shift()];o[p[0]]=v}
 function onEdit(e){const t=e.target;if(e.type==='change'&&t.tagName!=='SELECT')return;
- if(t.dataset.k==='income.freq'&&t.value!==S.income.freq){const f=(MULT[S.income.freq]||1)/(MULT[t.value]||1);S.expenses.forEach(e=>e.amt=Math.round(num(e.amt)*f));S.incomes.forEach(x=>x.amt=Math.round(num(x.amt)*f));S.goals.forEach(g=>{if(num(g.cap)>0)g.cap=Math.round(num(g.cap)*f)});S.income.freq=t.value;persist();inputs();out();return}
+ if(t.dataset.k==='payDay'){if(e.type==='change')return;const old=S.pb||{};S.payDay=t.value;S.pb={};Object.keys(old).forEach(k=>{const q=pOf(k);if(!S.pb[q])S.pb[q]=old[k]});bPer=null;tPer=null;persist();inputs();out();return}
+ if(t.dataset.l==='pb'){const o=S.pb&&S.pb[bPer];if(!o)return;o[t.dataset.g]=o[t.dataset.g]||{};o[t.dataset.g][t.dataset.id]=t.value===''?'':num(t.value);persist();out();return}
+ if(t.dataset.k==='income.freq'&&t.value!==S.income.freq){S.pb={};bPer=null;tPer=null;const f=(MULT[S.income.freq]||1)/(MULT[t.value]||1);S.expenses.forEach(e=>e.amt=Math.round(num(e.amt)*f));S.incomes.forEach(x=>x.amt=Math.round(num(x.amt)*f));S.goals.forEach(g=>{if(num(g.cap)>0)g.cap=Math.round(num(g.cap)*f)});S.income.freq=t.value;persist();inputs();out();return}
  if(t.dataset.k==='inv.monthly'){S.inv.monthly=t.value===''?'':num(t.value)*per();if(t.id!=='im')$('im').value=t.value;persist();out();return}
  if(t.dataset.k){const numeric=t.type==='number'||t.type==='range';setPath(t.dataset.k,numeric?(t.value===''&&t.placeholder?'':num(t.value)):t.value);document.querySelectorAll(`[data-k="${t.dataset.k}"]`).forEach(el=>{if(el!==t&&el.type!=='range')el.value=t.value});if(t.dataset.k==='start')inputs()}
  else if(t.dataset.l){const list=t.dataset.l==='accts'?S.inv.accts:S[t.dataset.l];const it=list.find(x=>x.id===t.dataset.id);if(!it)return;it[t.dataset.f]=t.type==='number'?(t.value===''?'':num(t.value)):t.value;if(t.dataset.l==='goals'&&t.dataset.f==='cap'){const others=S.goals.reduce((a,g)=>g===it?a:a+num(g.cap),0),room=Math.max(0,Math.floor(capacity()/per()-others));if(num(it.cap)>room){it.cap=room;t.value=room||'';t.setCustomValidity('');pdfMsg(`Capped at ${fmt(room)}, what is left over after your other contributions.`)}}if(t.dataset.f==='kind')inputs()}
@@ -913,6 +968,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   del:()=>{const k=b.dataset.l;if(k==='accts')S.inv.accts=S.inv.accts.filter(x=>x.id!==id);else{S[k]=S[k].filter(x=>x.id!==id);if(k==='goals'){S.events=S.events.filter(x=>x.goal!==id);S.slog=(S.slog||[]).filter(x=>x.goal!==id)}}},
   up:()=>{const i=S.goals.findIndex(g=>g.id===id);if(i>0)[S.goals[i-1],S.goals[i]]=[S.goals[i],S.goals[i-1]]},
   efund:()=>{let g=S.goals.find(g=>/emergency/i.test(g.name));if(!g){g={id:uid(),name:'Emergency fund',kind:'save',bal:0,target:0,cap:0};S.goals.push(g)}g.target=Math.round(totExp('need')*(S.efMonths||3)/100)*100;S.efMonths=(S.efMonths||3)===3?6:3},
+  bPrev:()=>{bPer=pAdd(bPer,-1);inputs();out();return 'skip'},bNext:()=>{bPer=pAdd(bPer,1);inputs();out();return 'skip'},
+  pbCustom:()=>{S.pb=S.pb||{};S.pb[bPer]={inc:Object.fromEntries(S.incomes.map(x=>[x.id,x.amt])),exp:Object.fromEntries(S.expenses.map(e=>[e.id,e.amt]))};pdfMsg(`Change any amount below. It only counts for ${pLabel(bPer)}.`)},
+  pbReset:()=>{if(S.pb)delete S.pb[bPer];pdfMsg('Back to your usual budget for this pay period.')},
   reset:()=>toggleEx(),clear:()=>{S=blank();T={tx:[]};persistT()},
  };
  if(!acts[a])return;if(acts[a]()==='skip')return;persist();inputs();out()});
@@ -1025,6 +1083,13 @@ function rmHide(){const m=$('rowMenu');if(m&&!m.hidden){m.hidden=true;if(rm&&rm.
 function fillTxCats(){const sel=$('txC');if(!sel)return;const v=sel.value;sel.innerHTML=txCats($('txT').value).map(c=>opt(c.id,c.name,v)).join('')}
 async function saveFile(name,blob){
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);pdfMsg('Downloaded '+name+'.')}
+function timely(p,c,recv,spent,budTot){
+ const exp=perInc(),t=dayISO(),nx=pAdd(p,1),has=!!payD();
+ if(p>c)return `<div class="tnote"><b>Coming up.</b> This pay period starts ${dWk(p)}. You expect ${fmt(exp)} in pay${budTot?` and have a ${fmt(budTot)} budget`:''}.</div>`;
+ if(p<c)return '';
+ const left=dayN(t,nx),room=budTot-spent,inLine=exp<=0?'':recv>=exp-0.5?`Your pay for this period is in (${fmt(recv)}).`:`<b>${fmt(exp-recv)} still to come</b> this pay period (${fmt(recv)} of ${fmt(exp)} received so far).`;
+ const daily=room>0.5&&left>0?` That leaves about <b>${fmt(room/left)} a day</b> until ${has?'payday':'the next '+pNoun()} (${dWk(nx)}, ${inDays(left)}).`:room<=0.5&&budTot>0?` Your budget for this ${pNoun()} is used up; next ${has?'payday':pNoun()} is ${dWk(nx)}, ${inDays(left)}.`:'';
+ return `<div class="tnote">${inLine}${daily}</div>`}
 function coach(p,list,spent,budTot,bud){
  const c=curP();if(!list.length||p>c||budTot<=0)return '';
  const inc=perInc(),plan=Math.max(0,inc-budTot),can=Math.max(0,inc-spent),u=budTot-spent,past=p<c,n=pNoun(),mon=S.income.freq==='month'?mLabel(p.slice(0,7)).split(' ')[0]:pLabel(p,true);
@@ -1061,8 +1126,9 @@ function bkCheck(){
   if(due&&nowT>snz){const days=Math.floor((nowT-last)/D);
    html=`<div class="note warn bkn" style="margin:0 0 14px"><b>${last?`Your last backup was ${days} days ago.`:"You haven't backed up your record yet."}</b> Your record lives only in this browser. Clearing your browsing data, or not opening this page for a while in Safari, can erase it. <span class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="pdfb" data-a="backup" style="min-height:40px">Download backup</button><button class="ghost" data-a="bkLater" style="min-height:40px">Remind me next week</button></span></div>`}}
  ['bkT','bkS'].forEach(id=>{const el=$(id);if(el)el.innerHTML=html})}
-function outT(){
- const P=per(),c=curP();if(!tPer)tPer=c;else tPer=pOf(tPer);
+function outT(){const c=curP();if(!tPer)tPer=c;else tPer=pOf(tPer);return withP(tPer,outT0)}
+function outT0(){
+ const P=per(),c=curP();
  const p=tPer,n=pNoun(),list=txInP(p).sort((a,b)=>b.d.localeCompare(a.d));
  const spent=sumT(list,'out'),recv=sumT(list,'in'),budTot=totExp()/P;
  $('txListH').textContent=`${pLabel(p)}: ${list.length} transaction${list.length===1?'':'s'}`;
@@ -1073,7 +1139,8 @@ function outT(){
  if(!T.tx.length){$('tTop').innerHTML=nav+`<div class="empty"><b>Your spending vs budget shows here</b><p>Log what you spend <span class="dk">on the left</span><span class="ph">below</span> to see how each ${n} compares with your budget.</p></div>`;$('tFig').hidden=true;$('tBot').innerHTML='';return}
  $('tTop').innerHTML=nav+`
  <div class="tsum"><div><small>Received</small><b>${fmt(recv)}</b></div><div><small>Spent</small><b>${fmt(spent)}</b></div><div><small>${budTot-spent>=-0.5?'Left in budget':'Over budget'}</small><b class="${budTot-spent>=-0.5?'':'neg'}">${fmt(Math.abs(budTot-spent))}</b></div></div>
- <p class="small">You spent ${fmt(spent)} of your ${fmt(budTot)} budget for ${p===c?'this '+n:pLabel(p)}${p===c?' so far':''}${spent>budTot+0.5?`, ${fmt(spent-budTot)} over`:''}.</p>
+ <p class="small">You spent ${fmt(spent)} of your ${fmt(budTot)} budget for ${p===c?'this '+n:pLabel(p)}${p===c?' so far':''}${spent>budTot+0.5?`, ${fmt(spent-budTot)} over`:''}.${S.pb&&S.pb[p]?' This pay period has its own budget.':''}</p>
+ ${timely(p,c,recv,spent,budTot)}
  ${coach(p,list,spent,budTot,bud)}
  <h3>Budget vs actual</h3><div class="bva">${bud.map(r=>{const over=r.b>0?r.a>r.b+0.5:r.a>0.005;const w=r.b>0?Math.min(100,r.a/r.b*100):(r.a>0?100:0);return `<div class="bvr"><span>${esc(r.name)}</span><span class="bvb"><i class="${over?'over':''}" style="width:${w}%"></i></span><span class="${over?'neg':''}">${fmt(r.a)} <small class="mut">of ${r.b?fmt(r.b):'–'}</small></span></div>`}).join('')||'<p class="mut small">Add expenses on the Budget tab to compare.</p>'}</div>`;
  const months=[...Array(6)].map((_,i)=>pAdd(p,i-5)),data=months.map(m=>{const l=txInP(m);return {m,in:sumT(l,'in'),out:sumT(l,'out'),l}});
