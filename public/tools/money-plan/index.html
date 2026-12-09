@@ -198,6 +198,10 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .txform{padding:14px;border:1px solid var(--rule);border-radius:14px;background:var(--card);margin:10px 0 6px}
 .txform .acts{margin-top:10px}
+.exn{grid-column:1/-1;position:relative;margin:0;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--gold,#c78b22) 12%,var(--card));border:1px solid color-mix(in srgb,var(--gold,#c78b22) 35%,transparent)}
+.exn p{margin:6px 0 10px;line-height:1.5}.exn .exl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--gold,#c78b22) 70%,var(--ink))}
+.exn button{min-height:36px;padding:4px 14px}
+.exn[hidden]{display:none}@media(max-width:900px){.exn{order:-2}}
 .empty{border:1.5px dashed var(--rule);border-radius:14px;padding:44px 22px;text-align:center;margin:6px 0}
 .empty b{display:block;font-size:18px;margin-bottom:6px}.empty p{margin:0;color:var(--mut)}
 .ph{display:none}@media(max-width:900px){.dk{display:none}.ph{display:inline}}
@@ -270,12 +274,13 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
     <a href="#save" data-v="save">Save</a>
     <a href="#invest" data-v="invest">Invest</a>
     <div class="setg"><label for="freq">Budget</label><select id="freq" data-k="income.freq"><option value="month">Monthly</option><option value="semi">Twice a month</option><option value="biweek">Every 2 weeks</option><option value="week">Weekly</option><option value="year">Yearly</option></select><label for="cur">in</label><select id="cur" data-k="cur"></select></div>
-    <button class="navpdf" data-a="pdf">Save as PDF</button>
+    <button class="navpdf" data-a="reset" id="exBtn">Show example</button>
   </nav>
 </div></header>
 <div class="wrap">
 <main>
 <section id="v-budget" class="grid">
+  <div class="exn" id="ex-budget" hidden></div>
   <div>
     <h2>Your budget</h2>
     <p class="mut small">Add your take-home pay and what you spend <span id="perEach">each month</span>. Mark each expense as a need or a want.</p>
@@ -292,6 +297,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
 </section>
 
 <section id="v-save" class="grid" hidden>
+  <div class="exn" id="ex-save" hidden></div>
   <div>
     <h2>Savings goals</h2>
     <p class="mut small">Your goals fill from top to bottom: the first gets your savings until it's full, then the next. Tip: debt first, then a cash buffer, then the rest.</p>
@@ -322,6 +328,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
 </section>
 
 <section id="v-invest" class="grid" hidden>
+  <div class="exn" id="ex-invest" hidden></div>
   <div id="iGate" class="gate"></div>
   <div>
     <h2>Investing plan</h2>
@@ -347,6 +354,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
   <div class="res panel"><div class="needbox" id="nb-invest"></div><div id="iTop"></div><div class="sl"><div><label for="sRet">Yearly return <output id="oRet"></output></label><input type="range" id="sRet" min="0" max="12" step="0.5" data-k="inv.ret"></div><div><label for="sMon"><span id="sMonL">Invest per month</span> <output id="oMon"></output></label><input type="range" id="sMon" min="0" max="5000" step="25" data-k="inv.monthly"></div><div><label for="sInf">Inflation <output id="oInf"></output></label><input type="range" id="sInf" min="0" max="8" step="0.5" data-k="inv.infl"></div></div><div class="legend"><span class="leg" style="--c:var(--b)">Growth</span><span class="leg" style="--c:color-mix(in srgb,var(--sky) 55%,transparent)">What you put in</span><span class="leg dash" style="--c:var(--gold)">FI target</span></div><div class="fig"><svg id="invChart" role="img" aria-label="Investment growth by year"></svg><div class="tip" hidden></div></div><div id="iBot"></div></div>
 </section>
 <section id="v-track" class="grid" hidden>
+  <div class="exn" id="ex-track" hidden></div>
   <div>
     <h2>Track your money</h2>
     <p class="mut small">Log what you spend and what comes in, then compare each month with your budget. Everything stays in this browser.</p>
@@ -375,7 +383,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
   <p><span id="saveState">Your plan saves in this browser only; nothing is sent anywhere.</span></p>
   <p>For planning and learning only, not financial advice. Check tax rules and limits with your bank or an adviser.</p>
   <p>Made by <a class="lnk" href="/">Lovely Andeo</a>. <a class="lnk" href="/tools">More tools</a></p>
-  <div class="acts"><button data-a="reset">Show example</button></div>
+  <div class="acts"><button data-a="pdf">Save as PDF</button></div>
 </footer>
 <div class="toast pdfMsg" role="status"></div>
 </div>
@@ -401,14 +409,14 @@ const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
 
 function example(){
  const s=thisYM;
- const g=[{id:uid(),name:'Emergency fund',kind:'save',bal:3500,target:6000,cap:0},{id:uid(),name:'Vacation',kind:'save',bal:950,target:2000,cap:0}];
+ const g=[{id:uid(),name:'Emergency fund',kind:'save',bal:3500,target:6000,cap:0},{id:uid(),name:'Trip to Japan',kind:'save',bal:950,target:2000,cap:0}];
  const slog=[[-3,0,1200],[-3,1,300],[-2,0,1000],[-2,1,300],[-1,0,1300],[-1,1,350]].map(([m,k,amt])=>({id:uid(),ym:addM(s,m),d:addM(s,m)+'-01',goal:g[k].id,amt,ex:1}));
  return {v:1,expPer:true,capPer:true,saved:0,cur:'CAD',income:{amt:0,freq:'month'},incomes:[{id:uid(),name:'Salary',amt:3500}],
   expenses:[['Rent',1200,'need'],['Groceries',400,'need'],['Transit',100,'need'],['Phone',60,'need'],['Eating out',150,'want'],['Subscriptions',30,'want']].map(([name,amt,type])=>({id:uid(),name,amt,type})),
   start:s,goals:g,slog,isEx:true,
   events:[{id:uid(),type:'in',name:'Tax refund',ym:addM(s,4),amt:800,goal:g[0].id}],
   efMonths:3,
-  inv:{gate:'ask',chk:{},monthly:'',start:'',current:0,ret:6,infl:2,raise:2,spend:'',wr:4,years:30,accts:PRESETS.GEN.map(a=>({id:uid(),...a}))}};
+  inv:{gate:'go',chk:{},monthly:'',start:'',current:2500,ret:6,infl:2,raise:2,spend:'',wr:4,years:30,accts:PRESETS.CA.map(a=>({id:uid(),...a}))}};
 }
 function blank(){const e=example();delete e.isEx;e.incomes=[{id:uid(),name:'Salary',amt:''}];e.expenses=[{id:uid(),name:'Rent',amt:'',type:'need'}];e.goals=[{id:uid(),name:'Emergency fund',kind:'save',bal:'',target:'',cap:0}];e.slog=[];e.events=[];e.inv.current=0;return e}
 
@@ -619,7 +627,7 @@ function reqCheck(){
  box('nb-invest',[...m.budget.length?[{id:'',t:'Finish your budget first'}]:[],...m.save.length?[{id:'',t:'Finish your savings goals first'}]:[]],'Your investing plan needs these first:');
  return m.budget.length+m.save.length;
 }
-function out(){{const rb=document.querySelector('[data-a=reset]');if(rb)rb.textContent=S.isEx?'Remove example':'Show example'}if(dateMode()&&/^\d{4}-\d{2}-\d{2}$/.test(S.startDay||''))S.start=S.startDay.slice(0,7);out0();reqCheck();outT();bkCheck()}
+function out(){{const rb=$('exBtn');if(rb)rb.textContent=S.isEx?'Remove example':'Show example'}exNotes();if(dateMode()&&/^\d{4}-\d{2}-\d{2}$/.test(S.startDay||''))S.start=S.startDay.slice(0,7);out0();reqCheck();outT();bkCheck()}
 function out0(){
  const inc=monthlyInc(),need=totExp('need'),want=totExp('want'),cap=inc-need-want,rate=inc>0?cap/inc:0;
  const SP=slogPace(),sim=simulate(SP?SP.pace:null),pj=project(sim);
@@ -907,6 +915,15 @@ function coach(p,list,spent,budTot,bud){
   return `<div class="note"><b>Nice work: you stayed ${fmt(u)} under budget in ${mon}.</b> That means you could save ${fmt(can)}, ${fmt(u)} more than planned. Move the extra into a goal so it fills sooner.${goals.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><select id="mvG" style="flex:1 1 160px;min-height:40px">${goals.map(g=>opt(g.id,g.kind==='debt'?'Pay down '+g.name:g.name,'')).join('')}</select><button class="pdfb" data-a="moveExtra" data-id="${p}" style="min-height:40px">Add ${fmt(u)} to this goal</button></div>`:''}</div>`}
  const o=-u,why=top?` Most of it ${past?'was':'is'} ${esc(top.name)} (${fmt(top.a-top.b)} over).`:'';
  return `<div class="note warn"><b>${fmt(o)} over budget${past?` in ${mon}`:` this ${n}`}.</b> That ${past?'left':'leaves'} only ${fmt(can)} to save instead of ${fmt(plan)}.${why} ${past?`Try to keep ${top&&top.b>0?esc(top.name):'spending'} within budget this ${n}.`:`Cutting back for the rest of this ${n} protects your savings.`}</div>`}
+function exNotes(){
+ const on=!!S.isEx,inc=fmt(monthlyInc()),tot=fmt(totExp()),cap=fmt(Math.max(0,capacity())),sg=S.goals.filter(g=>g.kind==='save'),ef=sg[0],g2=sg[1],
+  wrap=t=>`<span class="exl">Example</span><p>${t}</p><button class="ghost" data-a="reset">Remove example</button>`,
+  accts=S.inv.accts.map(a=>esc(a.name.replace(/ \(.*\)/,''))),list=accts.length>1?accts.slice(0,-1).join(', ')+' and '+accts[accts.length-1]:accts.join('');
+ const N={budget:`<b>Meet Maya.</b> She's 28, works in marketing in Montreal and shares a two-bedroom apartment. She takes home ${inc} a month. Her spending adds up to ${tot}: that total becomes her spending limit in Track, and the ${cap} left over goes to her savings goals.`,
+  track:`<b>Maya logs what she spends here</b>, from rent to a birthday dinner. Each month is compared with her ${tot} budget, and whatever she doesn't spend can go into her savings goals.`,
+  save:`<b>Maya is saving for two things:</b> ${ef?`${esc(ef.name.toLowerCase())==='emergency fund'?'an emergency fund':esc(ef.name)} of ${fmt(num(ef.target))}, about three months of expenses`:'her goals'}${g2?`, and ${fmt(num(g2.target))} for a ${esc(g2.name.replace(/^./,c=>c.toLowerCase()))}`:''}. Each month she logs what she puts into each goal, and the forecast follows what she actually saves.`,
+  invest:`<b>Once her goals are full,</b> the ${cap} a month Maya was saving moves into investing${list?`, split between her ${list}`:''}. She already has ${fmt(num(S.inv.current))} invested. This shows how it could grow.`};
+ for(const k in N){const el=$('ex-'+k);if(!el)continue;el.hidden=!on;el.innerHTML=on?wrap(N[k]):''}}
 function toggleEx(){const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
  if(S.isEx){let p=null,t=null;try{p=JSON.parse(ls('bsi-plan-stash'));t=JSON.parse(ls('bsi-track-stash'))}catch(e){}
   S=p&&p.v===1?migrate(p):blank();T=t&&Array.isArray(t.tx)?t:{tx:[]};ls('bsi-plan-stash',null);ls('bsi-track-stash',null)}
