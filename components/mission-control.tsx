@@ -34,10 +34,10 @@ function Toggle({ label, section, on, onFlip }: { label: string; section?: strin
       aria-label={`Go to ${section ?? label}`}
     >
       <Led on={on} />
-      <span className="relative w-9 h-16 rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] shadow-inner">
+      <span className="relative w-8 h-14 sm:w-9 sm:h-16 rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] shadow-inner">
         <span
-          className={`absolute left-1 right-1 h-7 rounded-full bg-[#f6f1ea] knob shadow-[0_2px_0_#c9c0b2] transition-all duration-300 ${
-            on ? "top-[calc(100%-2rem)]" : "top-1"
+          className={`absolute left-1 right-1 h-6 sm:h-7 rounded-full bg-[#f6f1ea] knob shadow-[0_2px_0_#c9c0b2] transition-all duration-300 ${
+            on ? "top-[calc(100%-1.75rem)] sm:top-[calc(100%-2rem)]" : "top-1"
           } group-hover:bg-white`}
         />
       </span>
@@ -260,22 +260,22 @@ export default function MissionControl() {
               setDial((d) => d + 90)
               go("/shop")
             }}
-            className="group rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-4 flex flex-col items-center gap-2"
+            className="group rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-3 sm:p-4 flex flex-col items-center gap-2"
             aria-label="Go to the shop"
           >
-            <span className="relative w-16 h-16 rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] flex items-center justify-center">
+            <span className="relative w-12 h-12 sm:w-16 sm:h-16 [--tick:-19px] sm:[--tick:-26px] rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] flex items-center justify-center">
               {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
                 <span
                   key={a}
                   className="absolute w-[2px] h-1.5 bg-[#3a4290]"
-                  style={{ transform: `rotate(${a}deg) translateY(-26px)` }}
+                  style={{ transform: `rotate(${a}deg) translateY(var(--tick))` }}
                 />
               ))}
               <span
-                className="w-11 h-11 rounded-full bg-[#c78b22] cap shadow-[inset_0_-3px_0_rgba(0,0,0,0.25)] transition-transform duration-500 relative"
+                className="w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-[#c78b22] cap shadow-[inset_0_-3px_0_rgba(0,0,0,0.25)] transition-transform duration-500 relative"
                 style={{ transform: `rotate(${dial}deg)` }}
               >
-                <span className="absolute left-1/2 top-1 w-1 h-3.5 -translate-x-1/2 rounded-full bg-[#141a4d]" />
+                <span className="absolute left-1/2 top-1 w-1 h-2.5 sm:h-3.5 -translate-x-1/2 rounded-full bg-[#141a4d]" />
               </span>
             </span>
             <span className="font-mono-x text-[11px] sm:text-xs uppercase tracking-[0.12em] text-[#c9cdea]">Shop</span>
@@ -283,12 +283,12 @@ export default function MissionControl() {
 
           <button
             onClick={() => press("tools", "/tools")}
-            className="rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-4 flex flex-col items-center gap-2"
+            className="rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-3 sm:p-4 flex flex-col items-center gap-2"
             aria-label="Go to free tools"
           >
-            <span className="w-16 h-16 rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] flex items-center justify-center">
+            <span className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] flex items-center justify-center">
               <span
-                className={`w-12 h-12 rounded-full bg-[#e8957e] cap transition-all duration-150 ${
+                className={`w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-[#e8957e] cap transition-all duration-150 ${
                   pressed === "tools"
                     ? "translate-y-0.5 shadow-[inset_0_2px_4px_rgba(0,0,0,0.35)]"
                     : "shadow-[0_4px_0_#a84a2a]"
@@ -300,11 +300,11 @@ export default function MissionControl() {
 
           <button
             onClick={() => press("comms", "#contact")}
-            className="rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-4 flex flex-col items-center gap-2"
+            className="rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-3 sm:p-4 flex flex-col items-center gap-2"
             aria-label="Go to contact"
           >
-            <span className="w-16 h-16 rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] flex items-center justify-center">
-              <svg viewBox="0 0 40 40" className="w-9 h-9" aria-hidden="true">
+            <span className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] flex items-center justify-center">
+              <svg viewBox="0 0 40 40" className="w-7 h-7 sm:w-9 sm:h-9" aria-hidden="true">
                 <path d="M20 22 L20 36" stroke="#9aa6ff" strokeWidth="2" strokeLinecap="round" />
                 <circle cx="20" cy="20" r="3" fill="#f6f1ea" />
                 <path

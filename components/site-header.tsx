@@ -40,13 +40,13 @@ export default function SiteHeader({ home = false }: { home?: boolean }) {
 
   return (
     <header className="sticky top-0 z-40 bg-[#f6f1ea]/85 backdrop-blur-md">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
-        <a href={home ? "#" : "/"} className="flex items-center gap-3" aria-label="Lovely Andeo, home">
-          <span className="relative w-10 h-10 rounded-full bg-[#141a4d] flex items-center justify-center">
-            <span className="font-display text-[#f6f1ea] text-lg">LA</span>
+      <div className="max-w-6xl mx-auto px-4 sm:px-8 h-14 sm:h-16 flex items-center justify-between">
+        <a href={home ? "#" : "/"} className="flex items-center gap-2.5 sm:gap-3" aria-label="Lovely Andeo, home">
+          <span className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#141a4d] flex items-center justify-center">
+            <span className="font-display text-[#f6f1ea] text-base sm:text-lg">LA</span>
             <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#c78b22] ring-2 ring-[#f6f1ea]" />
           </span>
-          <span className="font-display text-lg text-[#141a4d]">Lovely Andeo</span>
+          <span className="font-display text-base sm:text-lg text-[#141a4d]">Lovely Andeo</span>
         </a>
 
         <div className="flex items-center gap-2">
@@ -56,7 +56,7 @@ export default function SiteHeader({ home = false }: { home?: boolean }) {
             onClick={() => setOpen(!open)}
             aria-expanded={open}
             aria-haspopup="menu"
-            className="flex items-center gap-2.5 pl-3.5 pr-3 h-10 rounded-full bg-[#141a4d] ring-1 ring-[#2a3170] font-mono-x text-xs uppercase tracking-[0.14em] text-[#f6f1ea] hover:bg-[#1b2260] transition-colors"
+            className="flex items-center gap-2.5 pl-3 pr-2.5 sm:pl-3.5 sm:pr-3 h-9 sm:h-10 rounded-full bg-[#141a4d] ring-1 ring-[#2a3170] font-mono-x text-xs uppercase tracking-[0.14em] text-[#f6f1ea] hover:bg-[#1b2260] transition-colors"
           >
             <span
               className={`w-2 h-2 rounded-full ${open ? "bg-[#f2b64a] shadow-[0_0_6px_2px_rgba(242,182,74,0.7)]" : "bg-[#3a4290]"}`}

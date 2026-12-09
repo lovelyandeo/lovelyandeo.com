@@ -27,7 +27,7 @@ export default function ThemeToggle() {
       onClick={flip}
       aria-label={dark ? "Switch to light mode" : "Switch to night mode"}
       title={dark ? "Light mode" : "Night mode"}
-      className="w-10 h-10 rounded-full bg-[#141a4d] ring-1 ring-[#2a3170] text-[#f2b64a] hover:bg-[#1b2260] flex items-center justify-center transition-colors"
+      className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#141a4d] ring-1 ring-[#2a3170] text-[#f2b64a] hover:bg-[#1b2260] flex items-center justify-center transition-colors"
     >
       {dark === null ? <span className="w-4 h-4" /> : dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
     </button>

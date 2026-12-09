@@ -24,8 +24,8 @@ export default function ShopPage() {
     <div className="orbital min-h-screen bg-desk text-[#141a4d] font-body flex flex-col">
       <SiteHeader />
 
-      <header className="relative px-5 sm:px-8 pt-16 sm:pt-20 pb-12 overflow-hidden">
-        <svg className="absolute -right-32 -top-40 w-[460px] h-[460px] pointer-events-none" viewBox="0 0 460 460" aria-hidden="true">
+      <header className="relative px-4 sm:px-8 pt-10 sm:pt-20 pb-8 sm:pb-12 overflow-hidden">
+        <svg className="absolute -right-24 -top-28 w-[300px] h-[300px] sm:-right-32 sm:-top-40 sm:w-[460px] sm:h-[460px] pointer-events-none" viewBox="0 0 460 460" aria-hidden="true">
           <circle cx="230" cy="230" r="220" fill="none" stroke="#e8957e" strokeWidth="1.2" />
           <circle cx="230" cy="230" r="150" fill="none" stroke="#141a4d" strokeOpacity="0.12" strokeDasharray="2 7" />
           <g className="animate-orbit">
@@ -34,14 +34,14 @@ export default function ShopPage() {
         </svg>
         <div className="max-w-6xl mx-auto relative">
           <div className="font-mono-x text-xs sm:text-sm text-[#a84a2a] mb-3">digital downloads</div>
-          <h1 className="font-display text-5xl sm:text-6xl text-[#141a4d] mb-4">Shop</h1>
-          <p className="text-lg text-[#4a5080] leading-relaxed max-w-2xl">
+          <h1 className="font-display text-4xl sm:text-6xl text-[#141a4d] mb-3 sm:mb-4">Shop</h1>
+          <p className="text-base sm:text-lg text-[#4a5080] leading-relaxed max-w-2xl">
             Templates, planners and guides I&apos;ve made, ready to download.
           </p>
         </div>
       </header>
 
-      <main className="px-5 sm:px-8 pb-20 flex-1">
+      <main className="px-4 sm:px-8 pb-14 sm:pb-20 flex-1">
         <div className="max-w-6xl mx-auto grid gap-6">
           {products.length > 0 ? (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -64,8 +64,8 @@ export default function ShopPage() {
               ))}
             </div>
           ) : (
-            <section className="relative overflow-hidden rounded-2xl bg-[#141a4d] text-[#f6f1ea] p-7 sm:p-10">
-              <svg className="absolute -right-24 -bottom-28 w-[340px] h-[340px] pointer-events-none" viewBox="0 0 340 340" aria-hidden="true">
+            <section className="relative overflow-hidden rounded-2xl bg-[#141a4d] text-[#f6f1ea] p-5 sm:p-10">
+              <svg className="absolute -right-20 -bottom-24 w-[240px] h-[240px] sm:-right-24 sm:-bottom-28 sm:w-[340px] sm:h-[340px] pointer-events-none" viewBox="0 0 340 340" aria-hidden="true">
                 <circle cx="170" cy="170" r="165" fill="none" stroke="#2d3aa6" strokeWidth="1" />
                 <circle cx="170" cy="170" r="115" fill="none" stroke="#2d3aa6" strokeWidth="1" strokeDasharray="3 8" />
               </svg>
@@ -74,8 +74,8 @@ export default function ShopPage() {
                   <span className="w-2.5 h-2.5 rounded-full bg-[#f2b64a] shadow-[0_0_8px_2px_rgba(242,182,74,0.7)] animate-pulse" />
                   launch status | in preparation
                 </div>
-                <h2 className="font-display text-3xl sm:text-4xl mb-3">The first products are on the launch pad</h2>
-                <p className="text-[#c9cdea] text-lg leading-relaxed max-w-2xl mb-7">
+                <h2 className="font-display text-2xl sm:text-4xl mb-2 sm:mb-3">The first products are on the launch pad</h2>
+                <p className="text-[#c9cdea] text-base sm:text-lg leading-relaxed max-w-2xl mb-5 sm:mb-7">
                   Follow along on Instagram or LinkedIn to hear when the first drop goes live.
                 </p>
                 <div className="flex flex-wrap gap-3">
@@ -83,7 +83,7 @@ export default function ShopPage() {
                     href={INSTAGRAM}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 bg-[#c78b22] hover:bg-[#b37b1b] text-[#1f1400] px-5 py-3 rounded-full transition-colors"
+                    className="inline-flex items-center gap-2 bg-[#c78b22] hover:bg-[#b37b1b] text-[#1f1400] text-sm sm:text-base px-4 py-2.5 sm:px-5 sm:py-3 rounded-full transition-colors"
                   >
                     <Instagram className="w-4 h-4" /> Follow on Instagram
                   </a>
@@ -91,7 +91,7 @@ export default function ShopPage() {
                     href={LINKEDIN}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 border border-[#f6f1ea]/30 hover:border-[#f6f1ea] px-5 py-3 rounded-full transition-colors"
+                    className="inline-flex items-center gap-2 border border-[#f6f1ea]/30 hover:border-[#f6f1ea] text-sm sm:text-base px-4 py-2.5 sm:px-5 sm:py-3 rounded-full transition-colors"
                   >
                     <Linkedin className="w-4 h-4" /> Follow on LinkedIn
                   </a>
@@ -102,23 +102,23 @@ export default function ShopPage() {
 
           <a
             href="/tools/money-plan"
-            className="group grid md:grid-cols-[1fr_auto] gap-5 items-center bg-[#fffdf9] border border-[#e4dccf] rounded-2xl p-6 sm:p-8 hover:border-[#2d3aa6] transition-colors"
+            className="group grid md:grid-cols-[1fr_auto] gap-5 items-center bg-[#fffdf9] border border-[#e4dccf] rounded-2xl p-5 sm:p-8 hover:border-[#2d3aa6] transition-colors"
           >
             <div>
               <div className="font-mono-x text-xs sm:text-sm text-[#a84a2a] mb-2">free | while you wait</div>
-              <h2 className="font-display text-2xl sm:text-3xl text-[#141a4d] mb-2">Budget, Save, Invest planner</h2>
+              <h2 className="font-display text-xl sm:text-3xl text-[#141a4d] mb-2">Budget, Save, Invest planner</h2>
               <p className="text-[#4a5080] leading-relaxed max-w-2xl">
                 Plan every pay, see when your savings goals are done, then project your investments.
               </p>
             </div>
-            <span className="inline-flex items-center gap-2 bg-[#2d3aa6] group-hover:bg-[#232e8a] text-white px-5 py-3 rounded-full transition-colors justify-self-start">
+            <span className="inline-flex items-center gap-2 bg-[#2d3aa6] group-hover:bg-[#232e8a] text-white text-sm sm:text-base px-4 py-2.5 sm:px-5 sm:py-3 rounded-full transition-colors justify-self-start">
               Open the planner <ArrowRight className="w-4 h-4" />
             </span>
           </a>
         </div>
       </main>
 
-      <footer className="bg-[#0d1238] text-[#9aa1cf] py-8 px-5 sm:px-8">
+      <footer className="bg-[#0d1238] text-[#9aa1cf] py-6 sm:py-8 px-4 sm:px-8">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 text-sm">
           <p>© {new Date().getFullYear()} Lovely Andeo</p>
           <p className="font-mono-x text-xs">Bridging cultures, building communities, reaching for the stars.</p>
