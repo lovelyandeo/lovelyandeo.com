@@ -198,6 +198,14 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .txform{padding:14px;border:1px solid var(--rule);border-radius:14px;background:var(--card);margin:10px 0 6px}
 .txform .acts{margin-top:10px}
+.helpfab~*{}footer{padding-bottom:72px}
+.more{margin-top:10px;min-height:38px;padding:6px 16px}
+.helpfab{position:fixed;right:18px;bottom:18px;z-index:40;min-height:44px;padding:8px 18px;border-radius:999px;background:var(--b);color:#fff;border:0;font-weight:600;box-shadow:0 6px 20px rgba(20,26,77,.25);cursor:pointer}
+.helpfab:hover{filter:brightness(1.08)}
+.helpp{position:fixed;right:18px;bottom:76px;z-index:41;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 110px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:16px;padding:16px 18px;box-shadow:0 14px 40px rgba(20,26,77,.22);font-size:15px;line-height:1.5}
+.helpp[hidden]{display:none}.helpp .hph{display:flex;justify-content:space-between;align-items:center;font-size:17px}
+.helpp h4{margin:14px 0 4px;font-size:15px}.helpp p{margin:6px 0}.helpp .acts{margin-top:12px}
+@media(max-width:600px){.helpfab{right:12px;bottom:12px;padding:8px 14px;font-size:14px}.helpp{right:12px;left:12px;width:auto;bottom:66px}}
 .exn{grid-column:1/-1;position:relative;margin:0;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--gold,#c78b22) 12%,var(--card));border:1px solid color-mix(in srgb,var(--gold,#c78b22) 35%,transparent)}
 .exn p{margin:6px 0 10px;line-height:1.5}.exn .exl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--gold,#c78b22) 70%,var(--ink))}
 .exn button{min-height:36px;padding:4px 14px}
@@ -333,7 +341,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
   <div>
     <h2>Investing plan</h2>
     <div id="iReady"></div>
-    <p class="mut small">Starts when your savings goals are done. Returns are estimates, not promises. Figures are in today's money.</p>
+    <p class="mut small">Starts when your savings goals are done. Returns are estimates, not promises. Figures are in today's money. For planning and learning only, not financial advice.</p>
     <div class="two">
       <div><label for="im" id="imL">Invest per month</label><input id="im" type="number" min="0" step="50" data-k="inv.monthly" placeholder="auto"></div>
       <div><label for="ist">Start investing</label><select id="ist" data-k="inv.start"></select></div>
@@ -370,22 +378,26 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
     </div>
     <h3 id="txListH">This month</h3>
     <div id="txList"></div>
-    <h3 id="yourData">Your data</h3>
-    <p class="mut small">Everything you enter stays in this browser. A backup is one file with your whole record: budget, transactions, savings goals and log, and investing plan. Restore it here or on another device.</p>
-    <div id="instTip"></div>
-    <div class="acts"><button data-a="backup">Download backup</button><button data-a="restore">Restore backup</button><button data-a="txCsv">Export to spreadsheet</button></div>
-    <input type="file" id="restoreF" accept=".json,application/json" hidden>
   </div>
   <div class="res panel"><div id="bkT"></div><div id="tTop"></div><div id="tFig"><div class="fig"><svg id="trackChart" role="img" aria-label="Money in and out by month"></svg><div class="tip" hidden></div></div><div class="tleg"><span><i style="--c:var(--b)"></i>Received</span><span><i style="--c:var(--coral)"></i>Spent</span><span><i style="--c:var(--ink);height:2px;vertical-align:3px"></i>Budget</span></div></div><div id="tBot"></div></div>
 </section>
 </main>
 <footer>
-  <p><span id="saveState">Your plan saves in this browser only; nothing is sent anywhere.</span></p>
-  <p>For planning and learning only, not financial advice. Check tax rules and limits with your bank or an adviser.</p>
   <p>Made by <a class="lnk" href="/">Lovely Andeo</a>. <a class="lnk" href="/tools">More tools</a></p>
   <div class="acts"><button data-a="pdf">Save as PDF</button></div>
 </footer>
 <div class="toast pdfMsg" role="status"></div>
+<button class="helpfab" data-a="helpOpen" aria-haspopup="dialog">How to save my data</button>
+<div class="helpp" id="helpP" role="dialog" aria-label="How to save my data" hidden>
+  <div class="hph"><b>How to save my data</b><button class="x" data-a="helpClose" aria-label="Close">×</button></div>
+  <p><span id="saveState">Your plan saves in this browser only; nothing is sent anywhere.</span> It stays when you close the page, as long as you come back in the same browser. Private windows don't keep it.</p>
+  <h4>Keep it on your phone or computer</h4>
+  <p><b>iPhone:</b> in Safari, tap Share, then Add to Home Screen.<br><b>Android:</b> open the browser menu and tap Install app.<br><b>Computer:</b> click the install icon in the address bar, or bookmark this page.</p>
+  <h4>Back up or move to another device</h4>
+  <p>A backup is one file with your whole record: budget, transactions, savings and investing plan. Keep it in iCloud Drive, Google Drive or an email to yourself. To sync another device, download a backup here and restore it there. Restoring replaces what's on that device.</p>
+  <div class="acts"><button class="pdfb" data-a="backup">Download backup</button><button data-a="restore">Restore backup</button><button data-a="txCsv">Export transactions</button></div>
+  <input type="file" id="restoreF" accept=".json,application/json" hidden>
+</div>
 </div>
 <script>
 {
@@ -547,8 +559,8 @@ function renderSlog(){
  const m=$('slM'),g=$('slG'),c=curP(),pm=m.value?pOf(m.value):c,pg=g.value;$('slML').textContent=pNounC();
  m.innerHTML=Array.from({length:13},(_,i)=>pAdd(c,-i)).map(p=>opt(p,pLabel(p)+(p===c?' (now)':''),pm)).join('');
  g.innerHTML=S.goals.map(x=>opt(x.id,x.kind==='debt'?'Pay down '+x.name:x.name,pg)).join('');
- const ps=[...new Set((S.slog||[]).map(e=>pOf(slD(e))))].sort().reverse().slice(0,6);
- $('slList').innerHTML=ps.length?ps.map(p=>{const l=S.slog.filter(e=>pOf(slD(e))===p);return `<div class="sllm"><b>${pLabel(p)}</b><span>${fmt(slogSumP(p))} saved</span></div><ul class="txl slg">${l.map(e=>{const go=S.goals.find(x=>x.id===e.goal);return `<li><span class="txc"><b>${esc(go?go.name:'Removed goal')}</b>${e.src?`<small>${esc(e.src)}</small>`:''}</span><span class="txa${e.amt>=0?' pos':''}">${e.amt>=0?'+':'−'}${fmt(Math.abs(num(e.amt)),2)}</span><button class="x" aria-label="Delete this entry" title="Delete" data-a="delSlog" data-id="${e.id}">×</button></li>`}).join('')}</ul>`}).join(''):'<p class="mut small">Nothing logged yet.</p>';
+ const ps=[...new Set((S.slog||[]).map(e=>pOf(slD(e))))].sort().reverse(),tot=(S.slog||[]).length;let left=slAll?1e9:5;
+ $('slList').innerHTML=ps.length?ps.map(p=>{if(left<=0)return '';const l0=S.slog.filter(e=>pOf(slD(e))===p),l=l0.slice(0,left);left-=l.length;return `<div class="sllm"><b>${pLabel(p)}</b><span>${fmt(slogSumP(p))} saved</span></div><ul class="txl slg">${l.map(e=>{const go=S.goals.find(x=>x.id===e.goal);return `<li><span class="txc"><b>${esc(go?go.name:'Removed goal')}</b>${e.src?`<small>${esc(e.src)}</small>`:''}</span><span class="txa${e.amt>=0?' pos':''}">${e.amt>=0?'+':'−'}${fmt(Math.abs(num(e.amt)),2)}</span><button class="x" aria-label="Delete this entry" title="Delete" data-a="delSlog" data-id="${e.id}">×</button></li>`}).join('')}</ul>`}).join('')+(tot>5?`<button class="ghost more" data-a="slMore">${slAll?'Show less':`See all ${tot} entries`}</button>`:''):'<p class="mut small">Nothing logged yet.</p>';
  slHint()}
 function slHint(){const el=$('slHint'),sel=$('slM');if(!el||!sel||!sel.value)return;const p=sel.value,lo=leftP(p),done=slogSumP(p),rem=lo.v-done;
  el.innerHTML=`${p===curP()?'This '+pNoun():pLabel(p)}: <b>${fmt(Math.max(0,lo.v))}</b> left over to save${lo.src==='Track'?', from what you spent in Track':', from your budget'}${done?`. ${fmt(done)} already logged`:''}.${rem>0.5?` <button class="ghost" data-a="slUse" data-id="${Math.round(rem*100)/100}" style="min-height:32px;padding:2px 12px;margin-left:4px">Use ${fmt(rem)}</button>`:''}`}
@@ -762,6 +774,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  const acts={
   addInc:()=>S.incomes.push({id:uid(),name:'Other income',amt:0}),
   addExp:()=>S.expenses.push({id:uid(),name:'New expense',amt:0,type:'want'}),
+  txMore:()=>{txAll=!txAll;out();return 'skip'},slMore:()=>{slAll=!slAll;renderSlog();return 'skip'},
+  helpOpen:()=>{const h=$('helpP');h.hidden=!h.hidden;if(!h.hidden)h.querySelector('.x').focus();return 'skip'},helpClose:()=>{$('helpP').hidden=true;return 'skip'},
   slUse:()=>{$('slA').value=id;$('slT').value='in';$('slA').focus();return 'skip'},
   bkLater:()=>{try{localStorage.setItem('bsi-backup-snooze',String(Date.now()+7*864e5))}catch(e){}},
   addSlog:()=>{const a=num($('slA').value),g=S.goals.find(x=>x.id===$('slG').value);if(!(a>0)||!g){pdfMsg('Enter an amount first.');$('slA').focus();return}const v=$('slT').value==='out'?-a:a;
@@ -784,8 +798,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
    T.moved=T.moved||{};T.moved[pid]={amt:Math.round(u*100)/100,name:g.name};persist();persistT();inputs();out();pdfMsg(`Added ${fmt(u)} to ${g.name}. Your Save tab is updated.`);return 'skip'},
   clearEx:()=>{if(S.isEx)toggleEx();else{T={tx:[],noEx:true};persistT()}},
   delTx:()=>{T.tx=T.tx.filter(t=>t.id!==id);if(!T.tx.length){T={tx:[],noEx:true}}persistT();out();return 'skip'},
-  tPrev:()=>{tPer=pAdd(tPer,-1);out();return 'skip'},
-  tNext:()=>{tPer=pAdd(tPer,1);out();return 'skip'},
+  tPrev:()=>{tPer=pAdd(tPer,-1);txAll=false;out();return 'skip'},
+  tNext:()=>{tPer=pAdd(tPer,1);txAll=false;out();return 'skip'},
   backup:()=>{try{localStorage.setItem('bsi-backup-at',String(Date.now()));localStorage.removeItem('bsi-backup-snooze')}catch(e){}setTimeout(out,50);saveFile(`money-plan-backup-${todayISO()}.json`,new Blob([JSON.stringify({app:'money-plan',v:1,saved:new Date().toISOString(),plan:S,track:T})],{type:'application/json'}));return 'skip'},
   restore:()=>{$('restoreF').click();return 'skip'},
   txCsv:()=>{if(!T.tx.length){pdfMsg('No transactions to export yet.');return 'skip'}const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
@@ -891,7 +905,7 @@ function exampleTx(){
  for(const k of ['-3','-2','-1','0']){const ym=addM(thisYM,+k);M[k].forEach(([d,type,cn,amt,note])=>{if(k==='0'&&d>today)return;out.push({id:'ex'+(i++),d:ym+'-'+pad(d),amt,type,cat:'',cn,note})})}
  return out}
 let T=(()=>{try{const t=JSON.parse(localStorage.getItem(TKEY));if(t&&Array.isArray(t.tx))return t}catch(e){}return {tx:[]}})();
-let tPer=null;
+let tPer=null,txAll=false,slAll=false;
 function persistT(){try{localStorage.setItem(TKEY,JSON.stringify(T))}catch(e){pdfMsg('Could not save. Your browser storage may be full.')}}
 const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 function txCats(type){return type==='in'?[...S.incomes.map(x=>({id:x.id,name:x.name||'Income'})),{id:'oin',name:'Other income'}]:[...S.expenses.map(x=>({id:x.id,name:x.name||'Expense'})),{id:'oout',name:'Other spending'}]}
@@ -943,7 +957,7 @@ function outT(){
  const p=tPer,n=pNoun(),list=txInP(p).sort((a,b)=>b.d.localeCompare(a.d));
  const spent=sumT(list,'out'),recv=sumT(list,'in'),budTot=totExp()/P;
  $('txListH').textContent=`${pLabel(p)}: ${list.length} transaction${list.length===1?'':'s'}`;
- $('txList').innerHTML=(T.ex?'<div class="note" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>These are example transactions. They disappear when you add your first one.</span><button class="ghost" data-a="clearEx" style="min-height:38px;padding:6px 14px">Clear examples</button></div>':'')+(list.length?`<ul class="txl">${list.map(t=>`<li><span class="txd">${dLab(new Date(t.d+'T00:00'))}</span><span class="txc"><b>${esc(catName(t))}</b>${t.note?`<small>${esc(t.note)}</small>`:''}</span><span class="txa${t.type==='in'?' pos':''}">${t.type==='in'?'+':'−'}${fmt(num(t.amt),2)}</span><button class="x" aria-label="Delete this transaction" title="Delete" data-a="delTx" data-id="${t.id}">×</button></li>`).join('')}</ul>`:`<p class="mut small">Nothing logged this ${n} yet.</p>`);
+ $('txList').innerHTML=(T.ex?'<div class="note" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>These are example transactions. They disappear when you add your first one.</span><button class="ghost" data-a="clearEx" style="min-height:38px;padding:6px 14px">Clear examples</button></div>':'')+(list.length?`<ul class="txl">${(txAll?list:list.slice(0,5)).map(t=>`<li><span class="txd">${dLab(new Date(t.d+'T00:00'))}</span><span class="txc"><b>${esc(catName(t))}</b>${t.note?`<small>${esc(t.note)}</small>`:''}</span><span class="txa${t.type==='in'?' pos':''}">${t.type==='in'?'+':'−'}${fmt(num(t.amt),2)}</span><button class="x" aria-label="Delete this transaction" title="Delete" data-a="delTx" data-id="${t.id}">×</button></li>`).join('')}</ul>${list.length>5?`<button class="ghost more" data-a="txMore">${txAll?'Show less':`See all ${list.length} transactions`}</button>`:''}`:`<p class="mut small">Nothing logged this ${n} yet.</p>`);
  const bud=S.expenses.map(e=>({name:e.name||'Expense',b:num(e.amt),a:sumT(list,'out',t=>catId(t)===e.id)}));
  const other=sumT(list,'out',t=>!S.expenses.some(e=>e.id===catId(t)));if(other>0.005)bud.push({name:'Other spending',b:0,a:other});
  const nav=`<div class="tnav"><button class="x" data-a="tPrev" aria-label="Previous ${n}" title="Previous ${n}">‹</button><b>${pLabel(p)}</b><button class="x" data-a="tNext" aria-label="Next ${n}" title="Next ${n}" ${p>=pAdd(c,1)?'disabled':''}>›</button></div>`;
@@ -979,6 +993,8 @@ function route(){const v=['budget','track','save','invest'].includes(location.ha
  document.querySelectorAll('nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  out()}
 addEventListener('hashchange',route);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const h=$('helpP');if(h&&!h.hidden)h.hidden=true}});
+document.addEventListener('click',e=>{const h=$('helpP');if(h&&!h.hidden&&!e.target.closest('#helpP,.helpfab'))h.hidden=true});
 document.addEventListener('change',e=>{if(e.target.id==='txT')fillTxCats();if(e.target.id==='slM')slHint()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='txA'||e.target.id==='txN')){e.preventDefault();document.querySelector('[data-a=addTx]').click()}});
 document.addEventListener('change',async e=>{if(e.target.id!=='restoreF')return;const f=e.target.files[0];e.target.value='';if(!f)return;
