@@ -659,10 +659,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   autoInv:()=>{S.inv.monthly=''},
   gateCheck:()=>{S.inv.gate='check';setTimeout(()=>$('iGate').scrollIntoView({block:'nearest'}),0)},
   gateGo:()=>{S.inv.gate='go';setTimeout(()=>{window.dispatchEvent(new Event('resize'));$('v-invest').scrollIntoView({block:'start'})},0)},
-  addTx:()=>{const a=num($('txA').value);if(!(a>0)){pdfMsg('Enter an amount first.');$('txA').focus();return 'skip'}
+  addTx:()=>{const a=num($('txA').value);if(!(a>0)){pdfMsg('Enter an amount first.');$('txA').focus();return 'skip'}const wasEx=!!T.ex;if(wasEx){T.tx=[];T.ex=false}
    const d=/^\d{4}-\d{2}-\d{2}$/.test($('txD').value)?$('txD').value:todayISO(),type=$('txT').value,cat=$('txC').value;
    T.tx.push({id:uid(),d,amt:Math.round(a*100)/100,type,cat,cn:(txCats(type).find(c=>c.id===cat)||{}).name||'',note:$('txN').value.trim().slice(0,80)});
-   persist();persistT();tMonth=d.slice(0,7);$('txA').value='';$('txN').value='';$('txA').focus();out();pdfMsg('Added.');return 'skip'},
+   persist();persistT();tMonth=d.slice(0,7);$('txA').value='';$('txN').value='';$('txA').focus();out();pdfMsg(wasEx?'Added. The example transactions were cleared.':'Added.');return 'skip'},
   delTx:()=>{T.tx=T.tx.filter(t=>t.id!==id);persistT();out();return 'skip'},
   tPrev:()=>{tMonth=addM(tMonth,-1);out();return 'skip'},
   tNext:()=>{tMonth=addM(tMonth,1);out();return 'skip'},
@@ -678,7 +678,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   del:()=>{const k=b.dataset.l;if(k==='accts')S.inv.accts=S.inv.accts.filter(x=>x.id!==id);else{S[k]=S[k].filter(x=>x.id!==id);if(k==='goals')S.events=S.events.filter(x=>x.goal!==id)}},
   up:()=>{const i=S.goals.findIndex(g=>g.id===id);if(i>0)[S.goals[i-1],S.goals[i]]=[S.goals[i],S.goals[i-1]]},
   efund:()=>{let g=S.goals.find(g=>/emergency/i.test(g.name));if(!g){g={id:uid(),name:'Emergency fund',kind:'save',bal:0,target:0,cap:0};S.goals.push(g)}g.target=Math.round(totExp('need')*(S.efMonths||3)/100)*100;S.efMonths=(S.efMonths||3)===3?6:3},
-  reset:()=>{S=example()},clear:()=>{S=blank()},
+  reset:()=>{S=example();if(T.ex||!T.tx.length){T={tx:exampleTx(),ex:true};localStorage.removeItem(TKEY)}},clear:()=>{S=blank();if(T.ex){T={tx:[]};persistT()}},
  };
  if(!acts[a])return;if(acts[a]()==='skip')return;persist();inputs();out()});
 
@@ -762,7 +762,15 @@ async function savePdf(){
 
 /* ---------- track ---------- */
 const TKEY='bsi-track-v1';
-let T=(()=>{try{const t=JSON.parse(localStorage.getItem(TKEY));if(t&&Array.isArray(t.tx))return t}catch(e){}return {tx:[]}})();
+function exampleTx(){
+ const M={'-3':[[1,'in','Salary',3500,'Pay'],[1,'out','Rent',1200,''],[3,'out','Transit',100,'Monthly pass'],[4,'out','Groceries',132.4,'Weekly shop'],[8,'out','Phone',60,''],[9,'out','Eating out',42.5,'Ramen'],[11,'out','Groceries',96.15,''],[15,'out','Subscriptions',16.99,'Streaming'],[18,'out','Groceries',118.7,''],[21,'out','Eating out',68,'Birthday dinner'],[25,'out','Groceries',88.3,''],[27,'out','Other spending',54,'Haircut']],
+  '-2':[[1,'in','Salary',3500,'Pay'],[1,'out','Rent',1200,''],[3,'out','Transit',100,'Monthly pass'],[5,'out','Groceries',141.2,''],[8,'out','Phone',60,''],[10,'out','Eating out',38,'Lunch out'],[12,'out','Groceries',102.6,''],[14,'out','Other spending',120,'Concert tickets'],[15,'in','Other income',250,'Sold old bike'],[15,'out','Subscriptions',16.99,'Streaming'],[16,'out','Subscriptions',12.99,'Music'],[19,'out','Groceries',156.9,'Hosting friends'],[20,'out','Eating out',55.75,''],[26,'out','Groceries',79.45,''],[28,'out','Eating out',97.2,'Date night']],
+  '-1':[[1,'in','Salary',3500,'Pay'],[1,'out','Rent',1200,''],[3,'out','Transit',100,'Monthly pass'],[6,'out','Groceries',110.35,''],[8,'out','Phone',60,''],[13,'out','Groceries',92.8,''],[15,'out','Subscriptions',16.99,'Streaming'],[17,'out','Eating out',24.5,'Coffee and bagel'],[20,'out','Groceries',104.6,''],[23,'out','Other spending',35,'Gift'],[24,'out','Eating out',61,'']],
+  '0':[[1,'in','Salary',3500,'Pay'],[1,'out','Rent',1200,''],[3,'out','Transit',100,'Monthly pass'],[4,'out','Groceries',89.6,''],[6,'out','Eating out',31.25,'Brunch'],[8,'out','Phone',60,''],[11,'out','Groceries',121.4,''],[15,'out','Subscriptions',16.99,'Streaming'],[18,'out','Groceries',97.1,''],[20,'out','Eating out',48,''],[25,'out','Groceries',134.25,'Holiday shop']]};
+ const today=new Date().getDate(),out=[];let i=0;
+ for(const k of ['-3','-2','-1','0']){const ym=addM(thisYM,+k);M[k].forEach(([d,type,cn,amt,note])=>{if(k==='0'&&d>today)return;out.push({id:'ex'+(i++),d:ym+'-'+pad(d),amt,type,cat:'',cn,note})})}
+ return out}
+let T=(()=>{try{const t=JSON.parse(localStorage.getItem(TKEY));if(t&&Array.isArray(t.tx))return t}catch(e){}return {tx:exampleTx(),ex:true}})();
 let tMonth=thisYM;
 function persistT(){try{localStorage.setItem(TKEY,JSON.stringify(T))}catch(e){pdfMsg('Could not save. Your browser storage may be full.')}}
 const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -778,7 +786,7 @@ function outT(){
  const P=per(),ym=tMonth,list=txIn(ym).sort((a,b)=>b.d.localeCompare(a.d));
  const spent=sumT(list,'out'),recv=sumT(list,'in'),net=recv-spent,budTot=totExp();
  $('txListH').textContent=`${mLabel(ym)}: ${list.length} transaction${list.length===1?'':'s'}`;
- $('txList').innerHTML=list.length?`<ul class="txl">${list.map(t=>`<li><span class="txd">${dLab(new Date(t.d+'T00:00'))}</span><span class="txc"><b>${esc(catName(t))}</b>${t.note?`<small>${esc(t.note)}</small>`:''}</span><span class="txa${t.type==='in'?' pos':''}">${t.type==='in'?'+':'−'}${fmt(num(t.amt),2)}</span><button class="x" aria-label="Delete this transaction" title="Delete" data-a="delTx" data-id="${t.id}">×</button></li>`).join('')}</ul>`:'<p class="mut small">Nothing logged this month yet.</p>';
+ $('txList').innerHTML=(T.ex?'<p class="note">These are example transactions. They disappear when you add your first one.</p>':'')+(list.length?`<ul class="txl">${list.map(t=>`<li><span class="txd">${dLab(new Date(t.d+'T00:00'))}</span><span class="txc"><b>${esc(catName(t))}</b>${t.note?`<small>${esc(t.note)}</small>`:''}</span><span class="txa${t.type==='in'?' pos':''}">${t.type==='in'?'+':'−'}${fmt(num(t.amt),2)}</span><button class="x" aria-label="Delete this transaction" title="Delete" data-a="delTx" data-id="${t.id}">×</button></li>`).join('')}</ul>`:'<p class="mut small">Nothing logged this month yet.</p>');
  const bud=S.expenses.map(e=>({name:e.name||'Expense',b:num(e.amt)*P,a:sumT(list,'out',t=>catId(t)===e.id)}));
  const other=sumT(list,'out',t=>!S.expenses.some(e=>e.id===catId(t)));if(other>0.005)bud.push({name:'Other spending',b:0,a:other});
  $('tTop').innerHTML=`<div class="tnav"><button class="x" data-a="tPrev" aria-label="Previous month" title="Previous month">‹</button><b>${mLabel(ym)}</b><button class="x" data-a="tNext" aria-label="Next month" title="Next month" ${ym>=addM(thisYM,1)?'disabled':''}>›</button></div>
