@@ -229,9 +229,9 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
   <div class="strip" id="strip"></div>
   <nav id="nav">
     <a href="#budget" data-v="budget"><i>1</i>Budget</a>
-    <a href="#save" data-v="save"><i>2</i>Save</a>
-    <a href="#invest" data-v="invest"><i>3</i>Invest</a>
-    <a href="#track" data-v="track"><i>4</i>Track</a>
+    <a href="#track" data-v="track"><i>2</i>Track</a>
+    <a href="#save" data-v="save"><i>3</i>Save</a>
+    <a href="#invest" data-v="invest"><i>4</i>Invest</a>
     <div class="setg"><label for="freq">Budget</label><select id="freq" data-k="income.freq"><option value="month">Monthly</option><option value="semi">Twice a month</option><option value="biweek">Every 2 weeks</option><option value="week">Weekly</option><option value="year">Yearly</option></select><label for="cur">in</label><select id="cur" data-k="cur"></select></div>
     <button class="navpdf" data-a="pdf">Save as PDF</button>
   </nav>
@@ -663,6 +663,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
    const d=/^\d{4}-\d{2}-\d{2}$/.test($('txD').value)?$('txD').value:todayISO(),type=$('txT').value,cat=$('txC').value;
    T.tx.push({id:uid(),d,amt:Math.round(a*100)/100,type,cat,cn:(txCats(type).find(c=>c.id===cat)||{}).name||'',note:$('txN').value.trim().slice(0,80)});
    persist();persistT();tMonth=d.slice(0,7);$('txA').value='';$('txN').value='';$('txA').focus();out();pdfMsg(wasEx?'Added. The example transactions were cleared.':'Added.');return 'skip'},
+  moveExtra:()=>{const ym=id,l=txIn(ym),u=totExp()-sumT(l,'out'),g=S.goals.find(x=>x.id===$('mvG').value);if(!g||u<=0.5)return 'skip';
+   if(g.kind==='debt')g.bal=Math.max(0,num(g.bal)-u);else g.bal=Math.round((num(g.bal)+u)*100)/100;
+   T.moved=T.moved||{};T.moved[ym]={amt:Math.round(u*100)/100,name:g.name};persist();persistT();inputs();out();pdfMsg(`Added ${fmt(u)} to ${g.name}. Your Save tab is updated.`);return 'skip'},
   clearEx:()=>{T={tx:[],noEx:true};persistT();out();pdfMsg('Examples cleared. Add your first transaction above.');return 'skip'},
   delTx:()=>{T.tx=T.tx.filter(t=>t.id!==id);if(!T.tx.length){T={tx:[],noEx:true}}persistT();out();return 'skip'},
   tPrev:()=>{tMonth=addM(tMonth,-1);out();return 'skip'},
@@ -783,6 +786,18 @@ const sumT=(l,type,f)=>l.filter(t=>t.type===type&&(!f||f(t))).reduce((a,t)=>a+nu
 function fillTxCats(){const sel=$('txC');if(!sel)return;const v=sel.value;sel.innerHTML=txCats($('txT').value).map(c=>opt(c.id,c.name,v)).join('')}
 async function saveFile(name,blob){
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);pdfMsg('Downloaded '+name+'.')}
+function coach(ym,list,spent,budTot,bud){
+ if(!list.length||ym>thisYM||budTot<=0)return '';
+ const u=budTot-spent,past=ym<thisYM,mon=mLabel(ym).split(' ')[0];
+ const overs=bud.filter(r=>r.a>r.b+0.5).sort((a,b)=>((b.b>0)-(a.b>0))||((b.a-b.b)-(a.a-a.b))),top=overs[0];
+ const goals=S.goals.filter(g=>g.kind==='debt'?num(g.bal)>0.5:num(g.bal)<num(g.target)-0.5);
+ const mv=(T.moved||{})[ym];
+ if(u>0.5){
+  if(!past)return `<div class="note"><b>${fmt(u)} left in this month's budget.</b> Stay under it and whatever's left at the end of ${mon} is extra money for your savings goals.${top?` Watch ${esc(top.name)}: it's already ${fmt(top.a-top.b)} over.`:''}</div>`;
+  if(mv)return `<div class="note"><b>Nice work.</b> You stayed ${fmt(u)} under budget in ${mon} and added ${fmt(mv.amt)} to ${esc(mv.name)}.</div>`;
+  return `<div class="note"><b>Nice work: you stayed ${fmt(u)} under budget in ${mon}.</b> Move that extra into savings and your goals fill sooner.${goals.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><select id="mvG" style="flex:1 1 160px;min-height:40px">${goals.map(g=>opt(g.id,g.kind==='debt'?'Pay down '+g.name:g.name,'')).join('')}</select><button class="pdfb" data-a="moveExtra" data-id="${ym}" style="min-height:40px">Add ${fmt(u)} to this goal</button></div>`:''}</div>`}
+ const o=-u;
+ return `<div class="note warn"><b>${fmt(o)} over budget${past?` in ${mon}`:' this month'}.</b>${top?` Most of it is ${esc(top.name)} (${fmt(top.a-top.b)} over).`:''} ${past?`Try to keep ${top?esc(top.name):'spending'} under budget this month so more goes to your savings.`:`Cutting back for the rest of ${mon} keeps your savings plan on track.`}</div>`}
 function outT(){
  const P=per(),ym=tMonth,list=txIn(ym).sort((a,b)=>b.d.localeCompare(a.d));
  const spent=sumT(list,'out'),recv=sumT(list,'in'),net=recv-spent,budTot=totExp();
@@ -793,6 +808,7 @@ function outT(){
  $('tTop').innerHTML=`<div class="tnav"><button class="x" data-a="tPrev" aria-label="Previous month" title="Previous month">‹</button><b>${mLabel(ym)}</b><button class="x" data-a="tNext" aria-label="Next month" title="Next month" ${ym>=addM(thisYM,1)?'disabled':''}>›</button></div>
  <div class="tsum"><div><small>Received</small><b>${fmt(recv)}</b></div><div><small>Spent</small><b>${fmt(spent)}</b></div><div><small>${net>=0?'Left over':'Overspent'}</small><b class="${net>=0?'':'neg'}">${fmt(Math.abs(net))}</b></div></div>
  <p class="small">${T.tx.length?`You spent ${fmt(spent)} of your ${fmt(budTot)} monthly budget${ym===thisYM?' so far':''}${spent>budTot+0.5?`, ${fmt(spent-budTot)} over`:''}.`:'Add your first transaction to see how this month compares with your budget.'}</p>
+ ${coach(ym,list,spent,budTot,bud)}
  <h3>Budget vs actual</h3><div class="bva">${bud.map(r=>{const over=r.b>0?r.a>r.b+0.5:r.a>0.005;const w=r.b>0?Math.min(100,r.a/r.b*100):(r.a>0?100:0);return `<div class="bvr"><span>${esc(r.name)}</span><span class="bvb"><i class="${over?'over':''}" style="width:${w}%"></i></span><span class="${over?'neg':''}">${fmt(r.a)} <small class="mut">of ${r.b?fmt(r.b):'–'}</small></span></div>`}).join('')||'<p class="mut small">Add expenses on the Budget tab to compare.</p>'}</div>`;
  const months=[...Array(6)].map((_,i)=>addM(ym,i-5)),data=months.map(m=>{const l=txIn(m);return {m,in:sumT(l,'in'),out:sumT(l,'out'),l}});
  $('tFig').hidden=!T.tx.length;
@@ -814,8 +830,8 @@ function outT(){
 }
 
 /* ---------- views ---------- */
-function route(){const v=['budget','save','invest','track'].includes(location.hash.slice(1))?location.hash.slice(1):'budget';
- ['budget','save','invest','track'].forEach(k=>$('v-'+k).hidden=k!==v);
+function route(){const v=['budget','track','save','invest'].includes(location.hash.slice(1))?location.hash.slice(1):'budget';
+ ['budget','track','save','invest'].forEach(k=>$('v-'+k).hidden=k!==v);
  document.querySelectorAll('nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  out()}
 addEventListener('hashchange',route);
