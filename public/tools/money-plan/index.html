@@ -146,10 +146,10 @@ button.ck:hover{background:color-mix(in srgb,var(--b) 10%,transparent)}
 .ck small{color:var(--mut);font-size:14px;display:block;margin-top:2px}
 .ck .rec{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:2px}
 .gacts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
-.gacts .ghost{background:transparent}
+.gacts .ghost{background:transparent;min-height:52px;padding:12px 24px;border-radius:999px;font-size:17px}
 .ready{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;margin:6px 0 10px}
 .ready button{min-height:0;padding:4px 12px;font-size:14px;border-radius:999px}
-@media(max-width:600px){.gate .panel{padding:20px}.gacts{flex-wrap:nowrap;gap:8px}.gacts button{flex:1 1 auto;padding-left:12px;padding-right:12px;font-size:15px;white-space:nowrap}.gacts .bigb{font-size:15px}}
+@media(max-width:600px){.gate .panel{padding:20px}.gacts{flex-wrap:nowrap;gap:8px}.gacts button{flex:1 1 auto;padding-left:12px;padding-right:12px;font-size:15px;white-space:nowrap}.gacts .bigb,.gacts .ghost{font-size:15px;padding-left:12px;padding-right:12px}}
 .alloc{margin:14px 0 4px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--b) 6%,transparent)}
 .alr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}
 .alr b{font-size:18px;color:var(--b);white-space:nowrap}.alr b .mut{font-size:14px;font-weight:500}
@@ -492,7 +492,7 @@ function out(){
   const li=x=>{const inner=`<span class="bx">${x.ok?'✓':''}</span><span><b>${x.t}${x.rec?'<span class="rec">Recommended</span>':''}</b><small>${x.d}</small></span>`;return x.auto?`<li class="ck auto${x.ok?' ok':''}">${inner}</li>`:`<li><button type="button" class="ck${x.ok?' ok':''}" role="checkbox" aria-checked="${x.ok}" data-a="chk" data-id="${x.k}">${inner}</button></li>`};
   $('v-invest').classList.toggle('locked',gate!=='go');
   $('iGate').innerHTML=gate==='ask'?`<div class="panel"><h2>Before you invest</h2><p class="mut">Investing works best once your safety net is in place. Take a one-minute check to see if now is the right time.</p><div class="gacts"><button class="bigb" data-a="gateCheck">Are you ready to invest?</button></div></div>`
-   :`<div class="panel"><h2>Are you ready to invest?</h2><p class="mut small">The first two are checked from your plan. Tick the rest yourself.</p><ul class="cklist">${items.map(li).join('')}</ul>
+   :`<div class="panel"><h2>Are you ready to invest?</h2><p class="mut small">The first two update on their own from your plan. Tick the last two yourself.</p><ul class="cklist">${items.map(li).join('')}</ul>
    ${all?`<div class="gacts"><button class="bigb" data-a="gateGo">Start investing</button></div>`
    :`<p class="note">${goalsNow?'A few boxes are still open.':`We recommend reaching your savings goals first${doneYM?` (around ${mLabel(doneYM)})`:''}. Your plan starts investing once they are done.`}</p><div class="gacts"><button class="bigb" data-a="gateSave">Go to savings</button><button class="ghost" data-a="gateGo">Invest anyway</button></div>`}</div>`;
   $('iReady').innerHTML=gate==='go'?`<div class="ready"><span class="mut">Readiness check: <b style="color:var(--ink)">${nOk} of ${items.length}</b> done</span><button data-a="gateCheck">Review checklist</button></div>`:'';
