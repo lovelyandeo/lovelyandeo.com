@@ -469,7 +469,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
   <div class="hph"><b>How to save my data</b><button class="x" data-a="helpClose" aria-label="Close">×</button></div>
   <p><span id="saveState">Your plan saves in this browser only; nothing is sent anywhere.</span> It stays when you close the page, as long as you come back in the same browser. Private windows don't keep it.</p>
   <h4>Keep it on your phone or computer</h4>
-  <p><b>iPhone:</b> in Safari, tap Share, then Add to Home Screen.<br><b>Android:</b> open the browser menu and tap Install app.<br><b>Computer:</b> click the install icon in the address bar, or bookmark this page.</p>
+  <p><b>iPhone, Safari:</b> tap the menu button next to the address bar, then Share, then Add to Home Screen.<br><b>iPhone, Chrome:</b> tap Share in the address bar, then Add to Home Screen.<br><b>Android:</b> open the browser menu and tap Install app.<br><b>Computer:</b> click the install icon in the address bar, or bookmark this page.</p>
   <h4>Your options</h4>
   <dl class="hopts">
     <dt><button class="pdfb" data-a="backup">Download backup</button></dt><dd>Saves your whole record (budget, transactions, savings and investing plan) as one file. Keep it in iCloud Drive, Google Drive or an email to yourself.</dd>
@@ -1119,7 +1119,8 @@ inputs();route();
 <script>
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/tools/money-plan-sw.js').catch(()=>{}));
 (function(){var ua=navigator.userAgent,standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,android=/Android/.test(ua),ios=!android&&(/iP(hone|ad|od)/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)),macSafari=!ios&&/Macintosh/.test(ua)&&/Version\/(1[7-9]|[2-9]\d)/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Chromium|Edg|Firefox/.test(ua),ev=null,narrow=matchMedia('(max-width:480px)');
- function steps(){if(ios)return ['<b class="t">Add it to your Home Screen</b>','<ol><li>Tap the Share button in Safari (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p style="margin:8px 0 0">It opens like an app, and Safari won\'t clear your record if you skip a few weeks.</p>'];
+ function steps(){if(ios&&/CriOS/.test(ua))return ['<b class="t">Add it to your Home Screen</b>','<ol><li>Tap the <b>Share</b> button in the address bar.</li><li>Tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p style="margin:8px 0 0">It opens like an app.</p>'];
+  if(ios)return ['<b class="t">Add it to your Home Screen</b>','<ol><li>Tap the <b>menu button</b> next to the address bar.</li><li>Tap <b>Share</b>, then <b>Add to Home Screen</b>. You may need to scroll down.</li><li>Tap <b>Add</b>.</li></ol><p style="margin:8px 0 0">It opens like an app, and Safari won\'t clear your record if you skip a few weeks.</p>'];
   if(android)return ['<b class="t">Add it to your Home Screen</b>','<ol><li>Open your browser menu (the three dots).</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>'];
   if(macSafari)return ['<b class="t">Add it to your Dock</b>','<ol><li>In the menu bar, click <b>File</b>.</li><li>Click <b>Add to Dock</b>.</li></ol>'];
   return ['<b class="t">Install it as an app</b>','<ol><li><b>Chrome or Edge:</b> click the install icon at the right end of the address bar, or open the browser menu and choose <b>Install</b>.</li><li><b>Safari on Mac:</b> File, then <b>Add to Dock</b>.</li></ol><p style="margin:8px 0 0">On your phone, open this page and tap this button again for the steps.</p>']}
