@@ -186,6 +186,9 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .bva{display:grid;gap:8px;margin:6px 0 14px}.bvr{display:grid;grid-template-columns:minmax(6em,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}.bvr>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bvb{height:8px;border-radius:4px;background:color-mix(in srgb,var(--b) 12%,transparent);overflow:hidden}.bvb i{display:block;height:100%;background:var(--b);border-radius:4px}.bvb i.over{background:var(--coral)}
 .tleg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:4px}.tleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
 #v-track .fig{min-height:240px}
+.tmm th{white-space:nowrap}
+.tmm th:first-child,.tmm td:first-child{position:sticky;left:0;z-index:1;background:var(--card);text-align:left;box-shadow:inset -1px 0 0 var(--rule)}
+.tmm tr.done td:first-child{background:linear-gradient(color-mix(in srgb,var(--b) 8%,transparent),color-mix(in srgb,var(--b) 8%,transparent)),var(--card)}
 @media(max-width:600px){nav{grid-template-columns:repeat(4,minmax(0,1fr))}nav a{padding:8px 4px}nav a i{display:none}.tsum{gap:6px}.tsum div{padding:8px}.tsum b{font-size:17px}.bvr{grid-template-columns:minmax(5em,7em) minmax(0,1fr) auto;font-size:13px;gap:8px}.txl li{grid-template-columns:3.6em minmax(0,1fr) auto 36px;gap:6px}}
 </style>
 
@@ -788,14 +791,14 @@ function outT(){
  chart('trackChart',(Wd,H)=>{const L=Wd<520?46:60,R=10,T0=16,B=26,iw=Wd-L-R,ih=H-T0-B,n=data.length;const mx=Math.max(budTot,...data.map(d=>Math.max(d.in,d.out)),1),tk=ticks(mx,4),top=tk[tk.length-1];
   const y=v=>T0+ih-v/top*ih,gw=iw/n,bw=Math.min(28,gw*0.32),cx=i=>L+gw*(i+0.5);let svg='';
   tk.forEach(v=>{svg+=`<line x1="${L}" x2="${Wd-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${Wd<520?tiny(v):short(v)}</text>`});
-  data.forEach((d,i)=>{const sel=d.m===ym;svg+=`<rect x="${cx(i)-bw-2}" y="${y(d.in)}" width="${bw}" height="${Math.max(0,T0+ih-y(d.in))}" rx="4" fill="var(--b)" opacity="${sel?1:.55}"/><rect x="${cx(i)+2}" y="${y(d.out)}" width="${bw}" height="${Math.max(0,T0+ih-y(d.out))}" rx="4" fill="var(--coral)" opacity="${sel?1:.55}"/><text x="${cx(i)}" y="${H-6}" text-anchor="middle" style="${sel?'fill:var(--ink);font-weight:700':''}">${mLabel(d.m,true)}</text>`});
+  data.forEach((d,i)=>{const sel=d.m===ym;svg+=`<rect x="${cx(i)-bw-2}" y="${y(d.in)}" width="${bw}" height="${Math.max(0,T0+ih-y(d.in))}" rx="4" fill="var(--b)" opacity="${sel?1:.55}"/><rect x="${cx(i)+2}" y="${y(d.out)}" width="${bw}" height="${Math.max(0,T0+ih-y(d.out))}" rx="4" fill="var(--coral)" opacity="${sel?1:.55}"/><text x="${cx(i)}" y="${H-6}" text-anchor="middle" style="${sel?'fill:var(--ink);font-weight:700':''}">${Wd<520?mLabel(d.m,true).split(' ')[0]:mLabel(d.m,true)}</text>`});
   if(budTot>0)svg+=`<line x1="${L}" x2="${Wd-R}" y1="${y(budTot)}" y2="${y(budTot)}" stroke="var(--ink)" stroke-dasharray="5 5" stroke-width="1.5" opacity=".7"/>`;
   svg+=`<line class="xh" y1="${T0}" y2="${T0+ih}" stroke="var(--ink)" stroke-opacity=".2" stroke-width="1" style="visibility:hidden"/><g class="dots"></g>`;
   tC._h={xs:data.map((d,i)=>cx(i)),dots:()=>[],tip:i=>{const d=data[i];return `<b>${mLabel(d.m)}</b>${tipRow('var(--b)','Received',fmt(d.in))}${tipRow('var(--coral)','Spent',fmt(d.out))}${budTot?tipRow('','Budget',fmt(budTot)):''}<div class="tt"><span>${d.in-d.out>=0?'Left over':'Overspent'}</span><span>${fmt(Math.abs(d.in-d.out))}</span></div>`}};
   return svg});
  const cats=[...S.expenses.map(e=>({name:e.name||'Expense',f:t=>catId(t)===e.id})),{name:'Other spending',f:t=>!S.expenses.some(e=>e.id===catId(t))}];
  const crow=(name,vals,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${name}</td>${vals.map(v=>`<td>${v}</td>`).join('')}</tr>`;
- $('tBot').innerHTML=T.tx.length?`<h3>Month by month</h3><div class="scroll"><table><thead><tr><th>Category</th>${data.map(d=>`<th>${mLabel(d.m,true)}</th>`).join('')}</tr></thead><tbody>
+ $('tBot').innerHTML=T.tx.length?`<h3>Month by month</h3><div class="scroll"><table class="tmm"><thead><tr><th>Category</th>${data.map(d=>`<th>${mLabel(d.m,true)}</th>`).join('')}</tr></thead><tbody>
   ${cats.map(c=>{const v=data.map(d=>sumT(d.l,'out',c.f));return v.some(x=>x>0.005)||c.name!=='Other spending'?crow(esc(c.name),v.map(x=>x>0.005?fmt(x):'–')):''}).join('')}
   ${crow('<b>Total spent</b>',data.map(d=>d.l.length?`<b>${fmt(d.out)}</b>`:'–'))}${crow('Received',data.map(d=>d.l.length?fmt(d.in):'–'))}${crow('<b>Left over</b>',data.map(d=>d.l.length?`<b class="${d.in-d.out<0?'neg':''}">${fmt(d.in-d.out)}</b>`:'–'),'done')}
   </tbody></table></div><p class="mut small">The last six months up to ${mLabel(ym)}. Use the arrows above to move between months.</p>`:'';
