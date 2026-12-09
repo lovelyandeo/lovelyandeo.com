@@ -275,7 +275,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
       <div><label for="iyrs">Years to project</label><input id="iyrs" type="number" min="5" max="50" step="1" data-k="inv.years"></div>
     </div>
     <h3>Where the money goes</h3>
-    <div><label for="country">Account set</label><select id="country"><option value="">Choose a preset…</option><option value="CA">Canada: FHSA, TFSA, RRSP</option><option value="US">United States: 401(k), Roth IRA, brokerage</option><option value="UK">United Kingdom: ISA, pension, LISA</option><option value="GEN">Simple: retirement, brokerage</option></select></div>
+    <div><label for="country">Account template</label><select id="country"><option value="">Choose a template…</option><option value="GEN">General: retirement, tax-free, regular</option><option value="CA">Canada: FHSA, TFSA, RRSP</option><option value="US">United States: 401(k), Roth IRA, brokerage</option><option value="PH">Philippines: PERA, Pag-IBIG MP2, UITF</option></select></div>
     <div id="accs"></div>
     <div class="acts"><button data-a="addAcc">+ Account</button></div>
     <p class="mut small">Add each account's yearly limit, if it has one. Limits change, so check yours each year.</p>
@@ -296,10 +296,11 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
 const KEY='bsi-plan-v1';
 const CURS=['CAD','USD','EUR','GBP','AUD','NZD','PHP','INR','SGD','JPY','MXN','ZAR','NGN','AED'];
 const PRESETS={
+ GEN:[{name:'Retirement account',share:40,limit:0},{name:'Tax-free savings account',share:30,limit:0},{name:'Regular investment account',share:30,limit:0}],
  CA:[{name:'FHSA (first home)',share:25,limit:8000},{name:'TFSA',share:50,limit:7000},{name:'RRSP',share:25,limit:0}],
  US:[{name:'401(k)',share:40,limit:24500},{name:'Roth IRA',share:30,limit:7500},{name:'Brokerage',share:30,limit:0}],
- UK:[{name:'Stocks & Shares ISA',share:60,limit:20000},{name:'Workplace pension',share:30,limit:0},{name:'Lifetime ISA',share:10,limit:4000}],
- GEN:[{name:'Retirement account',share:60,limit:0},{name:'Brokerage',share:40,limit:0}]};
+ PH:[{name:'PERA (retirement)',share:40,limit:200000},{name:'Pag-IBIG MP2',share:30,limit:0},{name:'Mutual fund or UITF',share:30,limit:0}]};
+const PRESET_CUR={CA:'CAD',US:'USD',PH:'PHP'};
 const uid=()=>Math.random().toString(36).slice(2,9);
 const pad=n=>String(n).padStart(2,'0');
 const now=new Date();
@@ -318,7 +319,7 @@ function example(){
   start:s,goals:g,
   events:[{id:uid(),type:'in',name:'Tax refund',ym:addM(s,4),amt:800,goal:g[0].id}],
   efMonths:3,
-  inv:{gate:'ask',chk:{},monthly:'',start:'',current:0,ret:6,infl:2,raise:2,spend:'',wr:4,years:30,accts:PRESETS.CA.map(a=>({id:uid(),...a}))}};
+  inv:{gate:'ask',chk:{},monthly:'',start:'',current:0,ret:6,infl:2,raise:2,spend:'',wr:4,years:30,accts:PRESETS.GEN.map(a=>({id:uid(),...a}))}};
 }
 function blank(){const e=example();e.incomes=[{id:uid(),name:'Salary',amt:0}];e.expenses=[{id:uid(),name:'Rent',amt:0,type:'need'}];e.goals=[{id:uid(),name:'Emergency fund',kind:'save',bal:0,target:0,cap:0}];e.events=[];e.inv.current=0;return e}
 
@@ -575,7 +576,7 @@ function onEdit(e){const t=e.target;if(e.type==='change'&&t.tagName!=='SELECT')r
  else if(t.dataset.l){const list=t.dataset.l==='accts'?S.inv.accts:S[t.dataset.l];const it=list.find(x=>x.id===t.dataset.id);if(!it)return;it[t.dataset.f]=t.type==='number'?(t.value===''?'':num(t.value)):t.value;if(t.dataset.l==='goals'&&t.dataset.f==='cap'){const others=S.goals.reduce((a,g)=>g===it?a:a+num(g.cap),0),room=Math.max(0,Math.floor(capacity()/per()-others));if(num(it.cap)>room){it.cap=room;t.value=room||'';t.setCustomValidity('');pdfMsg(`Capped at ${fmt(room)}, what is left over after your other contributions.`)}}if(t.dataset.f==='kind')inputs()}
  else return;persist();out()}
 document.addEventListener('input',onEdit);document.addEventListener('change',onEdit);
-document.addEventListener('change',e=>{if(e.target.id==='country'&&PRESETS[e.target.value]){S.inv.accts=PRESETS[e.target.value].map(a=>({id:uid(),...a}));e.target.value='';persist();inputs();out()}});
+document.addEventListener('change',e=>{if(e.target.id==='country'&&PRESETS[e.target.value]){const k=e.target.value,pc=PRESET_CUR[k],ok=!pc||pc===S.cur;S.inv.accts=PRESETS[k].map(a=>({id:uid(),...a,limit:ok?a.limit:0}));if(!ok&&PRESETS[k].some(a=>a.limit))pdfMsg(`Yearly limits for this template are in ${pc}. Switch the currency to ${pc} and pick it again to fill them in.`);e.target.value='';persist();inputs();out()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
  if(a==='goField'){const el=id&&$(id);const sec=el?el.closest('section'):null;const want=el?sec.id.slice(2):(b.textContent.includes('budget')?'budget':'save');if(location.hash!=='#'+want)location.hash='#'+want;setTimeout(()=>{if(el){el.scrollIntoView({block:'center'});el.focus({preventScroll:true})}},60);return}
  const acts={
