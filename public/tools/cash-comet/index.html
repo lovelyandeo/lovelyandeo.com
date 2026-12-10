@@ -163,7 +163,9 @@ tbody tr:hover td{background:color-mix(in srgb,var(--b) 6%,transparent)}
 tr.done td{font-weight:700;color:var(--b);background:color-mix(in srgb,var(--b) 8%,transparent)}
 .gate{grid-column:1/-1;width:100%;max-width:720px;margin:0 auto}
 #v-invest.locked>*:not(#iGate){display:none}
-#v-invest:not(.locked) #iGate{display:none}
+#v-invest:not(.locked) #iGate{margin-bottom:6px}
+#v-invest>#iGate{order:-1}
+#v-invest:not(.locked) #iGate{max-width:none}
 .gate .panel{padding:28px}
 .gate h2{margin-top:0}
 .gate .bigb{font-size:17px;min-height:52px;padding:12px 26px;border-radius:999px;background:var(--b);color:#fff;border-color:var(--b)}
@@ -966,11 +968,11 @@ function out0(){
   return svg});
  // ---- readiness gate
  {const I=S.inv;I.chk=I.chk||{};const gate=I.gate||'ask';
-  const saveG=S.goals.filter(g=>g.kind==='save'),debtG=S.goals.filter(g=>g.kind==='debt');
+  const saveG=S.goals.filter(g=>g.kind==='save'&&num(g.target)>0),debtG=S.goals.filter(g=>g.kind==='debt');
   const goalsNow=saveG.length>0&&saveG.every(g=>num(g.bal)>=num(g.target)-0.5)&&debtG.every(g=>num(g.bal)<=0.5);
   const debtNow=debtG.every(g=>num(g.bal)<=0.5);
   const items=[
-   {ok:goalsNow,auto:1,rec:1,t:'Savings goals reached',d:goalsNow?'Every goal in your plan is full.':doneYM?`Your plan reaches them around ${mLabel(doneYM)}.`:'Not reached at this pace yet.'},
+   {ok:goalsNow,auto:1,rec:1,t:'Savings goals reached',d:!saveG.length?'No savings goals yet. Add one on the Save tab.':goalsNow?'Every goal in your plan is full.':doneYM?`Your plan reaches them around ${mLabel(doneYM)}.`:'Not reached at this pace yet.'},
    {ok:debtNow,auto:1,t:'Debt-free',d:debtNow?(debtG.length?'Your debts in this plan are paid off.':'No debt in your plan.'):`You still owe ${fmt(debtG.reduce((a,g)=>a+num(g.bal),0))}. Paying it off usually beats investing.`},
    {ok:!!I.chk.time,k:'time',t:"I won't need this money for at least 5 years",d:'Money you need sooner is safer in savings.'},
    {ok:!!I.chk.risk,k:'risk',t:'I understand investments can go down as well as up',d:'Prices go up and down. It pays to stay invested through the dips.'},
@@ -978,11 +980,11 @@ function out0(){
   const nOk=items.filter(x=>x.ok).length,all=nOk===items.length;
   const li=x=>{const inner=`<span class="bx">${x.ok?'✓':''}</span><span><b>${x.t}${x.rec?'<span class="rec">Recommended</span>':''}</b><small>${x.d}</small></span>`;return x.auto?`<li class="ck auto${x.ok?' ok':''}">${inner}</li>`:`<li><button type="button" class="ck${x.ok?' ok':''}" role="checkbox" aria-checked="${x.ok}" data-a="chk" data-id="${x.k}">${inner}</button></li>`};
   $('v-invest').classList.toggle('locked',gate!=='go');
-  $('iGate').innerHTML=gate==='ask'?`<div class="panel"><h2>Before you invest</h2><p class="mut">Build your safety net before you invest. This quick check tells you if you're ready.</p><div class="gacts"><button class="bigb" data-a="gateCheck">Are you ready to invest?</button></div></div>`
-   :`<div class="panel"><h2>Are you ready to invest?</h2><p class="mut small">The first two fill in from your plan. Tick the other two yourself.</p><ul class="cklist">${items.map(li).join('')}</ul>
-   ${all?`<div class="gacts"><button class="bigb" data-a="gateGo">Start investing</button></div>`
+  $('iGate').innerHTML=`<div class="panel"><h2>Are you ready to invest?</h2><p class="mut small">The first two fill in from your plan. Tick the other two yourself.</p><ul class="cklist">${items.map(li).join('')}</ul>
+   ${gate==='go'?`<p class="note${all?' ok':''}"><b>${nOk} of ${items.length} done.</b> ${all?"You're ready to invest.":goalsNow?'Tick the rest when they are true for you.':!saveG.length?'Set a savings goal first: an emergency fund is a good start.':`Your plan starts investing after your savings goals${doneYM?`, around ${mLabel(doneYM)}`:''}.`}</p>`
+   :all?`<div class="gacts"><button class="bigb" data-a="gateGo">Start investing</button></div>`
    :`<p class="note">${goalsNow?'Some boxes are still unticked.':`Finish your savings goals first${doneYM?` (around ${mLabel(doneYM)})`:''}. Your plan starts investing after that.`}</p><div class="gacts"><button class="bigb" data-a="gateSave">Go to savings</button><button class="ghost" data-a="gateGo">Invest anyway</button></div>`}</div>`;
-  $('iReady').innerHTML=gate==='go'?`<div class="ready"><span class="mut">Readiness check: <b style="color:var(--ink)">${nOk} of ${items.length}</b> done</span><button data-a="gateCheck">Review checklist</button></div>`:'';
+  $('iReady').innerHTML='';
  }
  // ---- invest
  const I=S.inv,endPt=pj.pts[pj.pts.length-1];const sh=I.accts.reduce((a,x)=>a+num(x.share),0);
