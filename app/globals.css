@@ -345,8 +345,13 @@ html.dark .orbital *:focus-visible { outline-color: #9aa6ff; }
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    background: linear-gradient(158deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 30%, rgba(255, 255, 255, 0) 30.5%);
-    box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    z-index: 10;
+    /* curved reflection at the top, a soft diagonal streak, and the old hard-edged sheen */
+    background:
+      radial-gradient(120% 60% at 18% -12%, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 60%),
+      linear-gradient(118deg, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.05) 46%, rgba(255, 255, 255, 0) 54%),
+      linear-gradient(158deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 30%, rgba(255, 255, 255, 0) 30.5%);
+    box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
   }
   .knob {
     background-image: linear-gradient(180deg, #ffffff, #e9e2d7 55%, #cfc6b8);
@@ -375,3 +380,60 @@ html.dark .orbital *:focus-visible { outline-color: #9aa6ff; }
   .crt-on { animation: fadeUp 0.2s ease-out both }
   .crt-flash { display: none }
 }
+
+/* ---- Desk screen and readout strip ---- */
+.mc-dim { background: linear-gradient(135deg, rgba(11, 15, 46, 0.85), rgba(11, 15, 46, 0.7) 50%, rgba(11, 15, 46, 0.45)); }
+
+/* Night: a glowing, phosphor-like screen with faint scanlines behind the glass */
+html.dark .mc-screen.glass {
+  --tw-shadow: 0 0 0 7px rgba(255, 255, 255, 0.06), 0 0 46px -2px rgba(120, 135, 255, 0.55), 0 0 110px -10px rgba(120, 135, 255, 0.3);
+}
+html.dark .mc-screen.glass::after {
+  background:
+    radial-gradient(120% 60% at 18% -12%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(118deg, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.05) 46%, rgba(255, 255, 255, 0) 54%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, rgba(0, 0, 0, 0) 1px 3px),
+    radial-gradient(90% 80% at 50% 45%, rgba(120, 135, 255, 0.1), rgba(120, 135, 255, 0) 70%);
+  box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.6), inset 0 0 22px rgba(120, 135, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+html.dark .mc-screen h1,
+html.dark .mc-screen h2 { text-shadow: 0 0 16px rgba(154, 166, 255, 0.45); }
+html.dark .mc-screen .font-mono-x { text-shadow: 0 0 8px rgba(154, 166, 255, 0.35); }
+
+/* Day: the screen and readout strip turn light, like a lit LCD under glass */
+html:not(.dark) .mc-screen,
+html:not(.dark) .mc-strip { background-color: #eef1fa; }
+html:not(.dark) .mc-screen.glass { --tw-shadow: 0 0 0 7px rgba(255, 255, 255, 0.35), 0 10px 30px -12px rgba(20, 26, 77, 0.45); }
+html:not(.dark) .mc-screen.glass::after {
+  background:
+    radial-gradient(120% 55% at 18% -14%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(118deg, rgba(255, 255, 255, 0) 34%, rgba(255, 255, 255, 0.16) 46%, rgba(255, 255, 255, 0) 58%);
+  box-shadow: inset 0 0 50px rgba(45, 58, 166, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(20, 26, 77, 0.12);
+}
+html:not(.dark) .mc-grid { opacity: 0.55; }
+html:not(.dark) .mc-dim { background: linear-gradient(135deg, rgba(238, 241, 250, 0.9), rgba(238, 241, 250, 0.78) 50%, rgba(238, 241, 250, 0.5)); }
+html:not(.dark) .mc-halo { background-color: rgba(238, 241, 250, 0.85); }
+html:not(.dark) .mc-screen :is(.text-\[\#f6f1ea\], .text-\[\#f6f1ea\]\/85),
+html:not(.dark) .mc-strip .text-\[\#f6f1ea\] { color: #141a4d; }
+html:not(.dark) .mc-screen .text-\[\#f6f1ea\]\/75 { color: rgba(20, 26, 77, 0.78); }
+html:not(.dark) .mc-screen .text-\[\#f6f1ea\]\/70 { color: rgba(20, 26, 77, 0.74); }
+html:not(.dark) .mc-screen :is(.text-\[\#c9cdea\], .text-\[\#e1e4f5\]),
+html:not(.dark) .mc-strip .text-\[\#c9cdea\] { color: #3a4170; }
+html:not(.dark) .mc-screen .text-\[\#8f97cf\],
+html:not(.dark) .mc-strip { color: #5a6194; }
+html:not(.dark) .mc-screen .text-\[\#e8957e\] { color: #b3532f; }
+html:not(.dark) .mc-screen .text-\[\#e8957e\]\/80 { color: rgba(179, 83, 47, 0.9); }
+html:not(.dark) .mc-screen .text-\[\#9aa6ff\] { color: #2d3aa6; }
+html:not(.dark) .mc-screen .text-\[\#f2b64a\] { color: #9a6510; }
+html:not(.dark) .mc-screen .hover\:text-\[\#f6f1ea\]:hover,
+html:not(.dark) .mc-strip .hover\:text-\[\#f2b64a\]:hover { color: #141a4d; }
+html:not(.dark) .mc-screen .bg-\[\#1b2260\],
+html:not(.dark) .mc-strip .bg-\[\#1b2260\] { background-color: #dfe3f5; }
+html:not(.dark) .mc-screen .bg-\[\#25202c\] { background-color: #f8edd7; }
+html:not(.dark) .mc-screen .ring-\[\#2a3170\] { --tw-ring-color: #c9cfe8; }
+html:not(.dark) .mc-screen .ring-\[\#3a4290\],
+html:not(.dark) .mc-strip .ring-\[\#3a4290\] { --tw-ring-color: #aeb6dc; }
+html:not(.dark) .mc-screen .ring-\[\#222a68\] { --tw-ring-color: #c9cfe8; }
+html:not(.dark) .mc-strip { --tw-ring-color: #c9cfe8; }
+html:not(.dark) .mc-screen .hover\:ring-\[\#8f97cf\]:hover { --tw-ring-color: #6b74b0; }
+html:not(.dark) .mc-screen .bg-\[\#c78b22\]\/25 { background-color: rgba(199, 139, 34, 0.18); }

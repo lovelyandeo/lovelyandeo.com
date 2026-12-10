@@ -219,9 +219,9 @@ export default function MissionControl({
 
       <div className="grid grid-cols-1 lg:grid-cols-[170px_minmax(0,1fr)_190px] gap-4 lg:gap-5">
         {/* Main screen */}
-        <div ref={scrRef} className="order-1 lg:order-2 scroll-mt-3 relative rounded-2xl bg-[#0b0f2e] ring-[6px] ring-[#222a68] overflow-hidden glass">
+        <div ref={scrRef} className="order-1 lg:order-2 scroll-mt-3 relative rounded-2xl bg-[#0b0f2e] ring-[6px] ring-[#222a68] overflow-hidden glass mc-screen">
           <div
-            className="absolute inset-0 opacity-[0.25] pointer-events-none"
+            className="mc-grid absolute inset-0 opacity-[0.25] pointer-events-none"
             style={{
               backgroundImage:
                 "linear-gradient(rgba(125,140,255,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(125,140,255,0.12) 1px, transparent 1px)",
@@ -231,7 +231,7 @@ export default function MissionControl({
           />
           <Backdrop />
           <div className="relative h-full min-h-[380px] sm:min-h-[400px] flex flex-col">
-          {scr && <span className="absolute inset-0 bg-gradient-to-br from-[#0b0f2e]/85 via-[#0b0f2e]/70 to-[#0b0f2e]/45 pointer-events-none" aria-hidden="true" />}
+          {scr && <span className="mc-dim absolute inset-0 pointer-events-none" aria-hidden="true" />}
           {flashes.current > 0 && (
             <span key={`f${flashes.current}`} className="crt-flash absolute inset-0 z-20 bg-[#f6f1ea] pointer-events-none" aria-hidden="true" />
           )}
@@ -272,7 +272,7 @@ export default function MissionControl({
               />
             </div>
             <div className="relative text-center sm:text-left">
-              <span className="absolute -inset-x-6 -inset-y-5 rounded-[40px] bg-[#0b0f2e]/85 blur-xl -z-0" aria-hidden="true" />
+              <span className="mc-halo absolute -inset-x-6 -inset-y-5 rounded-[40px] bg-[#0b0f2e]/85 blur-xl -z-0" aria-hidden="true" />
               <div className="relative">
               <div className="font-mono-x text-xs text-[#e8957e] mb-3">incoming transmission</div>
               <h1 className="font-display text-4xl sm:text-6xl leading-[1.02] text-[#f6f1ea] mb-3">
@@ -385,7 +385,7 @@ export default function MissionControl({
       </div>
 
       {/* Telemetry strip */}
-      <div className="mt-4 rounded-xl bg-[#0b0f2e] ring-1 ring-[#222a68] px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono-x text-[11px] sm:text-xs text-[#8f97cf]">
+      <div className="mc-strip mt-4 rounded-xl bg-[#0b0f2e] ring-1 ring-[#222a68] px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono-x text-[11px] sm:text-xs text-[#8f97cf]">
         <span className="text-[#f6f1ea] tabular-nums">{time || "--:--:--"} UTC</span>
         <span>45.50° N | 73.57° W</span>
         <span className="flex items-center gap-2">
