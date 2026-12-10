@@ -1,10 +1,10 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import MissionControl from "@/components/mission-control"
+import { useState, useEffect, useRef } from "react"
+import MissionControl, { type Screens } from "@/components/mission-control"
 import SiteHeader from "@/components/site-header"
 import { Cable, Led, Panel, meta, screen, screenGrid, sub, tag } from "@/components/console"
-import { ArrowUpRight, Award, ChevronLeft, ChevronRight, ChevronUp, Instagram, Linkedin, Mail, Sparkle, Users } from "lucide-react"
+import { ArrowUpRight, Award, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Instagram, Linkedin, Mail, Sparkle, Users } from "lucide-react"
 
 // Mission control palette
 // paper #f6f1ea · console #141a4d · module #1b2260 · screen #0b0f2e · rim #222a68 · line #2a3170 / #3a4290
@@ -314,9 +314,236 @@ function SedsSlides() {
   )
 }
 
+// ---- Desk screens: compact versions of each section, flashed onto the main screen
+const sH = "font-mono-x text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-[#e8957e] mb-1.5"
+const sT = "font-display text-xl sm:text-3xl text-[#f6f1ea] leading-tight mb-2"
+const sP = "text-[13px] sm:text-sm text-[#c9cdea] leading-relaxed"
+const sBtn =
+  "inline-flex items-center gap-1.5 text-xs sm:text-sm px-3 py-1.5 rounded-full ring-1 ring-[#3a4290] text-[#c9cdea] hover:ring-[#f2b64a] hover:text-[#f6f1ea] transition-colors"
+const sGo =
+  "inline-flex items-center gap-1.5 text-xs sm:text-sm px-3.5 py-1.5 rounded-full bg-[#c78b22] hover:bg-[#b37b1b] text-[#1f1400] transition-colors"
+
+function NowScreen() {
+  const [sel, setSel] = useState(milestones.length - 1)
+  const m = milestones[sel]
+  return (
+    <div>
+      <div className={sH}>now | transmitting</div>
+      <h2 className={sT}>Making sense of the space economy</h2>
+      <p className={`${sP} max-w-2xl`}>
+        I'm a Space Market Intelligence Analyst at Resonance, working on Space Insider. I analyze the whole space industry, from
+        companies, missions, funding rounds, news to market size, then turn it into analysis and forecasts people can act on.
+      </p>
+      <ol className="mt-4 grid grid-cols-4 gap-1.5 sm:gap-2">
+        {milestones.map((x, i) => (
+          <li key={x.date}>
+            <button
+              onClick={() => setSel(i)}
+              aria-pressed={i === sel}
+              className={`w-full h-full text-left rounded-lg px-2 py-1.5 ring-1 transition-colors ${
+                i === sel ? "ring-[#f2b64a] bg-[#1b2260]" : "ring-[#2a3170] hover:ring-[#8f97cf]"
+              }`}
+            >
+              <span className={`block font-mono-x text-[10px] sm:text-xs ${i === sel ? "text-[#f2b64a]" : "text-[#e8957e]"}`}>{x.date}</span>
+              <span className="hidden sm:block text-xs text-[#c9cdea] leading-snug mt-0.5">{x.short}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <div key={sel} className="mt-3 animate-[fadeUp_0.3s_ease-out]">
+        <div className="text-sm sm:text-base text-[#f6f1ea] font-medium leading-snug">{m.title}</div>
+        <p className={`${sP} mt-1 max-w-2xl`}>{m.text}</p>
+      </div>
+    </div>
+  )
+}
+
+function ResearchScreen() {
+  const [open, setOpen] = useState(0)
+  return (
+    <div>
+      <div className={sH}>research | 3 projects</div>
+      <h2 className={sT}>Research</h2>
+      <ul className="space-y-1.5">
+        {research.map((p, k) => (
+          <li key={p.title}>
+            <button
+              onClick={() => setOpen(k)}
+              aria-expanded={k === open}
+              className={`w-full text-left rounded-lg px-3 py-2 ring-1 transition-colors ${
+                k === open ? "ring-[#f2b64a] bg-[#1b2260]" : "ring-[#2a3170] hover:ring-[#8f97cf]"
+              }`}
+            >
+              <span className="block font-mono-x text-[10px] sm:text-[11px] text-[#9aa6ff]">
+                {p.label} | {p.when}
+              </span>
+              <span className="block text-sm sm:text-base text-[#f6f1ea] leading-snug">{p.title}</span>
+              {k === open && (
+                <span className="block animate-[fadeUp_0.3s_ease-out]">
+                  <span className={`block ${sP} mt-1`}>{p.text}</span>
+                  <span className="block text-xs text-[#e8957e] mt-1">{p.where}</span>
+                </span>
+              )}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function OutreachScreen() {
+  return (
+    <div className="grid sm:grid-cols-[minmax(0,1fr)_200px] gap-4 items-start">
+      <div>
+        <div className={sH}>outreach | founder, chairperson 2021 – 2024</div>
+        <h2 className={sT}>SEDS Philippines</h2>
+        <p className={sP}>
+          Founded the Philippines' first nationwide student space organization, encouraging hundreds of students across the
+          Philippines to take up space in the space sector and creating opportunities for them.
+        </p>
+        <ul className="mt-3 space-y-1.5">
+          {[
+            "Led the organization as chairperson for three years",
+            "Built partnerships with local and international space organizations",
+            "Launched the Career and Space Talk and SEDSPH Upskill Groups",
+          ].map((t) => (
+            <li key={t} className="flex items-start gap-2 text-[13px] sm:text-sm text-[#e1e4f5]">
+              <Sparkle className="w-3.5 h-3.5 text-[#f2b64a] mt-0.5 shrink-0" />
+              <span>{t}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <a href="https://www.instagram.com/seds.ph/" target="_blank" rel="noopener noreferrer" className={sBtn}>
+            <Instagram className="w-3.5 h-3.5" /> Instagram
+          </a>
+          <a href="https://www.linkedin.com/company/seds-philippines/" target="_blank" rel="noopener noreferrer" className={sBtn}>
+            <Linkedin className="w-3.5 h-3.5" /> LinkedIn
+          </a>
+        </div>
+      </div>
+      <img src="/seds/seds-4.jpg" alt="Opening remarks, SEDSPH Upskill Groups" className="hidden sm:block w-full aspect-[4/3] object-cover rounded-xl ring-2 ring-[#222a68]" />
+    </div>
+  )
+}
+
+function HonoursScreen() {
+  return (
+    <div>
+      <div className={sH}>recognition | 3 honours</div>
+      <h2 className={sT}>Honours and awards</h2>
+      <ul className="space-y-2.5">
+        {awards.map((a) => (
+          <li key={a.name} className="flex items-start gap-3">
+            <span className="w-8 h-8 rounded-full bg-[#c78b22]/25 flex items-center justify-center shrink-0">
+              <Award className="w-4 h-4 text-[#f2b64a]" />
+            </span>
+            <span>
+              <span className="block text-sm sm:text-base text-[#f6f1ea] leading-snug">{a.name}</span>
+              <span className="block font-mono-x text-[10px] sm:text-[11px] text-[#e8957e] mt-0.5">{a.by}</span>
+              <span className={`block ${sP} mt-0.5`}>{a.text}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+const deskScreens: Screens = {
+  now: { label: "now", node: <NowScreen /> },
+  research: { label: "research", node: <ResearchScreen /> },
+  outreach: { label: "outreach", node: <OutreachScreen /> },
+  recognition: { label: "honours", node: <HonoursScreen /> },
+  shop: {
+    label: "shop",
+    node: (
+      <div>
+        <div className={sH}>shop | online</div>
+        <h2 className={sT}>Digital downloads</h2>
+        <p className={`${sP} max-w-xl`}>Templates, planners and guides I've made. The first products are on the launch pad.</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <a href="/shop" className={sGo}>
+            Visit the shop <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
+      </div>
+    ),
+  },
+  tools: {
+    label: "tools",
+    node: (
+      <div>
+        <div className={sH}>free tools | online</div>
+        <h2 className={sT}>Cash Comet budget planner</h2>
+        <p className={`${sP} max-w-xl`}>
+          Plan every pay, see when your savings goals are done, then project your investments. It runs in your browser, so your
+          numbers stay on your device.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <a href="/tools/cash-comet" className={sGo}>
+            Open Cash Comet <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+          <a href="/tools" className={sBtn}>
+            All tools
+          </a>
+        </div>
+      </div>
+    ),
+  },
+  contact: {
+    label: "comms",
+    node: (
+      <div>
+        <div className={sH}>comms | channel open</div>
+        <h2 className={sT}>Let's connect</h2>
+        <p className={`${sP} max-w-xl`}>
+          Want to talk about the space industry, research, or space education? I'd love to hear from you.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className={sGo}>
+            <Linkedin className="w-3.5 h-3.5" /> Message me on LinkedIn
+          </a>
+          <a href="mailto:lovelyandeo4@gmail.com" className={sBtn}>
+            <Mail className="w-3.5 h-3.5" /> Email me
+          </a>
+          <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className={sBtn}>
+            <Instagram className="w-3.5 h-3.5" /> Instagram
+          </a>
+        </div>
+      </div>
+    ),
+  },
+}
+
 export default function Portfolio() {
   const [scrollProgress, setScrollProgress] = useState(0)
   const [scrolled, setScrolled] = useState(false)
+  const [whole, setWhole] = useState(false)
+  const [view, setView] = useState("home")
+  const wholeRef = useRef(whole)
+  wholeRef.current = whole
+
+  // Menu links (#now, #contact...) flash that section on the desk while the whole system is hidden
+  useEffect(() => {
+    const apply = () => {
+      const id = window.location.hash.slice(1)
+      if (!id || wholeRef.current || !deskScreens[id]) return
+      setView(id)
+      history.replaceState(null, "", window.location.pathname)
+      document.getElementById("desk")?.scrollIntoView({ behavior: "smooth", block: "start" })
+    }
+    apply()
+    window.addEventListener("hashchange", apply)
+    return () => window.removeEventListener("hashchange", apply)
+  }, [])
+
+  const toggleWhole = () => {
+    const next = !whole
+    setWhole(next)
+    if (next) window.setTimeout(() => document.getElementById("now")?.scrollIntoView({ behavior: "smooth" }), 60)
+  }
 
   useEffect(() => {
     const handleScroll = () => {
@@ -342,16 +569,30 @@ export default function Portfolio() {
       <SiteHeader home />
 
       {/* Hero: mission control */}
-      <section className="relative pt-6 sm:pt-10 px-3 sm:px-8">
+      <section id="desk" className="relative pt-6 sm:pt-10 px-3 sm:px-8 scroll-mt-4">
         <Sparkles />
         <div className="max-w-6xl mx-auto relative">
-          <MissionControl />
-          <p className="mt-5 text-center font-mono-x text-xs sm:text-sm text-[#4a5080]">
-            Flip a switch, turn the dial or press a button to explore.
-          </p>
+          <MissionControl view={view} onView={setView} screens={deskScreens} whole={whole} />
+          <div className="mt-5 flex flex-col items-center gap-3">
+            <p className="text-center font-mono-x text-xs sm:text-sm text-[#4a5080]">
+              {whole
+                ? "Flip a switch, turn the dial or press a button to jump to a section."
+                : "Flip a switch, turn the dial or press a button to put it on the screen."}
+            </p>
+            <button
+              onClick={toggleWhole}
+              aria-expanded={whole}
+              aria-controls="system"
+              className="inline-flex items-center gap-2 rounded-full bg-[#141a4d] ring-1 ring-[#3a4290] hover:ring-[#f2b64a] text-[#f6f1ea] px-5 py-2.5 font-mono-x text-xs uppercase tracking-[0.12em] transition-colors"
+            >
+              {whole ? "Hide the whole system" : "Show the whole system"}
+              <ChevronDown className={`w-4 h-4 transition-transform ${whole ? "rotate-180" : ""}`} />
+            </button>
+          </div>
         </div>
       </section>
 
+      <div id="system" hidden={!whole}>
       <Cable />
 
       {/* Now */}
@@ -531,6 +772,7 @@ export default function Portfolio() {
           </div>
         </div>
       </Panel>
+      </div>
 
       {/* Footer */}
       <footer className="mt-16 bg-[#0d1238] text-[#9aa1cf] py-8 px-5 sm:px-8">

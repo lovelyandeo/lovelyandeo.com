@@ -1,10 +1,11 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { Instagram, Linkedin, MapPin } from "lucide-react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import { ChevronLeft, Instagram, Linkedin, MapPin } from "lucide-react"
 import { Led, Screw } from "@/components/console"
 
-// A playful mission control desk. Each control animates, then takes you to a section.
+// A playful mission control desk. Each control flashes its section onto the main screen.
+// With the whole system shown, controls scroll to the section instead (the original behaviour).
 
 const LINKEDIN = "https://www.linkedin.com/in/lovely-a-17b889206/"
 const INSTAGRAM = "https://www.instagram.com/thlvely/"
@@ -148,8 +149,27 @@ function Backdrop() {
   )
 }
 
-export default function MissionControl() {
+export type Screens = Record<string, { label: string; node: ReactNode }>
+
+export default function MissionControl({
+  view = "home",
+  onView = () => {},
+  screens = {},
+  whole = true,
+}: {
+  view?: string
+  onView?: (k: string) => void
+  screens?: Screens
+  whole?: boolean
+}) {
   const [active, setActive] = useState<string | null>(null)
+  const flashes = useRef(0)
+  const scrRef = useRef<HTMLDivElement>(null)
+  const lastView = useRef(view)
+  if (lastView.current !== view) {
+    flashes.current += 1
+    lastView.current = view
+  }
   const [dial, setDial] = useState(-45)
   const [pressed, setPressed] = useState<string | null>(null)
   const [time, setTime] = useState("")
@@ -161,15 +181,26 @@ export default function MissionControl() {
     return () => window.clearInterval(t)
   }, [])
 
+  const show = (key: string) => {
+    onView(view === key ? "home" : key)
+    // On phones the controls sit under the screen: bring the screen back into view if it scrolled off
+    const el = scrRef.current
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: "smooth", block: "start" })
+  }
   const flip = (key: string, target: string) => {
+    if (!whole && screens[key]) return show(key)
     setActive(key)
     go(target)
   }
   const press = (key: string, target: string) => {
     setPressed(key)
     window.setTimeout(() => setPressed(null), 300)
+    if (!whole && screens[key]) return show(key)
     go(target)
   }
+  const isOn = (key: string) => (whole ? active === key : view === key)
+  const scr = view !== "home" ? screens[view] : undefined
+  const keys = Object.keys(screens)
 
   return (
     <div className="relative rounded-[28px] bg-[#141a4d] p-3 sm:p-6 lg:p-7 metal ring-1 ring-[#2a3170]">
@@ -188,7 +219,7 @@ export default function MissionControl() {
 
       <div className="grid grid-cols-1 lg:grid-cols-[170px_minmax(0,1fr)_190px] gap-4 lg:gap-5">
         {/* Main screen */}
-        <div className="order-1 lg:order-2 relative rounded-2xl bg-[#0b0f2e] ring-[6px] ring-[#222a68] overflow-hidden glass">
+        <div ref={scrRef} className="order-1 lg:order-2 scroll-mt-3 relative rounded-2xl bg-[#0b0f2e] ring-[6px] ring-[#222a68] overflow-hidden glass">
           <div
             className="absolute inset-0 opacity-[0.25] pointer-events-none"
             style={{
@@ -199,12 +230,34 @@ export default function MissionControl() {
             aria-hidden="true"
           />
           <Backdrop />
-          <div className="relative h-full flex flex-col">
-          <div className="flex items-center justify-between px-5 sm:px-6 pt-4 font-mono-x text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-[#8f97cf]">
-            <span>trk | ground track</span>
-            <span className="hidden sm:inline">orbit 03 | leo</span>
+          <div className="relative h-full min-h-[380px] sm:min-h-[400px] flex flex-col">
+          {scr && <span className="absolute inset-0 bg-[#0b0f2e]/75 pointer-events-none" aria-hidden="true" />}
+          {flashes.current > 0 && (
+            <span key={`f${flashes.current}`} className="crt-flash absolute inset-0 z-20 bg-[#f6f1ea] pointer-events-none" aria-hidden="true" />
+          )}
+          <div className="relative flex items-center justify-between px-5 sm:px-6 pt-4 font-mono-x text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-[#8f97cf]">
+            <span>
+              {scr ? (
+                <>
+                  ch {String(keys.indexOf(view) + 1).padStart(2, "0")} | <span className="text-[#f2b64a]">{scr.label}</span>
+                </>
+              ) : (
+                "trk | ground track"
+              )}
+            </span>
+            {scr ? (
+              <button
+                onClick={() => onView("home")}
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 ring-1 ring-[#3a4290] text-[#c9cdea] hover:ring-[#f2b64a] hover:text-[#f6f1ea] normal-case tracking-normal"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" /> Home screen
+              </button>
+            ) : (
+              <span className="hidden sm:inline">orbit 03 | leo</span>
+            )}
           </div>
-          <div className="relative flex-1 grid sm:grid-cols-[auto_minmax(0,1fr)] gap-6 items-center px-6 sm:px-8 py-5 sm:py-6">
+          <div key={view} className={`relative flex-1 crt-on ${scr ? "px-5 sm:px-8 py-4 sm:py-5" : "grid sm:grid-cols-[auto_minmax(0,1fr)] gap-6 items-center px-6 sm:px-8 py-5 sm:py-6"}`}>
+            {scr ? scr.node : (<>
             <div className="relative mx-auto w-44 h-44 sm:w-52 sm:h-52">
               <svg viewBox="0 0 220 220" className="absolute -inset-3 w-[calc(100%+1.5rem)] h-[calc(100%+1.5rem)]" aria-hidden="true">
                 <circle cx="110" cy="110" r="106" fill="none" stroke="#e8957e" strokeWidth="1" strokeDasharray="2 6" />
@@ -233,8 +286,9 @@ export default function MissionControl() {
               </p>
               </div>
             </div>
+            </>)}
           </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-5 sm:px-6 pb-4 font-mono-x text-[10px] sm:text-[11px] uppercase tracking-[0.12em] text-[#8f97cf]">
+          <div className="relative flex flex-wrap items-center gap-x-5 gap-y-1 px-5 sm:px-6 pb-4 font-mono-x text-[10px] sm:text-[11px] uppercase tracking-[0.12em] text-[#8f97cf]">
             <span>alt <span className="text-[#c9cdea]">408 km</span></span>
             <span>vel <span className="text-[#c9cdea]">7.66 km/s</span></span>
             <span>inc <span className="text-[#c9cdea]">51.6°</span></span>
@@ -247,9 +301,10 @@ export default function MissionControl() {
         <div className="order-2 lg:order-1 rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-4 sm:p-5 flex flex-col">
           <div className="font-mono-x text-[11px] uppercase tracking-[0.14em] text-[#8f97cf] mb-4">explore</div>
           <div className="flex lg:flex-col justify-around lg:justify-between flex-1 gap-4">
-            <Toggle label="Now" on={active === "now"} onFlip={() => flip("now", "#now")} />
-            <Toggle label="Research" on={active === "research"} onFlip={() => flip("research", "#research")} />
-            <Toggle label="Outreach" on={active === "outreach"} onFlip={() => flip("outreach", "#outreach")} />
+            <Toggle label="Now" on={isOn("now")} onFlip={() => flip("now", "#now")} />
+            <Toggle label="Research" on={isOn("research")} onFlip={() => flip("research", "#research")} />
+            <Toggle label="Outreach" on={isOn("outreach")} onFlip={() => flip("outreach", "#outreach")} />
+            <Toggle label="Honours" section="honours" on={isOn("recognition")} onFlip={() => flip("recognition", "#recognition")} />
           </div>
         </div>
 
@@ -258,10 +313,11 @@ export default function MissionControl() {
           <button
             onClick={() => {
               setDial((d) => d + 90)
-              go("/shop")
+              if (!whole && screens.shop) show("shop")
+              else go("/shop")
             }}
             className="group rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-3 sm:p-4 flex flex-col items-center gap-2"
-            aria-label="Go to the shop"
+            aria-label="Show the shop"
           >
             <span className="relative w-12 h-12 sm:w-16 sm:h-16 [--tick:-19px] sm:[--tick:-26px] rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] flex items-center justify-center">
               {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
@@ -284,12 +340,12 @@ export default function MissionControl() {
           <button
             onClick={() => press("tools", "/tools")}
             className="rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-3 sm:p-4 flex flex-col items-center gap-2"
-            aria-label="Go to free tools"
+            aria-label="Show free tools"
           >
             <span className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] flex items-center justify-center">
               <span
                 className={`w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-[#e8957e] cap transition-all duration-150 ${
-                  pressed === "tools"
+                  pressed === "tools" || isOn("tools")
                     ? "translate-y-0.5 shadow-[inset_0_2px_4px_rgba(0,0,0,0.35)]"
                     : "shadow-[0_4px_0_#a84a2a]"
                 }`}
@@ -299,9 +355,9 @@ export default function MissionControl() {
           </button>
 
           <button
-            onClick={() => press("comms", "#contact")}
+            onClick={() => press("contact", "#contact")}
             className="rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-3 sm:p-4 flex flex-col items-center gap-2"
-            aria-label="Go to contact"
+            aria-label="Show contact"
           >
             <span className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] flex items-center justify-center">
               <svg viewBox="0 0 40 40" className="w-7 h-7 sm:w-9 sm:h-9" aria-hidden="true">
@@ -310,14 +366,14 @@ export default function MissionControl() {
                 <path
                   d="M12 12 a11 11 0 0 0 0 16 M28 12 a11 11 0 0 1 0 16"
                   fill="none"
-                  stroke={pressed === "comms" ? "#f2b64a" : "#9aa6ff"}
+                  stroke={pressed === "comms" || isOn("contact") ? "#f2b64a" : "#9aa6ff"}
                   strokeWidth="2"
                   strokeLinecap="round"
                 />
                 <path
                   d="M7 7 a18 18 0 0 0 0 26 M33 7 a18 18 0 0 1 0 26"
                   fill="none"
-                  stroke={pressed === "comms" ? "#f2b64a" : "#5a64b8"}
+                  stroke={pressed === "comms" || isOn("contact") ? "#f2b64a" : "#5a64b8"}
                   strokeWidth="2"
                   strokeLinecap="round"
                 />
