@@ -700,7 +700,7 @@ function pTick(id){const f=S.income.freq,d=new Date(id+'T00:00');return f==='yea
 let wpBase=null;
 function pbGet(p){const o=S.pb&&S.pb[p];if(!o)return null;if(Array.isArray(o.exp)){if(o.ci===false)o.inc=wpBase?wpBase.i:S.incomes;if(o.ce===false)o.exp=wpBase?wpBase.e:S.expenses;return o}const bi=wpBase?wpBase.i:S.incomes,be=wpBase?wpBase.e:S.expenses;
  return S.pb[p]={inc:bi.map(x=>({...x,amt:o.inc&&o.inc[x.id]!=null?o.inc[x.id]:x.amt})),exp:be.map(e=>({...e,amt:o.exp&&o.exp[e.id]!=null?o.exp[e.id]:e.amt}))}}
-function pbNames(){if(!S.pb)return;const nm={};[...S.incomes,...S.expenses].forEach(x=>nm[x.id]=x.name);Object.keys(S.pb).forEach(k=>{const o=S.pb[k];if(o&&Array.isArray(o.exp))[...o.inc,...o.exp].forEach(x=>{if(nm[x.id]!=null)x.name=nm[x.id]})})}
+function pbNames(){if(!S.pb)return;const nm={};[...S.incomes,...S.expenses].forEach(x=>nm[x.id]=x.name);Object.keys(S.pb).forEach(k=>{const o=S.pb[k];if(o&&Array.isArray(o.exp))[...o.inc,...o.exp].forEach(x=>{if(nm[x.id]!=null&&!x.own)x.name=nm[x.id]})})}
 function withP(p,fn){const o=p?pbGet(p):null;if(!o&&!wpBase)return fn();const ke=S.expenses,ki=S.incomes,outer=!!wpBase;if(!outer)wpBase={e:ke,i:ki};
  S.expenses=o?o.exp:wpBase.e;S.incomes=o?o.inc:wpBase.i;try{return fn()}finally{S.expenses=ke;S.incomes=ki;if(!outer)wpBase=null}}
 /* the list being edited on the Budget tab: usual, or the chosen pay period's own copy */
@@ -1122,7 +1122,7 @@ function onEdit(e){const t=e.target;if(e.type==='change'&&t.tagName!=='SELECT')r
  if(t.dataset.k==='inv.monthly'){S.inv.monthly=t.value===''?'':num(t.value)*per();if(t.id!=='im')$('im').value=t.value;persist();out();return}
  if(t.dataset.k){const numeric=t.type==='number'||t.type==='range';setPath(t.dataset.k,numeric?(t.value===''&&t.placeholder?'':num(t.value)):t.value);document.querySelectorAll(`[data-k="${t.dataset.k}"]`).forEach(el=>{if(el!==t&&el.type!=='range')el.value=t.value});if(t.dataset.k==='start')inputs()}
  else if(t.dataset.l){const list=t.dataset.l==='accts'?S.inv.accts:/^(incomes|expenses)$/.test(t.dataset.l)?budList(t.dataset.l,t.dataset.pv):S[t.dataset.l];const it=list.find(x=>x.id===t.dataset.id);if(!it)return;it[t.dataset.f]=t.type==='number'?(t.value===''?'':num(t.value)):t.value;if(t.dataset.l==='goals'&&t.dataset.f==='cap'){const others=S.goals.reduce((a,g)=>g===it?a:a+num(g.cap),0),room=Math.max(0,Math.floor(capacity()/per()-others));if(num(it.cap)>room){it.cap=room;t.value=room||'';t.setCustomValidity('');pdfMsg(`Capped at ${fmt(room)}, what is left over after your other contributions.`)}}if(t.dataset.f==='kind')inputs()}
- else return;if(t.dataset.f==='name'&&!t.dataset.pv)pbNames();persist();out()}
+ else return;if(t.dataset.f==='name'&&t.dataset.pv&&/^(incomes|expenses)$/.test(t.dataset.l)){const it=budList(t.dataset.l,1).find(x=>x.id===t.dataset.id);if(it)it.own=1}if(t.dataset.f==='name'&&!t.dataset.pv)pbNames();persist();out()}
 document.addEventListener('input',onEdit);document.addEventListener('change',onEdit);
 document.addEventListener('change',e=>{if(e.target.id==='country'&&PRESETS[e.target.value]){const k=e.target.value,pc=PRESET_CUR[k],ok=!pc||pc===S.cur;S.inv.accts=PRESETS[k].map(a=>({id:uid(),...a,limit:ok?a.limit:0}));if(!ok&&PRESETS[k].some(a=>a.limit))pdfMsg(`Yearly limits for this template are in ${pc}. Switch the currency to ${pc} and pick it again to fill them in.`);e.target.value='';persist();inputs();out()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
@@ -1137,7 +1137,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   pMakeInc:()=>pMake('inc'),pMakeExp:()=>pMake('exp'),
   rowMenu:()=>{rm={k:b.dataset.k,id,b,pv:b.dataset.pv};rmJust=true;rmShow(false);return 'skip'},
   rmDel:()=>{rmJust=true;rmShow(true);return 'skip'},
-  rmEdit:()=>{const {k,id:i,pv}=rm||{};$('rowMenu').hidden=true;rm=null;if(k==='tx'){const t=T.tx.find(x=>x.id===i);if(!t)return 'skip';location.hash='#track';$('txD').value=t.d;$('txT').value=t.type;fillTxCats();$('txC').value=t.cat;$('txA').value=t.amt;$('txN').value=t.note||'';editUI('tx',i);$('txA').scrollIntoView({block:'center'});$('txA').focus()}
+  rmEdit:()=>{const {k,id:i,pv}=rm||{};$('rowMenu').hidden=true;rm=null;if(k==='tx'){const t=T.tx.find(x=>x.id===i);if(!t)return 'skip';location.hash='#track';$('txD').value=t.d;$('txT').value=t.type;fillTxCats(catId(t));$('txC').value=catId(t);$('txA').value=t.amt;$('txN').value=t.note||'';editUI('tx',i);$('txA').scrollIntoView({block:'center'});$('txA').focus()}
    else if(k==='ilog'){const e=(S.ilog||[]).find(x=>x.id===i);if(!e)return 'skip';location.hash='#invest';$('ilD').value=e.d;$('ilAc').value=e.acct||'';$('ilT').value=e.amt<0?'out':'in';$('ilA').value=Math.abs(e.amt);editUI('il',i);ilHint();$('ilA').scrollIntoView({block:'center'});$('ilA').focus()}
    else if(k==='slog'){const e=S.slog.find(x=>x.id===i);if(!e)return 'skip';location.hash='#save';const m=$('slM');m.value=slD(e);$('slG').value=e.goal;$('slT').value=e.amt<0?'out':'in';$('slA').value=Math.abs(e.amt);editUI('sl',i);$('slA').scrollIntoView({block:'center'});$('slA').focus()}
    else{if(k==='goals'){gOpen.add(i);inputs()}else{rOpen.add((pv?'p:':'')+i);inputs();out()}const f=$((pv&&/^(incomes|expenses)$/.test(k)?'p':'')+{incomes:'in',goals:'gb',events:'vn',expenses:'en',accts:'an'}[k]+i);if(f){f.scrollIntoView({block:'center'});f.focus();f.select()}}return 'skip'},
@@ -1367,7 +1367,8 @@ function rmShow(confirm){const m=$('rowMenu');if(!rm)return;const [n,a]=RMN[rm.k
   :`<button role="menuitem" data-a="rmEdit">Edit</button><button role="menuitem" class="rmd" data-a="rmDel">Delete…</button>`;
  m.hidden=false;const r=rm.b.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;let x=Math.min(innerWidth-w-8,Math.max(8,r.right-w)),y=r.bottom+6;if(y+h>innerHeight-8)y=r.top-h-6;m.style.left=x+'px';m.style.top=Math.max(8,y)+'px';(m.querySelector(confirm?'[data-a=rmClose]':'button')).focus()}
 function rmHide(){const m=$('rowMenu');if(m&&!m.hidden){m.hidden=true;if(rm&&rm.b.isConnected)rm.b.focus()}rm=null}
-function fillTxCats(){const sel=$('txC');if(!sel)return;const v=sel.value;sel.innerHTML=txCats($('txT').value).map(c=>opt(c.id,c.name,v)).join('')}
+function txCatsOn(type,iso){const l=withP(pOf(iso||dayISO()),()=>(type==='in'?S.incomes:S.expenses).map(x=>({id:x.id,name:x.name||(type==='in'?'Income':'Expense')})));return l.length?l:txCats(type)}
+function fillTxCats(keep){const sel=$('txC');if(!sel)return;const v=keep||sel.value,type=$('txT').value,l=txCatsOn(type,$('txD')&&$('txD').value);if(keep&&!l.some(c=>c.id===keep)){const c=txCats(type).find(c=>c.id===keep);if(c)l.push(c)}sel.innerHTML=l.map(c=>opt(c.id,c.name,v)).join('')}
 async function saveFile(name,blob){
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);pdfMsg('Downloaded '+name+'.')}
 function timely(p,c,recv,spent,budTot){
@@ -1435,7 +1436,8 @@ function outT0(){setTimeout(()=>{if(tBound){tBound=false;persistT()}},0);
  <h3>Budget vs actual</h3><div class="bva">${bud.map(r=>{const over=r.b>0?r.a>r.b+0.5:r.a>0.005;const w=r.b>0?Math.min(100,r.a/r.b*100):(r.a>0?100:0);return `<div class="bvr"><span>${esc(r.name)}</span><span class="bvb"><i class="${over?'over':''}" style="width:${w}%"></i></span><span class="${over?'neg':''}">${fmt(r.a)} <small class="mut">of ${r.b?fmt(r.b):'–'}</small></span></div>`}).join('')||'<p class="mut small">Add expenses on the Budget tab to compare.</p>'}</div>`;
  const cols=[...Array(tCols)].map((_,i)=>pAdd(p,-i)).map(m=>{const l=txInP(m);return {m,in:withP(m,()=>perInc()),out:sumT(l,'out'),l,bt:withP(m,()=>totExp()/P),sv:slogSumP(m)+ilogSumP(m)}}),data=cols.slice(0,6).reverse();
  
- const cats=[...S.expenses.map(e=>({name:e.name||'Expense',f:t=>catId(t)===e.id})),{name:'Uncategorized',f:t=>!S.expenses.some(e=>e.id===catId(t))}];
+ const seenC={},allE=[];cols.forEach(d=>withP(d.m,()=>S.expenses).forEach(e=>{if(!seenC[e.id]){seenC[e.id]=1;allE.push(e)}}));
+ const cats=[...allE.map(e=>({name:e.name||'Expense',f:t=>catId(t)===e.id})),{name:'Uncategorized',f:t=>!seenC[catId(t)]}];
  const crow=(name,vals,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${name}</td>${vals.map(v=>`<td>${v}</td>`).join('')}</tr>`;
  $('tBot').innerHTML=T.tx.length?`<h3>${{month:'Month by month',week:'Week by week',year:'Year by year'}[S.income.freq]||'By pay period'}</h3><div class="scroll"><table class="tmm"><thead><tr><th>Category</th>${cols.map(d=>`<th>${pLabel(d.m,true)}${d.m===c?' <small>(now)</small>':''}</th>`).join('')}</tr></thead><tbody>
   ${crow('<b>Received</b>',cols.map(d=>`<b>${fmt(d.in)}</b>`))}${crow('Saved',cols.map(d=>d.sv>0.5?fmt(d.sv):'–'))}${crow('Budget',cols.map(d=>d.l.length?fmt(d.bt):'–'))}
@@ -1457,7 +1459,7 @@ addEventListener('scroll',()=>{if(rm)rmHide()},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){rmHide();['helpP','loveP'].forEach(i=>{const h=$(i);if(h&&!h.hidden)h.hidden=true})}});
 if(LOVE_PAY){$('loveMoney').hidden=false;$('lovePay').href=LOVE_PAY}
 document.addEventListener('click',e=>{const h=$('helpP');if(h&&!h.hidden&&!e.target.closest('#helpP,.helpfab'))h.hidden=true;const l=$('loveP');if(l&&!l.hidden&&!e.target.closest('#loveP,.lovefab'))l.hidden=true});
-document.addEventListener('change',e=>{if(e.target.id==='txT')fillTxCats();if(e.target.id==='slM')slHint();if(e.target.id==='ilD')ilHint()});
+document.addEventListener('change',e=>{if(e.target.id==='txT'||e.target.id==='txD')fillTxCats();if(e.target.id==='slM')slHint();if(e.target.id==='ilD')ilHint()});
 document.addEventListener('input',e=>{if(e.target.id==='slM')slHint();if(e.target.id==='ilD')ilHint()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='txA'||e.target.id==='txN')){e.preventDefault();document.querySelector('[data-a=addTx]').click()}});
 document.addEventListener('change',async e=>{if(e.target.id!=='restoreF')return;const f=e.target.files[0];e.target.value='';if(!f)return;
