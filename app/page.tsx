@@ -1,5 +1,6 @@
 "use client"
 
+import type React from "react"
 import { useState, useEffect, useRef } from "react"
 import MissionControl, { type Screens } from "@/components/mission-control"
 import SiteHeader from "@/components/site-header"
@@ -314,7 +315,8 @@ function SedsSlides() {
   )
 }
 
-// ---- Desk screens: compact versions of each section, flashed onto the main screen
+// ---- Desk screens: compact versions of each section, flashed onto the main screen.
+// Each has its own scene in the background that reacts to what you pick on the screen.
 const sT = "font-display text-xl sm:text-3xl text-[#f6f1ea] leading-tight mb-2"
 const sP = "text-[13px] sm:text-sm text-[#f6f1ea]/70 leading-relaxed"
 const sBtn =
@@ -322,137 +324,512 @@ const sBtn =
 const sGo =
   "inline-flex items-center gap-1.5 text-xs sm:text-sm px-3.5 py-1.5 rounded-full bg-[#c78b22] hover:bg-[#b37b1b] text-[#1f1400] transition-colors"
 
+// colours come from CSS variables so the scenes follow light and dark mode
+const cA = "var(--art-a)"
+const cG = "var(--art-b)"
+const cC = "var(--art-c)"
+const ease = "transform 0.7s cubic-bezier(.3,.7,.2,1), opacity 0.4s"
+
+// Scene layer: anchored bottom right so it stays in view on phones
+function Scene({ children }: { children: React.ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 1000 560"
+      preserveAspectRatio="xMaxYMax slice"
+      className="mc-art2 absolute inset-0 w-full h-full pointer-events-none"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  )
+}
+const hit: React.CSSProperties = { pointerEvents: "auto", cursor: "pointer" }
+const hoverProps = (set: (v: number | null) => void, i: number) => ({
+  onMouseEnter: () => set(i),
+  onMouseLeave: () => set(null),
+  onFocus: () => set(i),
+  onBlur: () => set(null),
+})
+
+// Points along the Now trajectory (a cubic curve), with arc-length fractions for the progress line
+const NOW_P = [
+  [600, 560],
+  [740, 548],
+  [890, 470],
+  [985, 150],
+]
+function bez(t: number) {
+  const [a, b, c, d] = NOW_P
+  const u = 1 - t
+  const f = (k: number) => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]
+  return [f(0), f(1)]
+}
+const NOW_T = [0.16, 0.45, 0.72, 0.97]
+const NOW_LEN = (() => {
+  const pts = Array.from({ length: 101 }, (_, i) => bez(i / 100))
+  const cum = [0]
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
+  return NOW_T.map((t) => cum[Math.round(t * 100)] / cum[100])
+})()
+const NOW_D = `M${NOW_P[0].join(" ")} C ${NOW_P[1].join(" ")}, ${NOW_P[2].join(" ")}, ${NOW_P[3].join(" ")}`
+
 function NowScreen() {
   const [sel, setSel] = useState(milestones.length - 1)
   const m = milestones[sel]
+  const [sx, sy] = bez(NOW_T[sel])
   return (
-    <div>
-      <h2 className={sT}>Making sense of the space economy</h2>
-      <p className={`${sP} max-w-2xl`}>
-        I'm a Space Market Intelligence Analyst at Resonance, working on Space Insider. I analyze the whole space industry, from
-        companies, missions, funding rounds, news to market size, then turn it into analysis and forecasts people can act on.
-      </p>
-      <ol className="mt-4 grid grid-cols-4 gap-1.5 sm:gap-2">
-        {milestones.map((x, i) => (
-          <li key={x.date}>
-            <button
-              onClick={() => setSel(i)}
-              aria-pressed={i === sel}
-              className={`w-full h-full text-left rounded-lg px-2 py-1.5 ring-1 transition-all duration-300 ${
-                i === sel
-                  ? "ring-[#c78b22] bg-[#25202c] opacity-100"
-                  : "ring-[#2a3170] opacity-55 hover:opacity-90 hover:ring-[#8f97cf]"
-              }`}
-            >
-              <span className={`block font-mono-x text-[10px] sm:text-xs ${i === sel ? "text-[#f2b64a]" : "text-[#e8957e]"}`}>{x.date}</span>
-              <span className="hidden sm:block text-[11px] text-[#c9cdea] leading-snug mt-0.5">{x.short}</span>
-            </button>
-          </li>
-        ))}
-      </ol>
-      <div className="relative mt-2.5">
-        <span
-          className="absolute -top-[7px] w-3 h-3 rotate-45 bg-[#25202c] border-l border-t border-[#c78b22]/60 transition-[left] duration-300"
-          style={{ left: `calc(${(sel + 0.5) * 25}% - 6px)` }}
-          aria-hidden="true"
+    <>
+      <Scene>
+        <path d={NOW_D} fill="none" stroke={cA} strokeOpacity=".35" strokeWidth="2" strokeDasharray="4 8" />
+        <path
+          d={NOW_D}
+          fill="none"
+          stroke={cG}
+          strokeWidth="3"
+          pathLength={1}
+          strokeDasharray={`${NOW_LEN[sel]} 1`}
+          style={{ transition: "stroke-dasharray 0.7s cubic-bezier(.3,.7,.2,1)" }}
+          opacity=".8"
         />
-        <div key={sel} className="rounded-xl bg-[#25202c] ring-1 ring-[#c78b22]/60 px-3.5 py-2.5 animate-[fadeUp_0.3s_ease-out]">
-          <div className="text-[13px] sm:text-sm text-[#f2b64a] font-medium leading-snug">{m.title}</div>
-          <p className="text-xs sm:text-[13px] text-[#f6f1ea]/75 leading-relaxed mt-0.5 max-w-2xl">{m.text}</p>
+        {NOW_T.map((t, i) => {
+          const [x, y] = bez(t)
+          const on = i === sel
+          return (
+            <g key={i} style={hit} onClick={() => setSel(i)}>
+              <circle cx={x} cy={y} r="20" fill="transparent" />
+              <circle cx={x} cy={y} r={on ? 7 : 5} fill={i <= sel ? cG : cC} opacity={on ? 1 : 0.6} />
+              <text x={x - 14} y={y - 12} textAnchor="end" fontSize="15" fill={on ? cG : cA} opacity={on ? 0.95 : 0.45} className="font-mono-x">
+                {milestones[i].date}
+              </text>
+            </g>
+          )
+        })}
+        {/* the craft flies to the milestone you pick */}
+        <g style={{ transform: `translate(${sx}px, ${sy}px)`, transition: ease }}>
+          <circle r="22" fill="none" stroke={cG} className="mc-ping" />
+          <path d="M0 -11 L6 7 L0 3 L-6 7 Z" fill={cG} transform="rotate(35)" />
+        </g>
+      </Scene>
+      <div className="relative">
+        <h2 className={sT}>Making sense of the space economy</h2>
+        <p className={`${sP} max-w-2xl`}>
+          I'm a Space Market Intelligence Analyst at Resonance, working on Space Insider. I analyze the whole space industry, from
+          companies, missions, funding rounds, news to market size, then turn it into analysis and forecasts people can act on.
+        </p>
+        <ol className="mt-4 grid grid-cols-4 gap-1.5 sm:gap-2">
+          {milestones.map((x, i) => (
+            <li key={x.date}>
+              <button
+                onClick={() => setSel(i)}
+                aria-pressed={i === sel}
+                className={`w-full h-full text-left rounded-lg px-2 py-1.5 ring-1 transition-all duration-300 ${
+                  i === sel
+                    ? "ring-[#c78b22] bg-[#25202c] opacity-100"
+                    : "ring-[#2a3170] opacity-55 hover:opacity-90 hover:ring-[#8f97cf]"
+                }`}
+              >
+                <span className={`block font-mono-x text-[10px] sm:text-xs ${i === sel ? "text-[#f2b64a]" : "text-[#e8957e]"}`}>{x.date}</span>
+                <span className="hidden sm:block text-[11px] text-[#c9cdea] leading-snug mt-0.5">{x.short}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <div className="relative mt-2.5 max-w-2xl">
+          <span
+            className="absolute -top-[7px] w-3 h-3 rotate-45 bg-[#25202c] border-l border-t border-[#c78b22]/60 transition-[left] duration-300"
+            style={{ left: `calc(${(sel + 0.5) * 25}% - 6px)` }}
+            aria-hidden="true"
+          />
+          <div key={sel} className="rounded-xl bg-[#25202c] ring-1 ring-[#c78b22]/60 px-3.5 py-2.5 animate-[fadeUp_0.3s_ease-out]">
+            <div className="text-[13px] sm:text-sm text-[#f2b64a] font-medium leading-snug">{m.title}</div>
+            <p className="text-xs sm:text-[13px] text-[#f6f1ea]/75 leading-relaxed mt-0.5">{m.text}</p>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }
 
+// one target per project; the reticle locks onto the one you open
+const TGT = [
+  [860, 260],
+  [770, 420],
+  [925, 470],
+]
 function ResearchScreen() {
   const [open, setOpen] = useState(0)
+  const [tx, ty] = TGT[open]
   return (
-    <div>
-      <h2 className={sT}>Research</h2>
-      <ul className="space-y-1.5">
-        {research.map((p, k) => (
-          <li key={p.title}>
-            <button
-              onClick={() => setOpen(k)}
-              aria-expanded={k === open}
-              className={`w-full text-left rounded-lg px-3 py-2 ring-1 transition-colors ${
-                k === open ? "ring-[#c78b22] bg-[#25202c] opacity-100" : "ring-[#2a3170] opacity-55 hover:opacity-90 hover:ring-[#8f97cf]"
-              }`}
-            >
-              <span className={`block font-mono-x text-[10px] sm:text-[11px] ${k === open ? "text-[#f2b64a]" : "text-[#9aa6ff]"}`}>
-                {p.label} | {p.when}
-              </span>
-              <span className="block text-sm sm:text-base text-[#f6f1ea] leading-snug">{p.title}</span>
-              {k === open && (
-                <span className="block animate-[fadeUp_0.3s_ease-out]">
-                  <span className={`block ${sP} mt-1`}>{p.text}</span>
-                  <span className="block text-xs text-[#e8957e]/80 mt-1">{p.where}</span>
-                </span>
-              )}
-            </button>
-          </li>
+    <>
+      <Scene>
+        <path d={`M${TGT.map((p) => p.join(" ")).join(" L")} Z`} fill="none" stroke={cA} strokeOpacity=".25" strokeDasharray="3 7" />
+        {TGT.map(([x, y], k) => (
+          <g key={k} style={hit} onClick={() => setOpen(k)}>
+            <circle cx={x} cy={y} r="22" fill="transparent" />
+            <circle cx={x} cy={y} r={k === open ? 5 : 4} fill={k === open ? cG : cC} opacity={k === open ? 1 : 0.65} className={k === open ? "" : "mc-blink"} />
+            <text x={x - 14} y={y + 34} textAnchor="end" fontSize="14" fill={k === open ? cG : cA} opacity={k === open ? 0.9 : 0.45} className="font-mono-x">
+              TGT 0{k + 1}
+            </text>
+          </g>
         ))}
-      </ul>
-    </div>
-  )
-}
-
-function OutreachScreen() {
-  return (
-    <div className="grid sm:grid-cols-[minmax(0,1fr)_200px] gap-4 items-start">
-      <div>
-        <h2 className={sT}>SEDS Philippines</h2>
-        <div className="font-mono-x text-[10px] sm:text-[11px] text-[#e8957e]/80 -mt-1 mb-2">Founder | Chairperson 2021 – 2024</div>
-        <p className={sP}>
-          Founded the Philippines' first nationwide student space organization, encouraging hundreds of students across the
-          Philippines to take up space in the space sector and creating opportunities for them.
-        </p>
-        <ul className="mt-3 space-y-1.5">
-          {[
-            "Led the organization as chairperson for three years",
-            "Built partnerships with local and international space organizations",
-            "Launched the Career and Space Talk and SEDSPH Upskill Groups",
-          ].map((t) => (
-            <li key={t} className="flex items-start gap-2 text-[13px] sm:text-sm text-[#f6f1ea]/85">
-              <Sparkle className="w-3.5 h-3.5 text-[#f2b64a] mt-0.5 shrink-0" />
-              <span>{t}</span>
+        <g style={{ transform: `translate(${tx}px, ${ty}px)`, transition: ease }}>
+          {[38, 74].map((r, i) => (
+            <circle key={r} r={r} fill="none" stroke={cA} strokeOpacity={0.55 - i * 0.2} />
+          ))}
+          <g className="mc-spin">
+            <circle r="56" fill="none" stroke={cG} strokeOpacity=".75" strokeDasharray="22 40" strokeWidth="2" />
+          </g>
+          {[0, 90, 180, 270].map((a) => (
+            <line key={a} x1="0" y1="-96" x2="0" y2="-82" stroke={cA} strokeWidth="2" transform={`rotate(${a})`} />
+          ))}
+          <path d="M-20 -9 V-20 H-9 M9 -20 H20 V-9 M20 9 V20 H9 M-9 20 H-20 V9" fill="none" stroke={cC} strokeWidth="2" />
+        </g>
+      </Scene>
+      <div className="relative">
+        <h2 className={sT}>Research</h2>
+        <ul className="space-y-1.5 max-w-2xl">
+          {research.map((p, k) => (
+            <li key={p.title}>
+              <button
+                onClick={() => setOpen(k)}
+                aria-expanded={k === open}
+                className={`w-full text-left rounded-lg px-3 py-2 ring-1 transition-colors ${
+                  k === open ? "ring-[#c78b22] bg-[#25202c] opacity-100" : "ring-[#2a3170] opacity-55 hover:opacity-90 hover:ring-[#8f97cf]"
+                }`}
+              >
+                <span className={`block font-mono-x text-[10px] sm:text-[11px] ${k === open ? "text-[#f2b64a]" : "text-[#9aa6ff]"}`}>
+                  TGT 0{k + 1} | {p.label} | {p.when}
+                </span>
+                <span className="block text-sm sm:text-base text-[#f6f1ea] leading-snug">{p.title}</span>
+                {k === open && (
+                  <span className="block animate-[fadeUp_0.3s_ease-out]">
+                    <span className={`block ${sP} mt-1`}>{p.text}</span>
+                    <span className="block text-xs text-[#e8957e]/80 mt-1">{p.where}</span>
+                  </span>
+                )}
+              </button>
             </li>
           ))}
         </ul>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <a href="https://www.instagram.com/seds.ph/" target="_blank" rel="noopener noreferrer" className={sBtn}>
-            <Instagram className="w-3.5 h-3.5" /> Instagram
-          </a>
-          <a href="https://www.linkedin.com/company/seds-philippines/" target="_blank" rel="noopener noreferrer" className={sBtn}>
-            <Linkedin className="w-3.5 h-3.5" /> LinkedIn
-          </a>
-        </div>
       </div>
-      <img src="/seds/seds-4.jpg" alt="Opening remarks, SEDSPH Upskill Groups" className="hidden sm:block w-full aspect-[4/3] object-cover rounded-xl ring-2 ring-[#222a68]" />
-    </div>
+    </>
   )
 }
 
-function HonoursScreen() {
+// the community: a hub (leadership), partner links, and program clusters
+const NET_N = [
+  [690, 470], [780, 400], [870, 450], [945, 360], [820, 300], [935, 245], [760, 520], [890, 530], [985, 455],
+]
+const NET_E = [[0, 1], [1, 2], [2, 3], [1, 4], [4, 5], [3, 5], [0, 6], [6, 7], [2, 7], [7, 8], [3, 8], [2, 4]]
+const NET_G = [
+  { n: [2], e: [1, 2, 8, 11] }, // led the organization: the hub
+  { n: [3, 5, 8], e: [2, 4, 5, 9, 10] }, // partnerships reaching out
+  { n: [0, 6, 7, 1], e: [0, 6, 7, 8] }, // programs and events
+]
+const outreachPoints = [
+  "Led the organization as chairperson for three years",
+  "Built partnerships with local and international space organizations",
+  "Launched the Career and Space Talk and SEDSPH Upskill Groups",
+]
+function OutreachScreen() {
+  const [h, setH] = useState<number | null>(null)
+  const grp = h == null ? null : NET_G[h]
   return (
-    <div>
-      <h2 className={sT}>Honours and awards</h2>
-      <ul className="space-y-2.5">
-        {awards.map((a) => (
-          <li key={a.name} className="flex items-start gap-3">
-            <span className="w-8 h-8 rounded-full bg-[#c78b22]/25 flex items-center justify-center shrink-0">
-              <Award className="w-4 h-4 text-[#f2b64a]" />
-            </span>
-            <span>
-              <span className="block text-sm sm:text-base text-[#f6f1ea] leading-snug">{a.name}</span>
-              <span className="block font-mono-x text-[10px] sm:text-[11px] text-[#e8957e]/80 mt-0.5">{a.by}</span>
-              <span className={`block ${sP} mt-0.5`}>{a.text}</span>
-            </span>
-          </li>
+    <>
+      <Scene>
+        {NET_E.map(([a, b], i) => {
+          const on = grp?.e.includes(i)
+          return (
+            <line
+              key={i}
+              x1={NET_N[a][0]}
+              y1={NET_N[a][1]}
+              x2={NET_N[b][0]}
+              y2={NET_N[b][1]}
+              stroke={on ? cG : cA}
+              strokeWidth={on ? 2.5 : 1.2}
+              strokeOpacity={grp ? (on ? 0.9 : 0.15) : 0.45}
+              style={{ transition: "all 0.35s" }}
+            />
+          )
+        })}
+        {NET_N.map(([x, y], i) => {
+          const on = grp?.n.includes(i)
+          return (
+            <circle
+              key={i}
+              cx={x}
+              cy={y}
+              r={i === 2 ? 8 : on ? 7 : 4.5}
+              fill={on || (!grp && i === 2) ? cG : i % 3 ? cA : cC}
+              opacity={grp && !on ? 0.3 : 1}
+              style={{ transition: "all 0.35s" }}
+            />
+          )
+        })}
+        <circle cx="870" cy="450" r="22" fill="none" stroke={cG} className="mc-ping" />
+      </Scene>
+      <div className="relative grid sm:grid-cols-[minmax(0,1fr)_200px] gap-4 items-start">
+        <div>
+          <h2 className={sT}>SEDS Philippines</h2>
+          <div className="font-mono-x text-[10px] sm:text-[11px] text-[#e8957e]/80 -mt-1 mb-2">Founder | Chairperson 2021 – 2024</div>
+          <p className={sP}>
+            Founded the Philippines' first nationwide student space organization, encouraging hundreds of students across the
+            Philippines to take up space in the space sector and creating opportunities for them.
+          </p>
+          <ul className="mt-3 space-y-1">
+            {outreachPoints.map((t, i) => (
+              <li key={t}>
+                <button
+                  {...hoverProps(setH, i)}
+                  onClick={() => setH(h === i ? null : i)}
+                  className={`w-full flex items-start gap-2 text-left rounded-md px-1.5 py-0.5 text-[13px] sm:text-sm transition-colors ${
+                    h === i ? "text-[#f2b64a] bg-[#25202c]" : "text-[#f6f1ea]/85"
+                  }`}
+                >
+                  <Sparkle className="w-3.5 h-3.5 text-[#f2b64a] mt-0.5 shrink-0" />
+                  <span>{t}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <a href="https://www.instagram.com/seds.ph/" target="_blank" rel="noopener noreferrer" className={sBtn}>
+              <Instagram className="w-3.5 h-3.5" /> Instagram
+            </a>
+            <a href="https://www.linkedin.com/company/seds-philippines/" target="_blank" rel="noopener noreferrer" className={sBtn}>
+              <Linkedin className="w-3.5 h-3.5" /> LinkedIn
+            </a>
+          </div>
+        </div>
+        <img src="/seds/seds-4.jpg" alt="Opening remarks, SEDSPH Upskill Groups" className="hidden sm:block w-full aspect-[4/3] object-cover rounded-xl ring-2 ring-[#222a68]" />
+      </div>
+    </>
+  )
+}
+
+// one orbit per honour around a star
+const ORB = [
+  [70, 26],
+  [115, 42],
+  [160, 58],
+]
+function HonoursScreen() {
+  const [h, setH] = useState<number | null>(null)
+  return (
+    <>
+      <Scene>
+        <g transform="translate(860 410) rotate(-18)">
+          {ORB.map(([rx, ry], i) => {
+            const on = h === i
+            const dim = h != null && !on
+            return (
+              <g key={i} style={hit} onClick={() => setH(on ? null : i)} opacity={dim ? 0.25 : 1}>
+                <ellipse rx={rx} ry={ry} fill="none" stroke="transparent" strokeWidth="16" />
+                <ellipse
+                  rx={rx}
+                  ry={ry}
+                  fill="none"
+                  stroke={on ? cG : cA}
+                  strokeWidth={on ? 2.5 : 1.2}
+                  strokeOpacity={on ? 0.95 : 0.55}
+                  style={{ transition: "all 0.35s" }}
+                />
+                <circle r={on ? 7 : 4.5} fill={on ? cG : i === 1 ? cC : cA}>
+                  <animateMotion dur={`${9 + i * 5}s`} repeatCount="indefinite" path={`M${rx} 0 A${rx} ${ry} 0 1 1 ${-rx} 0 A${rx} ${ry} 0 1 1 ${rx} 0`} />
+                </circle>
+              </g>
+            )
+          })}
+          <path d="M0 -14 L4 -4 L14 -4 L6 3 L9 13 L0 7 L-9 13 L-6 3 L-14 -4 L-4 -4 Z" fill={cG} transform="rotate(18)" />
+        </g>
+      </Scene>
+      <div className="relative">
+        <h2 className={sT}>Honours and awards</h2>
+        <ul className="space-y-1.5 max-w-2xl">
+          {awards.map((a, i) => (
+            <li key={a.name}>
+              <button
+                {...hoverProps(setH, i)}
+                onClick={() => setH(h === i ? null : i)}
+                className={`w-full flex items-start gap-3 text-left rounded-lg px-2 py-1.5 transition-all ${
+                  h === i ? "bg-[#25202c] ring-1 ring-[#c78b22]/60" : h != null ? "opacity-55" : ""
+                }`}
+              >
+                <span className="w-8 h-8 rounded-full bg-[#c78b22]/25 flex items-center justify-center shrink-0">
+                  <Award className="w-4 h-4 text-[#f2b64a]" />
+                </span>
+                <span>
+                  <span className="block text-sm sm:text-base text-[#f6f1ea] leading-snug">{a.name}</span>
+                  <span className="block font-mono-x text-[10px] sm:text-[11px] text-[#e8957e]/80 mt-0.5">{a.by}</span>
+                  <span className={`block ${sP} mt-0.5`}>{a.text}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
+  )
+}
+
+// shop: products waiting on the launch pad; hovering the button launches the rocket
+const SHOP_D = "M760 528 C 770 420, 830 290, 990 170"
+function ShopScreen() {
+  const [go, setGo] = useState(false)
+  const anim = useRef<SVGAnimateMotionElement>(null)
+  useEffect(() => {
+    if (go) anim.current?.beginElement()
+    else anim.current?.endElement()
+  }, [go])
+  return (
+    <>
+      <Scene>
+        <path id="art-shop" d={SHOP_D} fill="none" stroke={cG} strokeWidth="2" strokeDasharray="6 7" opacity={go ? 0.9 : 0.4} style={{ transition: "opacity 0.3s" }} />
+        <line x1="706" y1="230" x2="706" y2="540" stroke={cA} strokeOpacity=".35" />
+        {[480, 420, 360, 300, 240].map((y, i) => (
+          <g key={y}>
+            <line x1="700" y1={y} x2="712" y2={y} stroke={cA} strokeOpacity=".6" />
+            <text x="690" y={y + 5} textAnchor="end" fontSize="13" fill={cA} opacity=".45" className="font-mono-x">
+              {(i + 1) * 20}
+            </text>
+          </g>
         ))}
-      </ul>
-    </div>
+        <path d="M730 540 H790 M742 540 L760 512 L778 540" fill="none" stroke={cC} strokeWidth="2" />
+        <text x="800" y="545" fontSize="14" fill={go ? cG : cA} opacity=".8" className="font-mono-x">
+          {go ? "LIFTOFF" : "T-0 | ON THE PAD"}
+        </text>
+        <g transform={go ? undefined : "translate(760 512)"}>
+          <path d="M0 -12 L6 7 L0 3 L-6 7 Z" fill={cG} />
+          {go && <path d="M-3 8 L0 20 L3 8 Z" fill={cC} className="mc-blink" />}
+          <animateMotion ref={anim} begin="indefinite" dur="3.2s" fill="freeze" rotate="auto">
+            <mpath href="#art-shop" />
+          </animateMotion>
+        </g>
+      </Scene>
+      <div className="relative">
+        <h2 className={sT}>Digital downloads</h2>
+        <p className={`${sP} max-w-xl`}>Templates, planners and guides I've made. The first products are on the launch pad.</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <a href="/shop" className={sGo} onMouseEnter={() => setGo(true)} onMouseLeave={() => setGo(false)} onFocus={() => setGo(true)} onBlur={() => setGo(false)}>
+            Visit the shop <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
+      </div>
+    </>
+  )
+}
+
+// tools: Cash Comet; the comet flares when you reach for it
+function ToolsScreen() {
+  const [h, setH] = useState(false)
+  return (
+    <>
+      <Scene>
+        <defs>
+          <linearGradient id="art-tail" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stopColor={cG} stopOpacity="0" />
+            <stop offset="1" stopColor={cG} stopOpacity=".85" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M640 540 Q 820 470 930 300"
+          fill="none"
+          stroke="url(#art-tail)"
+          strokeWidth={h ? 16 : 9}
+          strokeLinecap="round"
+          className="mc-draw"
+          style={{ transition: "stroke-width 0.4s" }}
+        />
+        <path d="M670 555 Q 840 480 935 320" fill="none" stroke={cA} strokeOpacity=".35" strokeDasharray="2 8" />
+        <g style={{ transform: `translate(932px, 298px) scale(${h ? 1.35 : 1})`, transition: ease }}>
+          <circle r="11" fill={cG} />
+          <circle r="26" fill="none" stroke={cG} className="mc-ping" />
+        </g>
+        <text x="900" y="350" textAnchor="end" fontSize="14" fill={cG} opacity={h ? 0.95 : 0.5} className="font-mono-x" style={{ transition: "opacity 0.3s" }}>
+          CASH COMET
+        </text>
+        {[
+          [980, 220],
+          [870, 230],
+          [990, 400],
+          [800, 380],
+        ].map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r="2.5" fill={cA} className="mc-blink" />
+        ))}
+      </Scene>
+      <div className="relative">
+        <h2 className={sT}>Cash Comet budget planner</h2>
+        <p className={`${sP} max-w-xl`}>
+          Plan every pay, see when your savings goals are done, then project your investments. It runs in your browser, so your
+          numbers stay on your device.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <a href="/tools/cash-comet" className={sGo} onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)} onFocus={() => setH(true)} onBlur={() => setH(false)}>
+            Open Cash Comet <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+          <a href="/tools" className={sBtn}>
+            All tools
+          </a>
+        </div>
+      </div>
+    </>
+  )
+}
+
+// comms: one satellite per channel; each button uplinks to its own
+const SATS = [
+  { x: 930, y: 115, label: "LINKEDIN" },
+  { x: 780, y: 185, label: "EMAIL" },
+  { x: 920, y: 300, label: "INSTAGRAM" },
+]
+const ANT = [880, 470]
+function CommsScreen() {
+  const [h, setH] = useState<number | null>(null)
+  return (
+    <>
+      <Scene>
+        {SATS.map((s, i) => {
+          const on = h === i
+          return (
+            <g key={i} opacity={h == null ? 0.7 : on ? 1 : 0.25} style={{ transition: "opacity 0.3s" }}>
+              <line x1={ANT[0]} y1={ANT[1]} x2={s.x} y2={s.y} stroke={on ? cG : cC} strokeWidth={on ? 2.5 : 1.2} strokeDasharray="4 7" className="mc-dash" />
+              <g transform={`translate(${s.x} ${s.y})`}>
+                <rect x="-6" y="-6" width="12" height="12" fill={on ? cG : cA} />
+                <rect x="-28" y="-3" width="18" height="6" fill={cA} />
+                <rect x="10" y="-3" width="18" height="6" fill={cA} />
+                <text x="0" y="26" textAnchor="middle" fontSize="13" fill={on ? cG : cA} className="font-mono-x">
+                  {s.label}
+                </text>
+              </g>
+            </g>
+          )
+        })}
+        <g transform={`translate(${ANT[0]} ${ANT[1]})`}>
+          <path d="M-14 30 L0 0 L14 30 M-8 18 H8" fill="none" stroke={cA} strokeWidth="2" />
+          {[0, 1, 2].map((i) => (
+            <circle key={i} r="30" fill="none" stroke={cG} strokeWidth="2" className="mc-wave" style={{ animationDelay: `${i * 0.9}s` }} />
+          ))}
+        </g>
+      </Scene>
+      <div className="relative">
+        <h2 className={sT}>Let's connect</h2>
+        <p className={`${sP} max-w-xl`}>
+          Want to talk about the space industry, research, or space education? I'd love to hear from you.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className={sGo} {...hoverProps(setH, 0)}>
+            <Linkedin className="w-3.5 h-3.5" /> Message me on LinkedIn
+          </a>
+          <a href="mailto:lovelyandeo4@gmail.com" className={sBtn} {...hoverProps(setH, 1)}>
+            <Mail className="w-3.5 h-3.5" /> Email me
+          </a>
+          <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className={sBtn} {...hoverProps(setH, 2)}>
+            <Instagram className="w-3.5 h-3.5" /> Instagram
+          </a>
+        </div>
+      </div>
+    </>
   )
 }
 
@@ -461,62 +838,9 @@ const deskScreens: Screens = {
   research: { label: "research", node: <ResearchScreen /> },
   outreach: { label: "outreach", node: <OutreachScreen /> },
   recognition: { label: "honours", node: <HonoursScreen /> },
-  shop: {
-    label: "shop",
-    node: (
-      <div>
-        <h2 className={sT}>Digital downloads</h2>
-        <p className={`${sP} max-w-xl`}>Templates, planners and guides I've made. The first products are on the launch pad.</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <a href="/shop" className={sGo}>
-            Visit the shop <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
-        </div>
-      </div>
-    ),
-  },
-  tools: {
-    label: "tools",
-    node: (
-      <div>
-        <h2 className={sT}>Cash Comet budget planner</h2>
-        <p className={`${sP} max-w-xl`}>
-          Plan every pay, see when your savings goals are done, then project your investments. It runs in your browser, so your
-          numbers stay on your device.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <a href="/tools/cash-comet" className={sGo}>
-            Open Cash Comet <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
-          <a href="/tools" className={sBtn}>
-            All tools
-          </a>
-        </div>
-      </div>
-    ),
-  },
-  contact: {
-    label: "comms",
-    node: (
-      <div>
-        <h2 className={sT}>Let's connect</h2>
-        <p className={`${sP} max-w-xl`}>
-          Want to talk about the space industry, research, or space education? I'd love to hear from you.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className={sGo}>
-            <Linkedin className="w-3.5 h-3.5" /> Message me on LinkedIn
-          </a>
-          <a href="mailto:lovelyandeo4@gmail.com" className={sBtn}>
-            <Mail className="w-3.5 h-3.5" /> Email me
-          </a>
-          <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className={sBtn}>
-            <Instagram className="w-3.5 h-3.5" /> Instagram
-          </a>
-        </div>
-      </div>
-    ),
-  },
+  shop: { label: "shop", node: <ShopScreen /> },
+  tools: { label: "tools", node: <ToolsScreen /> },
+  contact: { label: "comms", node: <CommsScreen /> },
 }
 
 export default function Portfolio() {

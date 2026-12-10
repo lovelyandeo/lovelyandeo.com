@@ -441,6 +441,9 @@ html:not(.dark) .mc-screen .bg-\[\#c78b22\]\/25 { background-color: rgba(199, 13
 /* Per-screen scene art */
 .mc-art { --art-a: #9aa6ff; --art-b: #f2b64a; --art-c: #e8957e; opacity: 0.55; animation: fadeUp 0.8s ease-out both; }
 html:not(.dark) .mc-art { --art-a: #2d3aa6; --art-b: #b07a14; --art-c: #b3532f; opacity: 0.45; }
+.mc-art2 { --art-a: #9aa6ff; --art-b: #f2b64a; --art-c: #e8957e; opacity: 0.75; }
+html:not(.dark) .mc-art2 { --art-a: #2d3aa6; --art-b: #a8700f; --art-c: #b3532f; opacity: 0.7; }
+@media (max-width: 640px) { .mc-art2 { opacity: 0.45; } }
 .mc-draw { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: mc-draw 1.6s ease-out 0.2s forwards; }
 @keyframes mc-draw { to { stroke-dashoffset: 0; } }
 .mc-ping { transform-box: fill-box; transform-origin: center; animation: mc-ping 2.4s ease-out infinite; }
