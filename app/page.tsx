@@ -315,48 +315,102 @@ function SedsSlides() {
   )
 }
 
-// ---- Desk screens: compact versions of each section, flashed onto the main screen.
-// Each has its own scene in the background that reacts to what you pick on the screen.
-const sT = "font-display text-xl sm:text-3xl text-[#f6f1ea] leading-tight mb-2"
-const sP = "text-[13px] sm:text-sm text-[#f6f1ea]/70 leading-relaxed"
-const sBtn =
-  "inline-flex items-center gap-1.5 text-xs sm:text-sm px-3 py-1.5 rounded-full ring-1 ring-[#3a4290] text-[#c9cdea] hover:ring-[#f2b64a] hover:text-[#f6f1ea] transition-colors"
-const sGo =
-  "inline-flex items-center gap-1.5 text-xs sm:text-sm px-3.5 py-1.5 rounded-full bg-[#c78b22] hover:bg-[#b37b1b] text-[#1f1400] transition-colors"
-
-// colours come from CSS variables so the scenes follow light and dark mode
-const cA = "var(--art-a)"
-const cG = "var(--art-b)"
-const cC = "var(--art-c)"
+// ---- Desk screens: each section is an interactive scene. Pick an element and its readout appears.
+// Scene colours come from CSS variables on .mc-screen, so they change with light and dark mode.
+const cA = "var(--art-a)" // lines
+const cB = "var(--art-b)" // accent and selection
+const cC = "var(--art-c)" // secondary
+const cD = "var(--art-d)" // labels
 const ease = "transform 0.7s cubic-bezier(.3,.7,.2,1), opacity 0.4s"
+const mono = { fontFamily: "var(--font-jbmono), ui-monospace, monospace" } as React.CSSProperties
 
-// Scene layer: anchored bottom right so it stays in view on phones
-function Scene({ children }: { children: React.ReactNode }) {
+const hudBtn =
+  "inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full ring-1 ring-[#3a4290] text-[#c9cdea] hover:ring-[#f2b64a] hover:text-[#f6f1ea] transition-colors"
+const hudGo =
+  "inline-flex items-center gap-1.5 text-xs px-3.5 py-1.5 rounded-full bg-[#c78b22] hover:bg-[#b37b1b] text-[#1f1400] transition-colors"
+
+// Layout: title and instruction top left, scene on the right (on phones: above), readout bottom left (on phones: below)
+function Stage({ title, hint, scene, children, flip = false }: { title: string; hint: string; scene: React.ReactNode; children: React.ReactNode; flip?: boolean }) {
+  // Title and readout share one column on desktop, so the readout always sits below the title and never covers it.
+  // On phones the column dissolves (display: contents) so the order is title, scene, readout.
   return (
-    <svg
-      viewBox="0 0 1000 560"
-      preserveAspectRatio="xMaxYMax slice"
-      className="mc-art2 absolute inset-0 w-full h-full pointer-events-none"
-      aria-hidden="true"
-    >
+    <div className="relative flex flex-col sm:block sm:min-h-[312px]">
+      <div className={`contents sm:relative sm:z-[1] sm:flex sm:flex-col sm:w-[42%] sm:min-h-[312px] ${flip ? "sm:ml-auto" : ""}`}>
+        <div className="order-1">
+          <h2 className="font-display text-lg sm:text-2xl text-[#f6f1ea] leading-tight">{title}</h2>
+          <p className="mc-hint mt-1 font-mono-x text-[10px] sm:text-[11px] uppercase tracking-[0.12em]">▸ {hint}</p>
+        </div>
+        <div className="order-3 relative z-[1] mt-1 sm:mt-auto sm:pt-3">{children}</div>
+      </div>
+      <div className={`order-2 relative mt-1 h-[200px] sm:absolute sm:mt-0 sm:-top-2 sm:bottom-0 sm:w-[60%] sm:h-auto ${flip ? "sm:-left-2" : "sm:-right-2"}`}>{scene}</div>
+    </div>
+  )
+}
+
+function Scene({ children, label }: { children: React.ReactNode; label: string }) {
+  return (
+    <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet" className="mc-scene w-full h-full overflow-visible" role="group" aria-label={label}>
       {children}
     </svg>
   )
 }
-const hit: React.CSSProperties = { pointerEvents: "auto", cursor: "pointer" }
-const hoverProps = (set: (v: number | null) => void, i: number) => ({
-  onMouseEnter: () => set(i),
-  onMouseLeave: () => set(null),
-  onFocus: () => set(i),
-  onBlur: () => set(null),
-})
+function Hud({ tag, k, children }: { tag: string; k: string | number; children: React.ReactNode }) {
+  return (
+    <div key={k} className="mc-hud rounded-xl border bg-[#0b0f2e]/85 backdrop-blur-[2px] px-3.5 py-2.5 animate-[fadeUp_0.3s_ease-out]">
+      <div className="hud-tag font-mono-x text-[10px] sm:text-[11px] uppercase tracking-[0.1em] mb-1">{tag}</div>
+      {children}
+    </div>
+  )
+}
+const hT = "text-sm sm:text-[15px] text-[#f6f1ea] font-medium leading-snug"
+const hP = "text-xs sm:text-[13px] text-[#f6f1ea]/70 leading-relaxed mt-1"
+// an SVG element you can click or press Enter on
+function Pick({ on, label, onPick, children }: { on: boolean; label: string; onPick: () => void; children: React.ReactNode }) {
+  return (
+    <g
+      role="button"
+      tabIndex={0}
+      aria-label={label}
+      aria-pressed={on}
+      onClick={onPick}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault()
+          onPick()
+        }
+      }}
+    >
+      {children}
+    </g>
+  )
+}
+// corner brackets around the selection
+function Lock({ r = 18 }: { r?: number }) {
+  const a = r * 0.55
+  return (
+    <path
+      d={`M${-r} ${-r + a} V${-r} H${-r + a} M${r - a} ${-r} H${r} V${-r + a} M${r} ${r - a} V${r} H${r - a} M${-r + a} ${r} H${-r} V${r - a}`}
+      fill="none"
+      stroke={cB}
+      strokeWidth="2"
+      className="glow"
+    />
+  )
+}
+function T({ x, y, children, a = "start", c = cD, o = 0.75, s = 15 }: { x: number; y: number; children: React.ReactNode; a?: "start" | "middle" | "end"; c?: string; o?: number; s?: number }) {
+  return (
+    <text x={x} y={y} textAnchor={a} fontSize={s} fill={c} opacity={o} style={mono} letterSpacing=".06em">
+      {children}
+    </text>
+  )
+}
 
-// Points along the Now trajectory (a cubic curve), with arc-length fractions for the progress line
+// ---------- Now: mission log along a trajectory
 const NOW_P = [
-  [600, 560],
-  [740, 548],
-  [890, 470],
-  [985, 150],
+  [70, 360],
+  [250, 350],
+  [430, 260],
+  [560, 60],
 ]
 function bez(t: number) {
   const [a, b, c, d] = NOW_P
@@ -364,7 +418,7 @@ function bez(t: number) {
   const f = (k: number) => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]
   return [f(0), f(1)]
 }
-const NOW_T = [0.16, 0.45, 0.72, 0.97]
+const NOW_T = [0.12, 0.45, 0.72, 0.95]
 const NOW_LEN = (() => {
   const pts = Array.from({ length: 101 }, (_, i) => bez(i / 100))
   const cum = [0]
@@ -378,458 +432,528 @@ function NowScreen() {
   const m = milestones[sel]
   const [sx, sy] = bez(NOW_T[sel])
   return (
-    <>
-      <Scene>
-        <path d={NOW_D} fill="none" stroke={cA} strokeOpacity=".35" strokeWidth="2" strokeDasharray="4 8" />
-        <path
-          d={NOW_D}
-          fill="none"
-          stroke={cG}
-          strokeWidth="3"
-          pathLength={1}
-          strokeDasharray={`${NOW_LEN[sel]} 1`}
-          style={{ transition: "stroke-dasharray 0.7s cubic-bezier(.3,.7,.2,1)" }}
-          opacity=".8"
-        />
-        {NOW_T.map((t, i) => {
-          const [x, y] = bez(t)
-          const on = i === sel
-          return (
-            <g key={i} style={hit} onClick={() => setSel(i)}>
-              <circle cx={x} cy={y} r="20" fill="transparent" />
-              <circle cx={x} cy={y} r={on ? 7 : 5} fill={i <= sel ? cG : cC} opacity={on ? 1 : 0.6} />
-              <text x={x - 14} y={y - 12} textAnchor="end" fontSize="15" fill={on ? cG : cA} opacity={on ? 0.95 : 0.45} className="font-mono-x">
-                {milestones[i].date}
-              </text>
+    <Stage
+      title="Mission log"
+      hint="Select a milestone on the trajectory"
+      scene={
+        <Scene label="Mission trajectory">
+          {/* planet limb and altitude scale */}
+          <path d="M0 400 Q 150 330 330 400" fill="none" stroke={cA} strokeOpacity=".6" />
+          <path d="M0 400 Q 150 345 330 400 Z" fill={cA} opacity=".06" />
+          {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+            <g key={i}>
+              <line x1="590" y1={360 - i * 50} x2="600" y2={360 - i * 50} stroke={cA} />
+              {i % 2 === 0 && (
+                <T x={584} y={364 - i * 50} a="end" s={13} o={0.45}>
+                  {i * 100}
+                </T>
+              )}
             </g>
-          )
-        })}
-        {/* the craft flies to the milestone you pick */}
-        <g style={{ transform: `translate(${sx}px, ${sy}px)`, transition: ease }}>
-          <circle r="22" fill="none" stroke={cG} className="mc-ping" />
-          <path d="M0 -11 L6 7 L0 3 L-6 7 Z" fill={cG} transform="rotate(35)" />
-        </g>
-      </Scene>
-      <div className="relative">
-        <h2 className={sT}>Making sense of the space economy</h2>
-        <p className={`${sP} max-w-2xl`}>
-          I'm a Space Market Intelligence Analyst at Resonance, working on Space Insider. I analyze the whole space industry, from
-          companies, missions, funding rounds, news to market size, then turn it into analysis and forecasts people can act on.
-        </p>
-        <ol className="mt-4 grid grid-cols-4 gap-1.5 sm:gap-2">
-          {milestones.map((x, i) => (
-            <li key={x.date}>
-              <button
-                onClick={() => setSel(i)}
-                aria-pressed={i === sel}
-                className={`w-full h-full text-left rounded-lg px-2 py-1.5 ring-1 transition-all duration-300 ${
-                  i === sel
-                    ? "ring-[#c78b22] bg-[#25202c] opacity-100"
-                    : "ring-[#2a3170] opacity-55 hover:opacity-90 hover:ring-[#8f97cf]"
-                }`}
-              >
-                <span className={`block font-mono-x text-[10px] sm:text-xs ${i === sel ? "text-[#f2b64a]" : "text-[#e8957e]"}`}>{x.date}</span>
-                <span className="hidden sm:block text-[11px] text-[#c9cdea] leading-snug mt-0.5">{x.short}</span>
-              </button>
-            </li>
           ))}
-        </ol>
-        <div className="relative mt-2.5 max-w-2xl">
-          <span
-            className="absolute -top-[7px] w-3 h-3 rotate-45 bg-[#25202c] border-l border-t border-[#c78b22]/60 transition-[left] duration-300"
-            style={{ left: `calc(${(sel + 0.5) * 25}% - 6px)` }}
-            aria-hidden="true"
+          <T x={598} y={30} a="end" s={13} o={0.45}>
+            ALT KM
+          </T>
+          <path d={NOW_D} fill="none" stroke={cA} strokeWidth="1.5" strokeDasharray="4 7" />
+          <path d="M560 60 Q 590 10 640 -20" fill="none" stroke={cA} strokeOpacity=".35" strokeDasharray="2 8" />
+          <path
+            d={NOW_D}
+            fill="none"
+            stroke={cB}
+            strokeWidth="3"
+            pathLength={1}
+            strokeDasharray={`${NOW_LEN[sel]} 1`}
+            style={{ transition: "stroke-dasharray 0.7s cubic-bezier(.3,.7,.2,1)" }}
+            className="glow"
           />
-          <div key={sel} className="rounded-xl bg-[#25202c] ring-1 ring-[#c78b22]/60 px-3.5 py-2.5 animate-[fadeUp_0.3s_ease-out]">
-            <div className="text-[13px] sm:text-sm text-[#f2b64a] font-medium leading-snug">{m.title}</div>
-            <p className="text-xs sm:text-[13px] text-[#f6f1ea]/75 leading-relaxed mt-0.5">{m.text}</p>
-          </div>
-        </div>
-      </div>
-    </>
+          {NOW_T.map((t, i) => {
+            const [x, y] = bez(t)
+            const on = i === sel
+            return (
+              <Pick key={i} on={on} label={`${milestones[i].date}: ${milestones[i].short}`} onPick={() => setSel(i)}>
+                <circle cx={x} cy={y} r="22" fill="transparent" className="hitring" stroke="transparent" />
+                <circle cx={x} cy={y} r={on ? 7 : 5.5} fill={i <= sel ? cB : cC} opacity={on ? 1 : 0.75} />
+                <circle cx={x} cy={y} r="12" fill="none" stroke={i <= sel ? cB : cA} strokeOpacity=".5" />
+                <T x={x + (i === 3 ? -18 : 16)} y={y + (i === 3 ? 4 : -12)} a={i === 3 ? "end" : "start"} c={on ? cB : cD} o={on ? 1 : 0.6}>
+                  {milestones[i].date.toUpperCase()}
+                </T>
+              </Pick>
+            )
+          })}
+          <g style={{ transform: `translate(${sx}px, ${sy}px)`, transition: ease }} pointerEvents="none">
+            <Lock r={20} />
+            <circle r="24" fill="none" stroke={cB} className="mc-ping" />
+          </g>
+        </Scene>
+      }
+    >
+      <Hud tag={`log 0${sel + 1} | ${m.date}`} k={sel}>
+        <div className={hT}>{m.title}</div>
+        <p className={hP}>{m.text}</p>
+      </Hud>
+    </Stage>
   )
 }
 
-// one target per project; the reticle locks onto the one you open
+// ---------- Research: radar scope with one target per study
 const TGT = [
-  [860, 260],
-  [770, 420],
-  [925, 470],
+  { a: 40, r: 120 },
+  { a: 160, r: 85 },
+  { a: 270, r: 140 },
 ]
+const polar = (a: number, r: number) => [300 + r * Math.sin((a * Math.PI) / 180), 200 - r * Math.cos((a * Math.PI) / 180)]
 function ResearchScreen() {
   const [open, setOpen] = useState(0)
-  const [tx, ty] = TGT[open]
+  const p = research[open]
+  const [tx, ty] = polar(TGT[open].a, TGT[open].r)
   return (
-    <>
-      <Scene>
-        <path d={`M${TGT.map((p) => p.join(" ")).join(" L")} Z`} fill="none" stroke={cA} strokeOpacity=".25" strokeDasharray="3 7" />
-        {TGT.map(([x, y], k) => (
-          <g key={k} style={hit} onClick={() => setOpen(k)}>
-            <circle cx={x} cy={y} r="22" fill="transparent" />
-            <circle cx={x} cy={y} r={k === open ? 5 : 4} fill={k === open ? cG : cC} opacity={k === open ? 1 : 0.65} className={k === open ? "" : "mc-blink"} />
-            <text x={x - 14} y={y + 34} textAnchor="end" fontSize="14" fill={k === open ? cG : cA} opacity={k === open ? 0.9 : 0.45} className="font-mono-x">
-              TGT 0{k + 1}
-            </text>
+    <Stage
+      flip
+      title="Research scope"
+      hint="Lock a target to view the study"
+      scene={
+        <Scene label="Research targets">
+          <g transform="translate(300 200)">
+            {[60, 120, 175].map((r) => (
+              <circle key={r} r={r} fill="none" stroke={cA} strokeOpacity={r === 175 ? 0.8 : 0.4} />
+            ))}
+            <line x1="-185" y1="0" x2="185" y2="0" stroke={cA} strokeOpacity=".3" />
+            <line x1="0" y1="-185" x2="0" y2="185" stroke={cA} strokeOpacity=".3" />
+            {Array.from({ length: 36 }).map((_, i) => (
+              <line key={i} x1="0" y1="-175" x2="0" y2={i % 9 === 0 ? -163 : -169} stroke={cA} transform={`rotate(${i * 10})`} />
+            ))}
+            {["000", "090", "180", "270"].map((l, i) => {
+              const [x, y] = polar(i * 90, 190)
+              return (
+                <T key={l} x={x - 300} y={y - 200 + 4} a="middle" s={13} o={0.5}>
+                  {l}
+                </T>
+              )
+            })}
+            <g className="mc-spin" style={{ animationDuration: "5s" }}>
+              <path d="M0 0 L0 -175 A175 175 0 0 1 124 -124 Z" fill={cB} opacity=".1" />
+              <line x1="0" y1="0" x2="0" y2="-175" stroke={cB} strokeOpacity=".6" />
+            </g>
           </g>
-        ))}
-        <g style={{ transform: `translate(${tx}px, ${ty}px)`, transition: ease }}>
-          {[38, 74].map((r, i) => (
-            <circle key={r} r={r} fill="none" stroke={cA} strokeOpacity={0.55 - i * 0.2} />
-          ))}
-          <g className="mc-spin">
-            <circle r="56" fill="none" stroke={cG} strokeOpacity=".75" strokeDasharray="22 40" strokeWidth="2" />
+          <line x1="300" y1="200" x2={tx} y2={ty} stroke={cB} strokeOpacity=".6" strokeDasharray="3 5" style={{ transition: "all 0.6s" }} />
+          {TGT.map((t, k) => {
+            const [x, y] = polar(t.a, t.r)
+            const on = k === open
+            return (
+              <Pick key={k} on={on} label={`Target ${k + 1}: ${research[k].title}`} onPick={() => setOpen(k)}>
+                <circle cx={x} cy={y} r="22" fill="transparent" className="hitring" stroke="transparent" />
+                <circle cx={x} cy={y} r={on ? 6 : 5} fill={on ? cB : cC} className={on ? "glow" : "mc-blink"} />
+                <T x={x + 14} y={y - 10} c={on ? cB : cD} o={on ? 1 : 0.6}>
+                  TGT 0{k + 1}
+                </T>
+              </Pick>
+            )
+          })}
+          <g style={{ transform: `translate(${tx}px, ${ty}px)`, transition: ease }} pointerEvents="none">
+            <Lock r={17} />
+            <g className="mc-spin">
+              <circle r="28" fill="none" stroke={cB} strokeOpacity=".7" strokeDasharray="10 14" />
+            </g>
           </g>
-          {[0, 90, 180, 270].map((a) => (
-            <line key={a} x1="0" y1="-96" x2="0" y2="-82" stroke={cA} strokeWidth="2" transform={`rotate(${a})`} />
-          ))}
-          <path d="M-20 -9 V-20 H-9 M9 -20 H20 V-9 M20 9 V20 H9 M-9 20 H-20 V9" fill="none" stroke={cC} strokeWidth="2" />
-        </g>
-      </Scene>
-      <div className="relative">
-        <h2 className={sT}>Research</h2>
-        <ul className="space-y-1.5 max-w-2xl">
-          {research.map((p, k) => (
-            <li key={p.title}>
-              <button
-                onClick={() => setOpen(k)}
-                aria-expanded={k === open}
-                className={`w-full text-left rounded-lg px-3 py-2 ring-1 transition-colors ${
-                  k === open ? "ring-[#c78b22] bg-[#25202c] opacity-100" : "ring-[#2a3170] opacity-55 hover:opacity-90 hover:ring-[#8f97cf]"
-                }`}
-              >
-                <span className={`block font-mono-x text-[10px] sm:text-[11px] ${k === open ? "text-[#f2b64a]" : "text-[#9aa6ff]"}`}>
-                  TGT 0{k + 1} | {p.label} | {p.when}
-                </span>
-                <span className="block text-sm sm:text-base text-[#f6f1ea] leading-snug">{p.title}</span>
-                {k === open && (
-                  <span className="block animate-[fadeUp_0.3s_ease-out]">
-                    <span className={`block ${sP} mt-1`}>{p.text}</span>
-                    <span className="block text-xs text-[#e8957e]/80 mt-1">{p.where}</span>
-                  </span>
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </>
+          <T x={12} y={392} s={13} o={0.5}>
+            {`BRG ${String(TGT[open].a).padStart(3, "0")}° | RNG ${TGT[open].r}`}
+          </T>
+        </Scene>
+      }
+    >
+      <Hud tag={`tgt 0${open + 1} | ${p.label} | ${p.when}`} k={open}>
+        <div className={hT}>{p.title}</div>
+        <p className={hP}>{p.text}</p>
+        <p className="text-[11px] sm:text-xs text-[#e8957e]/85 mt-1">{p.where}</p>
+      </Hud>
+    </Stage>
   )
 }
 
-// the community: a hub (leadership), partner links, and program clusters
-const NET_N = [
-  [690, 470], [780, 400], [870, 450], [945, 360], [820, 300], [935, 245], [760, 520], [890, 530], [985, 455],
+// ---------- Outreach: the SEDS network, with a camera feed
+const NET = [
+  { id: "hub", x: 250, y: 220, label: "SEDS PH", tag: "hub | founded apr 2021" },
+  { id: "lead", x: 130, y: 120, label: "LEAD", tag: "node 01 | leadership" },
+  { id: "partners", x: 420, y: 300, label: "PARTNERS", tag: "node 02 | partnerships" },
+  { id: "programs", x: 110, y: 320, label: "PROGRAMS", tag: "node 03 | programs" },
 ]
-const NET_E = [[0, 1], [1, 2], [2, 3], [1, 4], [4, 5], [3, 5], [0, 6], [6, 7], [2, 7], [7, 8], [3, 8], [2, 4]]
-const NET_G = [
-  { n: [2], e: [1, 2, 8, 11] }, // led the organization: the hub
-  { n: [3, 5, 8], e: [2, 4, 5, 9, 10] }, // partnerships reaching out
-  { n: [0, 6, 7, 1], e: [0, 6, 7, 8] }, // programs and events
-]
-const outreachPoints = [
-  "Led the organization as chairperson for three years",
-  "Built partnerships with local and international space organizations",
-  "Launched the Career and Space Talk and SEDSPH Upskill Groups",
+const NET_TEXT: Record<string, { t: string; p: string }> = {
+  hub: {
+    t: "SEDS Philippines",
+    p: "Founded the Philippines' first nationwide student space organization, encouraging hundreds of students across the Philippines to take up space in the space sector and creating opportunities for them.",
+  },
+  lead: { t: "Founder | Chairperson 2021 – 2024", p: "Led the organization as chairperson for three years before passing on the leadership to the next team." },
+  partners: { t: "Partnerships", p: "Built partnerships with local and international space organizations." },
+  programs: { t: "Programs and events", p: "Launched programs and events such as the Career and Space Talk and SEDSPH Upskill Groups." },
+}
+// small member nodes around each branch, for the network look
+const NET_SAT: [number, number, number][] = [
+  [1, 70, 70], [1, 190, 60], [1, 60, 170],
+  [2, 500, 250], [2, 480, 360], [2, 380, 370], [2, 540, 320],
+  [3, 50, 380], [3, 170, 380], [3, 40, 280],
 ]
 function OutreachScreen() {
-  const [h, setH] = useState<number | null>(null)
-  const grp = h == null ? null : NET_G[h]
+  const [sel, setSel] = useState("hub")
+  const n = NET.find((x) => x.id === sel)!
+  const txt = NET_TEXT[sel]
+  const branchOn = (i: number) => sel === "hub" || NET[i].id === sel
   return (
-    <>
-      <Scene>
-        {NET_E.map(([a, b], i) => {
-          const on = grp?.e.includes(i)
-          return (
+    <Stage
+      title="Community network"
+      hint="Select a node to explore"
+      scene={
+        <Scene label="SEDS Philippines network">
+          {NET_SAT.map(([b, x, y], i) => (
+            <g key={i} opacity={branchOn(b) ? 1 : 0.25} style={{ transition: "opacity 0.35s" }}>
+              <line x1={NET[b].x} y1={NET[b].y} x2={x} y2={y} stroke={cA} strokeOpacity=".5" />
+              <circle cx={x} cy={y} r="3.5" fill={cA} className="mc-blink" style={{ animationDelay: `${i * 0.3}s` }} />
+            </g>
+          ))}
+          {NET.slice(1).map((x, i) => (
             <line
-              key={i}
-              x1={NET_N[a][0]}
-              y1={NET_N[a][1]}
-              x2={NET_N[b][0]}
-              y2={NET_N[b][1]}
-              stroke={on ? cG : cA}
-              strokeWidth={on ? 2.5 : 1.2}
-              strokeOpacity={grp ? (on ? 0.9 : 0.15) : 0.45}
+              key={x.id}
+              x1={NET[0].x}
+              y1={NET[0].y}
+              x2={x.x}
+              y2={x.y}
+              stroke={sel === x.id || sel === "hub" ? cB : cA}
+              strokeWidth={sel === x.id ? 2.5 : 1.5}
+              strokeOpacity={sel === x.id || sel === "hub" ? 0.8 : 0.3}
+              strokeDasharray={sel === x.id ? undefined : "4 6"}
+              className={sel === x.id ? "glow" : ""}
               style={{ transition: "all 0.35s" }}
             />
-          )
-        })}
-        {NET_N.map(([x, y], i) => {
-          const on = grp?.n.includes(i)
-          return (
-            <circle
-              key={i}
-              cx={x}
-              cy={y}
-              r={i === 2 ? 8 : on ? 7 : 4.5}
-              fill={on || (!grp && i === 2) ? cG : i % 3 ? cA : cC}
-              opacity={grp && !on ? 0.3 : 1}
-              style={{ transition: "all 0.35s" }}
-            />
-          )
-        })}
-        <circle cx="870" cy="450" r="22" fill="none" stroke={cG} className="mc-ping" />
-      </Scene>
-      <div className="relative grid sm:grid-cols-[minmax(0,1fr)_200px] gap-4 items-start">
-        <div>
-          <h2 className={sT}>SEDS Philippines</h2>
-          <div className="font-mono-x text-[10px] sm:text-[11px] text-[#e8957e]/80 -mt-1 mb-2">Founder | Chairperson 2021 – 2024</div>
-          <p className={sP}>
-            Founded the Philippines' first nationwide student space organization, encouraging hundreds of students across the
-            Philippines to take up space in the space sector and creating opportunities for them.
-          </p>
-          <ul className="mt-3 space-y-1">
-            {outreachPoints.map((t, i) => (
-              <li key={t}>
-                <button
-                  {...hoverProps(setH, i)}
-                  onClick={() => setH(h === i ? null : i)}
-                  className={`w-full flex items-start gap-2 text-left rounded-md px-1.5 py-0.5 text-[13px] sm:text-sm transition-colors ${
-                    h === i ? "text-[#f2b64a] bg-[#25202c]" : "text-[#f6f1ea]/85"
-                  }`}
-                >
-                  <Sparkle className="w-3.5 h-3.5 text-[#f2b64a] mt-0.5 shrink-0" />
-                  <span>{t}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <a href="https://www.instagram.com/seds.ph/" target="_blank" rel="noopener noreferrer" className={sBtn}>
+          ))}
+          {NET.map((x, i) => {
+            const on = x.id === sel
+            return (
+              <Pick key={x.id} on={on} label={x.label} onPick={() => setSel(x.id)}>
+                <circle cx={x.x} cy={x.y} r="26" fill="transparent" className="hitring" stroke="transparent" />
+                <circle cx={x.x} cy={x.y} r={i === 0 ? 13 : 9} fill={on ? cB : i === 0 ? cC : cA} className={on ? "glow" : ""} />
+                {i === 0 && <circle cx={x.x} cy={x.y} r="24" fill="none" stroke={cB} className="mc-ping" />}
+                <T x={x.x} y={x.y + (i === 0 ? 32 : 24)} a="middle" c={on ? cB : cD} o={on ? 1 : 0.65}>
+                  {x.label}
+                </T>
+              </Pick>
+            )
+          })}
+          <g style={{ transform: `translate(${n.x}px, ${n.y}px)`, transition: ease }} pointerEvents="none">
+            <Lock r={sel === "hub" ? 22 : 17} />
+          </g>
+          {/* camera feed */}
+          <g transform="translate(408 18)">
+            <rect width="180" height="122" rx="6" fill="#0b0f2e" stroke={cA} strokeOpacity=".6" />
+            <image href="/seds/seds-4.jpg" x="4" y="4" width="172" height="114" preserveAspectRatio="xMidYMid slice" opacity=".85" />
+            <circle cx="16" cy="16" r="4" fill="#ff5a4e" className="mc-blink" />
+            <T x={26} y={20} s={13} c="#fff" o={0.85}>
+              CAM 01 | UPSKILL GROUPS
+            </T>
+          </g>
+        </Scene>
+      }
+    >
+      <Hud tag={n.tag} k={sel}>
+        <div className={hT}>{txt.t}</div>
+        <p className={hP}>{txt.p}</p>
+        {sel === "hub" && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <a href="https://www.instagram.com/seds.ph/" target="_blank" rel="noopener noreferrer" className={hudBtn}>
               <Instagram className="w-3.5 h-3.5" /> Instagram
             </a>
-            <a href="https://www.linkedin.com/company/seds-philippines/" target="_blank" rel="noopener noreferrer" className={sBtn}>
+            <a href="https://www.linkedin.com/company/seds-philippines/" target="_blank" rel="noopener noreferrer" className={hudBtn}>
               <Linkedin className="w-3.5 h-3.5" /> LinkedIn
             </a>
           </div>
-        </div>
-        <img src="/seds/seds-4.jpg" alt="Opening remarks, SEDSPH Upskill Groups" className="hidden sm:block w-full aspect-[4/3] object-cover rounded-xl ring-2 ring-[#222a68]" />
-      </div>
-    </>
+        )}
+      </Hud>
+    </Stage>
   )
 }
 
-// one orbit per honour around a star
+// ---------- Honours: a star system, one orbit per honour
 const ORB = [
-  [70, 26],
-  [115, 42],
-  [160, 58],
+  [90, 34],
+  [150, 56],
+  [215, 80],
 ]
+// orbit order, inner to outer: Angelo King, Magna Cum Laude, Gawad Tsanselor
+const ORB_AWARD = [2, 1, 0]
 function HonoursScreen() {
-  const [h, setH] = useState<number | null>(null)
+  const [sel, setSel] = useState(2)
+  const a = awards[ORB_AWARD[sel]]
   return (
-    <>
-      <Scene>
-        <g transform="translate(860 410) rotate(-18)">
-          {ORB.map(([rx, ry], i) => {
-            const on = h === i
-            const dim = h != null && !on
-            return (
-              <g key={i} style={hit} onClick={() => setH(on ? null : i)} opacity={dim ? 0.25 : 1}>
-                <ellipse rx={rx} ry={ry} fill="none" stroke="transparent" strokeWidth="16" />
-                <ellipse
-                  rx={rx}
-                  ry={ry}
-                  fill="none"
-                  stroke={on ? cG : cA}
-                  strokeWidth={on ? 2.5 : 1.2}
-                  strokeOpacity={on ? 0.95 : 0.55}
-                  style={{ transition: "all 0.35s" }}
-                />
-                <circle r={on ? 7 : 4.5} fill={on ? cG : i === 1 ? cC : cA}>
-                  <animateMotion dur={`${9 + i * 5}s`} repeatCount="indefinite" path={`M${rx} 0 A${rx} ${ry} 0 1 1 ${-rx} 0 A${rx} ${ry} 0 1 1 ${rx} 0`} />
-                </circle>
-              </g>
-            )
-          })}
-          <path d="M0 -14 L4 -4 L14 -4 L6 3 L9 13 L0 7 L-9 13 L-6 3 L-14 -4 L-4 -4 Z" fill={cG} transform="rotate(18)" />
-        </g>
-      </Scene>
-      <div className="relative">
-        <h2 className={sT}>Honours and awards</h2>
-        <ul className="space-y-1.5 max-w-2xl">
-          {awards.map((a, i) => (
-            <li key={a.name}>
-              <button
-                {...hoverProps(setH, i)}
-                onClick={() => setH(h === i ? null : i)}
-                className={`w-full flex items-start gap-3 text-left rounded-lg px-2 py-1.5 transition-all ${
-                  h === i ? "bg-[#25202c] ring-1 ring-[#c78b22]/60" : h != null ? "opacity-55" : ""
-                }`}
-              >
-                <span className="w-8 h-8 rounded-full bg-[#c78b22]/25 flex items-center justify-center shrink-0">
-                  <Award className="w-4 h-4 text-[#f2b64a]" />
-                </span>
-                <span>
-                  <span className="block text-sm sm:text-base text-[#f6f1ea] leading-snug">{a.name}</span>
-                  <span className="block font-mono-x text-[10px] sm:text-[11px] text-[#e8957e]/80 mt-0.5">{a.by}</span>
-                  <span className={`block ${sP} mt-0.5`}>{a.text}</span>
-                </span>
-              </button>
-            </li>
+    <Stage
+      flip
+      title="Honours"
+      hint="Select an orbit"
+      scene={
+        <Scene label="Honours orbits">
+          {Array.from({ length: 26 }).map((_, i) => (
+            <circle key={i} cx={(i * 137) % 600} cy={(i * 89) % 400} r={i % 4 === 0 ? 1.6 : 1} fill={cD} opacity=".35" className={i % 5 === 0 ? "mc-blink" : ""} />
           ))}
-        </ul>
-      </div>
-    </>
+          <g transform="translate(320 205) rotate(-16)">
+            {ORB.map(([rx, ry], i) => {
+              const on = sel === i
+              return (
+                <Pick key={i} on={on} label={awards[ORB_AWARD[i]].name} onPick={() => setSel(i)}>
+                  <ellipse rx={rx} ry={ry} fill="none" stroke="transparent" strokeWidth="18" className="hitring" />
+                  <ellipse
+                    rx={rx}
+                    ry={ry}
+                    fill="none"
+                    stroke={on ? cB : cA}
+                    strokeWidth={on ? 2.5 : 1.2}
+                    strokeOpacity={on ? 1 : 0.55}
+                    strokeDasharray={on ? undefined : "3 6"}
+                    className={on ? "glow" : ""}
+                    style={{ transition: "all 0.35s" }}
+                  />
+                  <g>
+                    <circle r={on ? 8 : 5} fill={on ? cB : cC} className={on ? "glow" : ""} />
+                    {on && <circle r="16" fill="none" stroke={cB} className="mc-ping" />}
+                    <animateMotion dur={`${10 + i * 6}s`} repeatCount="indefinite" path={`M${rx} 0 A${rx} ${ry} 0 1 1 ${-rx} 0 A${rx} ${ry} 0 1 1 ${rx} 0`} />
+                  </g>
+                </Pick>
+              )
+            })}
+            <circle r="26" fill={cB} opacity=".18" />
+            <path d="M0 -15 L4.5 -4.5 L15 -4.5 L6.5 3 L9.5 14 L0 7.5 L-9.5 14 L-6.5 3 L-15 -4.5 L-4.5 -4.5 Z" fill={cB} className="glow" transform="rotate(16)" />
+          </g>
+          {ORB.map(([rx], i) => (
+            <T key={i} x={320 + rx * 0.96} y={205 - rx * 0.28 - 8} c={sel === i ? cB : cD} o={sel === i ? 1 : 0.55} s={14}>
+              {`ORB 0${i + 1}`}
+            </T>
+          ))}
+        </Scene>
+      }
+    >
+      <Hud tag={`orb 0${sel + 1} | ${a.by}`} k={sel}>
+        <div className={hT}>{a.name}</div>
+        <p className={hP}>{a.text}</p>
+      </Hud>
+    </Stage>
   )
 }
 
-// shop: products waiting on the launch pad; hovering the button launches the rocket
-const SHOP_D = "M760 528 C 770 420, 830 290, 990 170"
+// ---------- Shop: products on the launch pad, with a countdown
+const SHOP_D = "M300 330 C 305 230, 360 120, 560 40"
 function ShopScreen() {
-  const [go, setGo] = useState(false)
+  const [count, setCount] = useState<number | null>(null)
+  const [up, setUp] = useState(false)
   const anim = useRef<SVGAnimateMotionElement>(null)
   useEffect(() => {
-    if (go) anim.current?.beginElement()
-    else anim.current?.endElement()
-  }, [go])
+    if (count == null) return
+    if (count === 0) {
+      setUp(true)
+      anim.current?.beginElement()
+      return
+    }
+    const t = window.setTimeout(() => setCount(count - 1), 700)
+    return () => window.clearTimeout(t)
+  }, [count])
+  const launch = () => {
+    if (count != null && count > 0) return
+    setUp(false)
+    anim.current?.endElement()
+    setCount(3)
+  }
   return (
-    <>
-      <Scene>
-        <path id="art-shop" d={SHOP_D} fill="none" stroke={cG} strokeWidth="2" strokeDasharray="6 7" opacity={go ? 0.9 : 0.4} style={{ transition: "opacity 0.3s" }} />
-        <line x1="706" y1="230" x2="706" y2="540" stroke={cA} strokeOpacity=".35" />
-        {[480, 420, 360, 300, 240].map((y, i) => (
-          <g key={y}>
-            <line x1="700" y1={y} x2="712" y2={y} stroke={cA} strokeOpacity=".6" />
-            <text x="690" y={y + 5} textAnchor="end" fontSize="13" fill={cA} opacity=".45" className="font-mono-x">
-              {(i + 1) * 20}
-            </text>
+    <Stage
+      title="Launch pad"
+      hint="Press launch"
+      scene={
+        <Scene label="Launch pad">
+          <path id="art-shop" d={SHOP_D} fill="none" stroke={up ? cB : cA} strokeWidth="1.5" strokeDasharray="5 7" opacity={up ? 0.9 : 0.45} style={{ transition: "all 0.3s" }} />
+          {/* tower */}
+          <g stroke={cA} strokeOpacity=".7" fill="none">
+            <path d="M240 340 V170 M262 340 V170 M240 170 H262" />
+            {[190, 220, 250, 280, 310].map((y) => (
+              <path key={y} d={`M240 ${y} L262 ${y + 30} M262 ${y} L240 ${y + 30}`} strokeOpacity=".35" />
+            ))}
+            <path d="M262 230 H285 M262 290 H285" />
           </g>
-        ))}
-        <path d="M730 540 H790 M742 540 L760 512 L778 540" fill="none" stroke={cC} strokeWidth="2" />
-        <text x="800" y="545" fontSize="14" fill={go ? cG : cA} opacity=".8" className="font-mono-x">
-          {go ? "LIFTOFF" : "T-0 | ON THE PAD"}
-        </text>
-        <g transform={go ? undefined : "translate(760 512)"}>
-          <path d="M0 -12 L6 7 L0 3 L-6 7 Z" fill={cG} />
-          {go && <path d="M-3 8 L0 20 L3 8 Z" fill={cC} className="mc-blink" />}
-          <animateMotion ref={anim} begin="indefinite" dur="3.2s" fill="freeze" rotate="auto">
-            <mpath href="#art-shop" />
-          </animateMotion>
-        </g>
-      </Scene>
-      <div className="relative">
-        <h2 className={sT}>Digital downloads</h2>
-        <p className={`${sP} max-w-xl`}>Templates, planners and guides I've made. The first products are on the launch pad.</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <a href="/shop" className={sGo} onMouseEnter={() => setGo(true)} onMouseLeave={() => setGo(false)} onFocus={() => setGo(true)} onBlur={() => setGo(false)}>
+          {[170, 250].map((y, i) => (
+            <circle key={y} cx="251" cy={y - 6} r="3" fill="#ff5a4e" className="mc-blink" style={{ animationDelay: `${i * 0.7}s` }} />
+          ))}
+          {/* pad and ground */}
+          <path d="M150 342 H460" stroke={cA} strokeOpacity=".6" />
+          <path d="M270 342 L282 330 H318 L330 342" fill="none" stroke={cC} strokeWidth="2" />
+          {/* rocket */}
+          <g transform={up ? undefined : "translate(300 330)"}>
+            <path d="M0 -34 C 7 -24 8 -10 8 0 L-8 0 C -8 -10 -7 -24 0 -34 Z" fill={cD} opacity=".9" />
+            <path d="M-8 -6 L-14 4 L-8 2 Z M8 -6 L14 4 L8 2 Z" fill={cC} />
+            <circle cy="-18" r="3" fill={cB} />
+            {(up || (count != null && count > 0)) && <path d="M-5 2 L0 18 L5 2 Z" fill={cB} className="mc-blink glow" />}
+            <animateMotion ref={anim} begin="indefinite" dur="3.4s" fill="freeze" rotate="auto">
+              <mpath href="#art-shop" />
+            </animateMotion>
+          </g>
+          {/* countdown readout */}
+          <g transform="translate(390 170)">
+            <rect width="190" height="76" rx="6" fill="#0b0f2e" fillOpacity=".7" stroke={cA} strokeOpacity=".5" />
+            <T x={12} y={22} s={13} o={0.55}>
+              COUNTDOWN
+            </T>
+            <T x={12} y={60} s={30} c={cB} o={1}>
+              {up ? "LIFTOFF" : `T-00:0${count ?? 3}`}
+            </T>
+          </g>
+          {[0, 1, 2, 3].map((i) => (
+            <T key={i} x={590} y={330 - i * 90} a="end" s={13} o={0.4}>
+              {`${i * 25} KM`}
+            </T>
+          ))}
+        </Scene>
+      }
+    >
+      <Hud tag={up ? "payload | digital downloads" : "status | on the pad"} k={up ? "up" : "pad"}>
+        <div className={hT}>Digital downloads</div>
+        <p className={hP}>Templates, planners and guides I've made. The first products are on the launch pad.</p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          <button onClick={launch} className={hudBtn}>
+            {up ? "Launch again" : count != null && count > 0 ? `T-${count}` : "Launch"}
+          </button>
+          <a href="/shop" className={hudGo}>
             Visit the shop <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
         </div>
-      </div>
-    </>
+      </Hud>
+    </Stage>
   )
 }
 
-// tools: Cash Comet; the comet flares when you reach for it
+// ---------- Tools: a comet tracker; Cash Comet is object CC-01
 function ToolsScreen() {
-  const [h, setH] = useState(false)
+  const [track, setTrack] = useState(true)
   return (
-    <>
-      <Scene>
-        <defs>
-          <linearGradient id="art-tail" x1="0" y1="1" x2="1" y2="0">
-            <stop offset="0" stopColor={cG} stopOpacity="0" />
-            <stop offset="1" stopColor={cG} stopOpacity=".85" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M640 540 Q 820 470 930 300"
-          fill="none"
-          stroke="url(#art-tail)"
-          strokeWidth={h ? 16 : 9}
-          strokeLinecap="round"
-          className="mc-draw"
-          style={{ transition: "stroke-width 0.4s" }}
-        />
-        <path d="M670 555 Q 840 480 935 320" fill="none" stroke={cA} strokeOpacity=".35" strokeDasharray="2 8" />
-        <g style={{ transform: `translate(932px, 298px) scale(${h ? 1.35 : 1})`, transition: ease }}>
-          <circle r="11" fill={cG} />
-          <circle r="26" fill="none" stroke={cG} className="mc-ping" />
-        </g>
-        <text x="900" y="350" textAnchor="end" fontSize="14" fill={cG} opacity={h ? 0.95 : 0.5} className="font-mono-x" style={{ transition: "opacity 0.3s" }}>
-          CASH COMET
-        </text>
-        {[
-          [980, 220],
-          [870, 230],
-          [990, 400],
-          [800, 380],
-        ].map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r="2.5" fill={cA} className="mc-blink" />
-        ))}
-      </Scene>
-      <div className="relative">
-        <h2 className={sT}>Cash Comet budget planner</h2>
-        <p className={`${sP} max-w-xl`}>
-          Plan every pay, see when your savings goals are done, then project your investments. It runs in your browser, so your
-          numbers stay on your device.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <a href="/tools/cash-comet" className={sGo} onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)} onFocus={() => setH(true)} onBlur={() => setH(false)}>
-            Open Cash Comet <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
-          <a href="/tools" className={sBtn}>
-            All tools
-          </a>
-        </div>
-      </div>
-    </>
+    <Stage
+      title="Object tracker"
+      hint="Select the comet to track it"
+      scene={
+        <Scene label="Comet tracker">
+          {Array.from({ length: 34 }).map((_, i) => (
+            <circle key={i} cx={(i * 151) % 600} cy={(i * 97) % 400} r={i % 5 === 0 ? 1.6 : 1} fill={cD} opacity=".35" className={i % 6 === 0 ? "mc-blink" : ""} />
+          ))}
+          <ellipse cx="310" cy="210" rx="240" ry="120" fill="none" stroke={cA} strokeOpacity=".45" strokeDasharray="3 7" transform="rotate(-14 310 210)" />
+          <circle cx="250" cy="226" r="14" fill={cB} opacity=".25" />
+          <circle cx="250" cy="226" r="6" fill={cB} />
+          <T x={250} y={256} a="middle" s={13} o={0.5}>
+            SUN
+          </T>
+          {/* grid of the tracking window */}
+          {[1, 2, 3].map((i) => (
+            <line key={i} x1={i * 150} y1="0" x2={i * 150} y2="400" stroke={cA} strokeOpacity=".12" />
+          ))}
+          {[1, 2].map((i) => (
+            <line key={i} x1="0" y1={i * 133} x2="600" y2={i * 133} stroke={cA} strokeOpacity=".12" />
+          ))}
+          <Pick on={track} label="Cash Comet" onPick={() => setTrack((t) => !t)}>
+            <g>
+              <path d="M0 0 L-90 26" stroke={cB} strokeWidth="8" strokeLinecap="round" opacity=".25" />
+              <path d="M0 0 L-60 16" stroke={cB} strokeWidth="5" strokeLinecap="round" opacity=".45" />
+              <circle r="28" fill="transparent" className="hitring" stroke="transparent" />
+              <circle r="8" fill={cB} className="glow" />
+              {track && <Lock r={20} />}
+              {track && <circle r="26" fill="none" stroke={cB} className="mc-ping" />}
+              <T x={18} y={-16} c={track ? cB : cD} o={track ? 1 : 0.7}>
+                CC-01
+              </T>
+              <animateMotion dur="26s" repeatCount="indefinite" path="M550 210 A240 120 0 1 1 70 210 A240 120 0 1 1 550 210" rotate="auto-reverse" />
+            </g>
+          </Pick>
+          <T x={12} y={392} s={13} o={0.5}>
+            {track ? "TRACKING CC-01 | LOCK OK" : "NO OBJECT TRACKED"}
+          </T>
+        </Scene>
+      }
+    >
+      {track ? (
+        <Hud tag="cc-01 | cash comet | free tool" k="cc">
+          <div className={hT}>Cash Comet budget planner</div>
+          <p className={hP}>
+            Plan every pay, see when your savings goals are done, then project your investments. It runs in your browser, so your
+            numbers stay on your device.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <a href="/tools/cash-comet" className={hudGo}>
+              Open Cash Comet <ArrowUpRight className="w-3.5 h-3.5" />
+            </a>
+            <a href="/tools" className={hudBtn}>
+              All tools
+            </a>
+          </div>
+        </Hud>
+      ) : (
+        <Hud tag="tracker | idle" k="idle">
+          <p className={hP}>Select the comet on the screen to see what it is.</p>
+        </Hud>
+      )}
+    </Stage>
   )
 }
 
-// comms: one satellite per channel; each button uplinks to its own
+// ---------- Comms: a ground antenna and one satellite per channel
 const SATS = [
-  { x: 930, y: 115, label: "LINKEDIN" },
-  { x: 780, y: 185, label: "EMAIL" },
-  { x: 920, y: 300, label: "INSTAGRAM" },
+  { x: 470, y: 70, label: "LINKEDIN", tag: "sat 01 | linkedin", t: "Message me on LinkedIn", p: "The quickest way to reach me about the space industry, research or space education.", href: LINKEDIN, cta: "Open LinkedIn", ext: true },
+  { x: 250, y: 50, label: "EMAIL", tag: "sat 02 | email", t: "Email me", p: "Prefer email? Send a note and I'll get back to you.", href: "mailto:lovelyandeo4@gmail.com", cta: "Write an email", ext: false },
+  { x: 540, y: 220, label: "INSTAGRAM", tag: "sat 03 | instagram", t: "Instagram", p: "Everyday life, travel and the occasional space museum.", href: INSTAGRAM, cta: "Open Instagram", ext: true },
 ]
-const ANT = [880, 470]
+const ANT = [330, 330]
 function CommsScreen() {
-  const [h, setH] = useState<number | null>(null)
+  const [sel, setSel] = useState(0)
+  const s = SATS[sel]
   return (
-    <>
-      <Scene>
-        {SATS.map((s, i) => {
-          const on = h === i
-          return (
-            <g key={i} opacity={h == null ? 0.7 : on ? 1 : 0.25} style={{ transition: "opacity 0.3s" }}>
-              <line x1={ANT[0]} y1={ANT[1]} x2={s.x} y2={s.y} stroke={on ? cG : cC} strokeWidth={on ? 2.5 : 1.2} strokeDasharray="4 7" className="mc-dash" />
-              <g transform={`translate(${s.x} ${s.y})`}>
-                <rect x="-6" y="-6" width="12" height="12" fill={on ? cG : cA} />
-                <rect x="-28" y="-3" width="18" height="6" fill={cA} />
-                <rect x="10" y="-3" width="18" height="6" fill={cA} />
-                <text x="0" y="26" textAnchor="middle" fontSize="13" fill={on ? cG : cA} className="font-mono-x">
-                  {s.label}
-                </text>
+    <Stage
+      title="Comms"
+      hint="Pick a satellite to open a channel"
+      scene={
+        <Scene label="Comms channels">
+          <path d="M140 372 H560" stroke={cA} strokeOpacity=".5" />
+          {SATS.map((x, i) => {
+            const on = i === sel
+            return (
+              <g key={i}>
+                <line x1={ANT[0]} y1={ANT[1] - 26} x2={x.x} y2={x.y} stroke={on ? cB : cA} strokeWidth={on ? 2.5 : 1} strokeOpacity={on ? 0.9 : 0.3} strokeDasharray="5 7" className={on ? "mc-dash glow" : ""} style={{ transition: "all 0.3s" }} />
+                <Pick on={on} label={x.label} onPick={() => setSel(i)}>
+                  <circle cx={x.x} cy={x.y} r="30" fill="transparent" className="hitring" stroke="transparent" />
+                  <g transform={`translate(${x.x} ${x.y})`}>
+                    <rect x="-8" y="-8" width="16" height="16" rx="2" fill={on ? cB : cC} className={on ? "glow" : ""} />
+                    <rect x="-38" y="-5" width="26" height="10" fill="none" stroke={cA} />
+                    <rect x="12" y="-5" width="26" height="10" fill="none" stroke={cA} />
+                    <path d="M-38 0 H-12 M12 0 H38" stroke={cA} strokeOpacity=".5" />
+                    {on && <Lock r={22} />}
+                    <T x={0} y={34} a="middle" c={on ? cB : cD} o={on ? 1 : 0.6}>
+                      {x.label}
+                    </T>
+                  </g>
+                </Pick>
               </g>
-            </g>
-          )
-        })}
-        <g transform={`translate(${ANT[0]} ${ANT[1]})`}>
-          <path d="M-14 30 L0 0 L14 30 M-8 18 H8" fill="none" stroke={cA} strokeWidth="2" />
-          {[0, 1, 2].map((i) => (
-            <circle key={i} r="30" fill="none" stroke={cG} strokeWidth="2" className="mc-wave" style={{ animationDelay: `${i * 0.9}s` }} />
-          ))}
-        </g>
-      </Scene>
-      <div className="relative">
-        <h2 className={sT}>Let's connect</h2>
-        <p className={`${sP} max-w-xl`}>
-          Want to talk about the space industry, research, or space education? I'd love to hear from you.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className={sGo} {...hoverProps(setH, 0)}>
-            <Linkedin className="w-3.5 h-3.5" /> Message me on LinkedIn
-          </a>
-          <a href="mailto:lovelyandeo4@gmail.com" className={sBtn} {...hoverProps(setH, 1)}>
-            <Mail className="w-3.5 h-3.5" /> Email me
-          </a>
-          <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className={sBtn} {...hoverProps(setH, 2)}>
-            <Instagram className="w-3.5 h-3.5" /> Instagram
+            )
+          })}
+          {/* dish */}
+          <g transform={`translate(${ANT[0]} ${ANT[1]})`}>
+            <path d="M-12 42 L0 6 L12 42 M-7 28 H7" fill="none" stroke={cA} strokeWidth="2" />
+            <path d="M-26 -10 A30 30 0 0 0 26 -10 Z" fill={cA} opacity=".2" stroke={cA} transform="rotate(-25)" />
+            <line x1="0" y1="0" x2="10" y2="-26" stroke={cA} strokeWidth="2" />
+            {[0, 1, 2].map((i) => (
+              <circle key={i} cy="-20" r="26" fill="none" stroke={cB} strokeWidth="2" className="mc-wave" style={{ animationDelay: `${i * 0.9}s` }} />
+            ))}
+          </g>
+          <T x={12} y={392} s={13} o={0.5}>
+            {`UPLINK ${s.label} | SIGNAL LOCKED`}
+          </T>
+        </Scene>
+      }
+    >
+      <Hud tag={s.tag} k={sel}>
+        <div className={hT}>{s.t}</div>
+        <p className={hP}>{s.p}</p>
+        <div className="mt-2">
+          <a href={s.href} {...(s.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={hudGo}>
+            {sel === 0 ? <Linkedin className="w-3.5 h-3.5" /> : sel === 1 ? <Mail className="w-3.5 h-3.5" /> : <Instagram className="w-3.5 h-3.5" />} {s.cta}
           </a>
         </div>
-      </div>
-    </>
+      </Hud>
+    </Stage>
   )
 }
 

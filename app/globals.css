@@ -400,50 +400,17 @@ html.dark .mc-screen h1,
 html.dark .mc-screen h2 { text-shadow: 0 0 16px rgba(154, 166, 255, 0.45); }
 html.dark .mc-screen .font-mono-x { text-shadow: 0 0 8px rgba(154, 166, 255, 0.35); }
 
-/* Day: the screen and readout strip turn light, like a lit LCD under glass */
-html:not(.dark) .mc-screen { background-color: #d9dff2; background-image: linear-gradient(160deg, #e8ecf8 0%, #d6dcf1 55%, #c3cbe9 100%); }
-html:not(.dark) .mc-strip { background-color: #d6dcf1; background-image: linear-gradient(90deg, #e2e6f6, #ccd3ed); }
-html:not(.dark) .mc-screen.glass { --tw-shadow: 0 0 0 7px rgba(255, 255, 255, 0.35), 0 10px 30px -12px rgba(20, 26, 77, 0.45); }
-html:not(.dark) .mc-screen.glass::after {
-  background:
-    radial-gradient(120% 55% at 18% -14%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 58%),
-    linear-gradient(118deg, rgba(255, 255, 255, 0) 34%, rgba(255, 255, 255, 0.16) 46%, rgba(255, 255, 255, 0) 58%);
-  box-shadow: inset 0 0 50px rgba(45, 58, 166, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(20, 26, 77, 0.12);
-}
-html:not(.dark) .mc-grid { opacity: 0.55; }
-html:not(.dark) .mc-dim { background: linear-gradient(135deg, rgba(232, 236, 248, 0.88), rgba(220, 226, 244, 0.72) 50%, rgba(205, 213, 238, 0.35)); }
-html:not(.dark) .mc-halo { background-color: rgba(222, 228, 245, 0.8); }
-html:not(.dark) .mc-screen :is(.text-\[\#f6f1ea\], .text-\[\#f6f1ea\]\/85),
-html:not(.dark) .mc-strip .text-\[\#f6f1ea\] { color: #141a4d; }
-html:not(.dark) .mc-screen .text-\[\#f6f1ea\]\/75 { color: rgba(20, 26, 77, 0.78); }
-html:not(.dark) .mc-screen .text-\[\#f6f1ea\]\/70 { color: rgba(20, 26, 77, 0.74); }
-html:not(.dark) .mc-screen :is(.text-\[\#c9cdea\], .text-\[\#e1e4f5\]),
-html:not(.dark) .mc-strip .text-\[\#c9cdea\] { color: #3a4170; }
-html:not(.dark) .mc-screen .text-\[\#8f97cf\],
-html:not(.dark) .mc-strip { color: #5a6194; }
-html:not(.dark) .mc-screen .text-\[\#e8957e\] { color: #b3532f; }
-html:not(.dark) .mc-screen .text-\[\#e8957e\]\/80 { color: rgba(179, 83, 47, 0.9); }
-html:not(.dark) .mc-screen .text-\[\#9aa6ff\] { color: #2d3aa6; }
-html:not(.dark) .mc-screen .text-\[\#f2b64a\] { color: #9a6510; }
-html:not(.dark) .mc-screen .hover\:text-\[\#f6f1ea\]:hover,
-html:not(.dark) .mc-strip .hover\:text-\[\#f2b64a\]:hover { color: #141a4d; }
-html:not(.dark) .mc-screen .bg-\[\#1b2260\],
-html:not(.dark) .mc-strip .bg-\[\#1b2260\] { background-color: #dfe3f5; }
-html:not(.dark) .mc-screen .bg-\[\#25202c\] { background-color: #f8edd7; }
-html:not(.dark) .mc-screen .ring-\[\#2a3170\] { --tw-ring-color: #c9cfe8; }
-html:not(.dark) .mc-screen .ring-\[\#3a4290\],
-html:not(.dark) .mc-strip .ring-\[\#3a4290\] { --tw-ring-color: #aeb6dc; }
-html:not(.dark) .mc-screen .ring-\[\#222a68\] { --tw-ring-color: #c9cfe8; }
-html:not(.dark) .mc-strip { --tw-ring-color: #c9cfe8; }
-html:not(.dark) .mc-screen .hover\:ring-\[\#8f97cf\]:hover { --tw-ring-color: #6b74b0; }
-html:not(.dark) .mc-screen .bg-\[\#c78b22\]\/25 { background-color: rgba(199, 139, 34, 0.18); }
-
+/* Scene colours: warm gold by day, glowing cyan and lavender at night */
+.mc-screen { --art-a: rgba(246, 241, 234, 0.5); --art-b: #f2b64a; --art-c: #e8957e; --art-d: #f6f1ea; }
+html.dark .mc-screen { --art-a: #8f9cff; --art-b: #7fe0ff; --art-c: #f2b64a; --art-d: #e6f8ff; }
+html.dark .mc-scene text { filter: drop-shadow(0 0 4px rgba(127, 224, 255, 0.45)); }
+html.dark .mc-scene .glow { filter: drop-shadow(0 0 6px rgba(127, 224, 255, 0.8)); }
+.mc-scene .glow { filter: drop-shadow(0 0 5px rgba(242, 182, 74, 0.7)); }
+.mc-scene [role="button"] { cursor: pointer; outline: none; }
+.mc-scene [role="button"]:focus-visible .hitring { stroke: var(--art-b); stroke-opacity: 0.9; }
+.mc-hud { border-color: color-mix(in srgb, var(--art-b) 55%, transparent); }
+.mc-hud .hud-tag, .mc-hint { color: var(--art-b); }
 /* Per-screen scene art */
-.mc-art { --art-a: #9aa6ff; --art-b: #f2b64a; --art-c: #e8957e; opacity: 0.55; animation: fadeUp 0.8s ease-out both; }
-html:not(.dark) .mc-art { --art-a: #2d3aa6; --art-b: #b07a14; --art-c: #b3532f; opacity: 0.45; }
-.mc-art2 { --art-a: #9aa6ff; --art-b: #f2b64a; --art-c: #e8957e; opacity: 0.75; }
-html:not(.dark) .mc-art2 { --art-a: #2d3aa6; --art-b: #a8700f; --art-c: #b3532f; opacity: 0.7; }
-@media (max-width: 640px) { .mc-art2 { opacity: 0.45; } }
 .mc-draw { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: mc-draw 1.6s ease-out 0.2s forwards; }
 @keyframes mc-draw { to { stroke-dashoffset: 0; } }
 .mc-ping { transform-box: fill-box; transform-origin: center; animation: mc-ping 2.4s ease-out infinite; }

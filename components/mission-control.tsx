@@ -149,6 +149,29 @@ function Backdrop() {
   )
 }
 
+// Section screens: the home backdrop gives way to a plain targeting frame (corner brackets and edge scales),
+// so each section's own scene is the only artwork on the screen.
+function HudFrame() {
+  const ticks = Array.from({ length: 21 }, (_, i) => i)
+  return (
+    <span className="absolute inset-0 pointer-events-none animate-[fadeUp_0.6s_ease-out]" aria-hidden="true">
+      {["left-3 top-3 border-l border-t", "right-3 top-3 border-r border-t", "left-3 bottom-3 border-l border-b", "right-3 bottom-3 border-r border-b"].map((c) => (
+        <span key={c} className={`absolute w-5 h-5 ${c}`} style={{ borderColor: "color-mix(in srgb, var(--art-a) 70%, transparent)" }} />
+      ))}
+    <svg className="absolute inset-0 w-full h-full">
+      <g stroke="var(--art-a)" strokeOpacity="0.3">
+        {ticks.map((i) => (
+          <line key={`b${i}`} x1={`${5 + i * 4.5}%`} x2={`${5 + i * 4.5}%`} y1="100%" y2={i % 5 === 0 ? "97.6%" : "98.6%"} />
+        ))}
+        {ticks.slice(0, 16).map((i) => (
+          <line key={`r${i}`} y1={`${12 + i * 5}%`} y2={`${12 + i * 5}%`} x1="100%" x2={i % 5 === 0 ? "98.6%" : "99.3%"} />
+        ))}
+      </g>
+    </svg>
+    </span>
+  )
+}
+
 export type Screens = Record<string, { label: string; node: ReactNode }>
 
 export default function MissionControl({
@@ -229,9 +252,9 @@ export default function MissionControl({
             }}
             aria-hidden="true"
           />
-          <Backdrop />
+          {scr ? <HudFrame key={view} /> : <Backdrop />}
           <div className="relative h-full min-h-[380px] sm:min-h-[400px] flex flex-col">
-          {scr && <span className="mc-dim absolute inset-0 pointer-events-none" aria-hidden="true" />}
+          
           {flashes.current > 0 && (
             <span key={`f${flashes.current}`} className="crt-flash absolute inset-0 z-20 bg-[#f6f1ea] pointer-events-none" aria-hidden="true" />
           )}
