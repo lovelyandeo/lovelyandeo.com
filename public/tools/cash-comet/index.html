@@ -264,7 +264,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .helpp.lovep{right:auto;left:18px}.lovep textarea{margin-top:4px}.lovepay{display:block;text-align:center;padding:12px 16px;border-radius:999px;background:var(--gold);color:#fff;font-weight:700;text-decoration:none}
 @media(max-width:600px){.lovefab{left:12px;bottom:12px;width:44px;height:44px}.helpp.lovep{left:12px}}
 .pk,tr.pk>*{background:color-mix(in srgb,var(--gold) 20%,transparent)!important;transition:background .25s}td.pk,th.pk{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--gold) 75%,transparent)}.row.pk,.gcard.pk,.dsl.pk,.pbar.pk{box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 80%,transparent);border-radius:12px}#saveChart,#invChart,#budLineC,#donut path,#iBot tbody tr{cursor:pointer}
-@media(max-width:600px){#helpP{left:auto;right:12px}#loveP{right:auto;left:12px}#helpP,#loveP{width:min(270px,72vw);max-height:25vh;max-height:25dvh;padding:10px 14px;font-size:13px;line-height:1.45;border-radius:14px}.helpp .hph{top:-10px;margin:-10px -14px 0;padding:9px 14px 6px;font-size:15px}.helpp h4{margin:10px 0 3px;font-size:13.5px}.helpp .hnote,.helpp p,.helpp .small,.helpp label{font-size:12.5px}.helpp .hnote.warnb{padding:7px 10px}.hsteps li{padding:7px 10px}.hsteps b,.hsteps span{font-size:12.5px}.helpp .acts{margin-top:8px}.helpp button:not(.x){min-height:36px;font-size:13.5px;padding:6px 12px}.lovep textarea{min-height:56px!important;font-size:14px!important}.lovepay{padding:9px 14px;font-size:14px}}
+@media(max-width:600px){#helpP{left:auto;right:12px}#loveP{right:auto;left:12px}#helpP,#loveP{width:min(340px,calc(100vw - 24px));max-height:45vh;max-height:45dvh;padding:12px 15px;font-size:12.5px;line-height:1.45;border-radius:14px}.helpp .hph{top:-12px;margin:-12px -15px 0;padding:10px 15px 7px;font-size:14.5px}.helpp h4{margin:11px 0 3px;font-size:13px}.helpp .hnote,.helpp p,.helpp .small,.helpp label{font-size:12px}.helpp .hnote.warnb{padding:7px 10px}.helpp .hsteps li{padding:7px 10px}.helpp .hsteps b{font-size:12.5px}.helpp .hsteps span{font-size:12px}.helpp .acts{margin-top:8px}.helpp button:not(.x){min-height:36px;font-size:13px;padding:6px 12px}.lovep textarea{min-height:60px!important;font-size:14px!important}.lovepay{padding:9px 14px;font-size:14px}}
 .hnote.warnb{background:color-mix(in srgb,var(--gold) 14%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:10px;padding:10px 12px}
 .hsteps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
 .hsteps li{padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:color-mix(in srgb,var(--b) 4%,transparent)}
@@ -579,12 +579,12 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
 <div class="helpp lovep" id="loveP" role="dialog" aria-label="Show some love" hidden>
   <div class="hph"><b>Show some love</b><button class="x" data-a="loveClose" aria-label="Close">×</button></div>
   <p class="hnote">Cash Comet is free, with no ads and no sign-up. If it helps you, here's how to help it grow.</p>
+  <div id="loveMoney" hidden style="margin-bottom:14px"><h4>Send money</h4><p class="small mut" style="margin:0 0 8px">Chip in any amount with Apple Pay, Google Pay or a card. Payments open on a secure checkout page.</p><a class="lovepay" id="lovePay" href="#" target="_blank" rel="noopener noreferrer">Send a tip ♥</a></div>
   <h4>Send a suggestion</h4>
   <label for="loveMsg" class="small mut">What should Cash Comet do better?</label>
   <textarea id="loveMsg" maxlength="1500" placeholder="I'd love it if…" style="min-height:96px;font:15px Inter,system-ui,sans-serif"></textarea>
   <div class="acts"><button class="pdfb" data-a="loveSend">Send by email</button></div>
   <p class="small mut" style="margin:6px 0 0">Opens your email app with your message ready to send. Nothing is sent until you press send there.</p>
-  <div id="loveMoney" hidden><h4>Send money</h4><p class="small mut" style="margin:0 0 8px">Chip in any amount with Apple Pay, Google Pay or a card. Payments open on a secure checkout page.</p><a class="lovepay" id="lovePay" href="#" target="_blank" rel="noopener noreferrer">Send a tip ♥</a></div>
 </div>
 <button class="helpfab" data-a="helpOpen" aria-haspopup="dialog">Make it your own</button>
 <div class="helpp" id="helpP" role="dialog" aria-label="Make it your own" hidden>
@@ -1105,7 +1105,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   rmClose:()=>'skip',
   txMore:()=>{txAll=txAll>=txInP(tPer).length?5:txAll+10;out();return 'skip'},slMore:()=>{slAll=slAll>=(S.slog||[]).length?5:slAll+10;renderSlog();return 'skip'},
   tOlder:()=>{tCols+=6;outT();return 'skip'},tFewer:()=>{tCols=6;outT();return 'skip'},sOlder:()=>{sCols+=6;out();return 'skip'},sFewer:()=>{sCols=6;out();return 'skip'},
-  loveOpen:()=>{const h=$('loveP');h.hidden=!h.hidden;$('helpP').hidden=true;if(!h.hidden)$('loveMsg').focus();return 'skip'},loveClose:()=>{$('loveP').hidden=true;return 'skip'},
+  loveOpen:()=>{const h=$('loveP');h.hidden=!h.hidden;$('helpP').hidden=true;if(!h.hidden){h.scrollTop=0;($('loveMoney').hidden?$('loveMsg'):$('lovePay')).focus({preventScroll:true})}return 'skip'},loveClose:()=>{$('loveP').hidden=true;return 'skip'},
   loveSend:()=>{const m=$('loveMsg').value.trim();if(!m){$('loveMsg').focus();pdfMsg('Write your suggestion first.');return 'skip'}location.href='mailto:'+LOVE_MAIL+'?subject='+encodeURIComponent('Cash Comet suggestion')+'&body='+encodeURIComponent(m);return 'skip'},
   helpOpen:()=>{$('loveP').hidden=true;const h=$('helpP');h.hidden=!h.hidden;if(!h.hidden)h.querySelector('.x').focus();return 'skip'},helpClose:()=>{$('helpP').hidden=true;return 'skip'},
   slUse:()=>{$('slA').value=id;$('slT').value='in';$('slA').focus();return 'skip'},
