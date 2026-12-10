@@ -426,7 +426,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
 @media(max-width:480px){.site .nm{display:none}.site .lk{gap:10px}.site .lk>a:first-child{display:none}.site .ins{padding:0 12px}.ipop{left:12px;right:12px;max-width:none}}
 </style>
 <script>(function(){try{var t=localStorage.getItem('la-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}})()</script>
-<style>html.solo .site .brand,html.solo .site .lk>a,html.solo footer{display:none!important}html.solo .site .wrap{justify-content:flex-end}</style>
+<style>html.solo .site .brand,html.solo .site .lk>a,html.solo footer,html.solo #loveSug{display:none!important}html.solo .site .wrap{justify-content:flex-end}</style>
 <script>(function(){/* share link (?r): no links to the rest of the site, remembered on this device */try{var q=new URLSearchParams(location.search);if(q.has('r')){localStorage.setItem('cc-solo','1');history.replaceState(null,'',location.pathname+location.hash)}if(localStorage.getItem('cc-solo')==='1')document.documentElement.classList.add('solo')}catch(e){}})()</script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -593,11 +593,13 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
   <div class="hph"><b>Show some love</b><button class="x" data-a="loveClose" aria-label="Close">×</button></div>
   <p class="hnote">Cash Comet is free, with no ads and no sign-up. If it helps you, here's how to help it grow.</p>
   <div id="loveMoney" hidden style="margin-bottom:14px"><h4>Send money</h4><p class="small mut" style="margin:0 0 8px">Chip in any amount with Apple Pay, Google Pay or a card. Payments open on a secure checkout page.</p><a class="lovepay" id="lovePay" href="#" target="_blank" rel="noopener noreferrer">Send a tip ♥</a></div>
+  <div id="loveSug">
   <h4>Send a suggestion</h4>
   <label for="loveMsg" class="small mut">What should Cash Comet do better?</label>
   <textarea id="loveMsg" maxlength="1500" placeholder="I'd love it if…" style="min-height:96px;font:15px Inter,system-ui,sans-serif"></textarea>
   <div class="acts"><button class="pdfb" data-a="loveSend">Send by email</button></div>
   <p class="small mut" style="margin:6px 0 0">Opens your email app with your message ready to send. Nothing is sent until you press send there.</p>
+  </div>
 </div>
 <button class="helpfab" data-a="helpOpen" aria-haspopup="dialog">Make it your own</button>
 <div class="helpp" id="helpP" role="dialog" aria-label="Make it your own" hidden>
