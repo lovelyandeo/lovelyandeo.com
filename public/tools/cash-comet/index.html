@@ -207,7 +207,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .toast:empty{display:none}
 [hidden]{display:none!important}
 @media(max-width:760px){.strip,.guide{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}#v-budget>.res,#v-save>.res{order:0}}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}#v-budget>.res,#v-save>.res,#v-invest>.res{order:0}}
 @media(max-width:600px){.hero{background:radial-gradient(circle at 105% -5%,rgba(232,149,126,.35) 0 120px,transparent 121px),radial-gradient(ellipse at 0% 120%,rgba(240,221,224,.16),transparent 55%),linear-gradient(135deg,var(--hero),color-mix(in srgb,var(--hero) 82%,#1a1f5c))}.r-exp{grid-template-columns:minmax(0,1fr) 6.5em 44px}.r-exp .ty{grid-column:1/3}.r-acc{grid-template-columns:1fr 5em 44px}.r-acc .lim{grid-column:1/3}.bgrid{grid-template-columns:minmax(0,1fr)}.donut{max-width:240px;margin:0 auto}.bar{grid-template-columns:7em minmax(0,1fr) 5em}.sl{grid-template-columns:minmax(0,1fr)}th,td{padding:6px 4px}.panel{padding:16px}}
 @media(max-width:600px){nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}nav a{justify-content:center;padding:8px 6px;gap:6px}.setg{grid-column:1/-1;margin:0;justify-content:space-between;padding:4px 6px 4px 14px}.setg select{flex:1;min-width:0}.navpdf{grid-column:1/-1;width:100%}.acts button{flex:1 1 calc(50% - 4px)}.acts button[data-a=efund]{flex-basis:100%}footer .acts button{flex:1 1 calc(50% - 4px)}.r-ev{grid-template-columns:repeat(2,minmax(0,1fr))}.r-ev>div:last-child{grid-column:1/-1}#iBot .scroll:first-child th:nth-child(5),#iBot .scroll:first-child td:nth-child(5){display:none}}
 @media(max-width:600px){body{font-size:15px}label{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.small,p.small{font-size:13.5px}table{font-size:13px}th{white-space:normal;vertical-align:bottom}th,td{padding:6px 3px}.alr{flex-wrap:wrap}.alr b{font-size:16px}.ck b{font-size:15px}.ck small{font-size:13px}.strip b{font-size:20px}.strip small{font-size:12.5px}input,select{padding:8px 10px}.leg{font-size:13px}}
@@ -306,6 +306,12 @@ input.saved,select.saved{border-color:#2f7d55!important;box-shadow:0 0 0 3px rgb
 .prer{display:grid;grid-template-columns:minmax(0,1fr) 9em;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule)}.prer label{margin:0;font-size:15px;color:var(--ink)}.prer input{text-align:right}#preBox .inctot{margin-top:6px}
 input.ro{background:transparent!important;border-color:transparent!important;font-weight:700;padding-left:2px}
 .bcard{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:16px;margin:0 0 14px}.bcard>h3:first-child{margin-top:0}.bcard h4{margin:14px 0 6px;font-size:15px}.bcard h4:first-of-type{margin-top:6px}
+.bcard.plan{padding:12px}#cPlan .bub{background:color-mix(in srgb,var(--b) 5%,var(--card));border:1px solid color-mix(in srgb,var(--b) 14%,transparent);border-radius:14px;padding:14px;margin:0 0 10px}#cPlan .bub:last-child{margin-bottom:0}#cPlan .bub>h3:first-child{margin-top:0}#cPlan .bub.pbar.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--card))}#cPlan .payd{border-bottom:0;padding-bottom:0;margin-bottom:0}
+.gcard{padding:10px 12px 10px;margin:0 0 8px;border-radius:14px}.gct small{font-size:12px}.gct b{font-size:16px}.gcv{margin:6px 0 6px;gap:18px}.gcv small{font-size:12px}.gcv b{font-size:16px}.gcv .gpc{font-size:14px}.gbar{height:6px}.gcard .ghint{font-size:13px}
+.acts.gadd{display:flex;flex-wrap:nowrap;gap:6px}.acts.gadd button{flex:1 1 auto;min-width:0;white-space:nowrap;font-size:14px;padding:6px 10px}@media(max-width:600px){.acts.gadd button{font-size:13px;padding:6px 8px}}
+.inlog{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}.inlog:empty{display:none}.inlog>h3:first-child{margin-top:0}
+#v-invest .bcard h4{margin-top:16px}
+@media(max-width:600px){.hs .guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hs .guide li{padding:0}.hs .guide li::before{display:none}.hs .guide li::after{width:22px;height:22px;top:10px;left:10px;font-size:12px}.hs .guide a{padding:10px 10px 10px}.hs .guide b{font-size:15px;margin:0 0 4px;padding-left:30px;line-height:22px}.hs .guide span{font-size:12.5px;line-height:1.35}}
 .bcard.pbar.on{border-color:color-mix(in srgb,var(--gold) 55%,transparent);background:color-mix(in srgb,var(--gold) 6%,var(--card))}
 #cPay .payd{border-bottom:0;padding-bottom:0;margin-bottom:0}
 .dhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 6px}.dhd b{font-size:17px}.dhd span{color:var(--mut);font-size:14px}
@@ -446,8 +452,10 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
   <div class="exn" id="ex-budget" hidden></div>
   <div>
     <h2>Your budget<button class="info" type="button" data-a="info" id="ibBudget" data-tip="Add your take-home pay and what you spend each pay period. Mark each expense as a need or a want. What is left over goes to your savings goals." aria-label="More info" aria-expanded="false">i</button></h2>
-    <div class="bcard" id="cPay"><h3>Pay period</h3><div class="payd"><label for="payDay" id="payDayL">Payday</label><button class="info" type="button" data-a="info" data-tip="Pick any payday. Your pay periods run from one payday to the next, for example the 25th to the 24th. Twice a month: pick the first payday of the month; the second is 15 days later or the last day." aria-label="More info" aria-expanded="false">i</button><input type="date" id="payDay" data-k="payDay"><p class="small mut" id="payHint" style="margin:6px 0 0"></p></div></div>
-    <div class="bcard" id="cUsual"><h3>Usual income and spending<button class="info" type="button" data-a="info" data-tip="Your usual budget is used for every pay period unless you customize one below. Changing a name here also renames it in customized pay periods." aria-label="More info" aria-expanded="false">i</button></h3>
+    <div class="bcard plan" id="cPlan">
+    <div class="bub" id="cPay"><h3>Pay period</h3><div class="payd"><label for="payDay" id="payDayL">Payday</label><button class="info" type="button" data-a="info" data-tip="Pick any payday. Your pay periods run from one payday to the next, for example the 25th to the 24th. Twice a month: pick the first payday of the month; the second is 15 days later or the last day." aria-label="More info" aria-expanded="false">i</button><input type="date" id="payDay" data-k="payDay"><p class="small mut" id="payHint" style="margin:6px 0 0"></p></div></div>
+    <div class="bub pbar" id="pbar"><h3>Each pay period<button class="info" type="button" data-a="info" data-tip="Pick a pay period. Keep your usual budget, or customize it for just that pay period, like a month with a bonus or a big bill. Track and Save use each pay period's own budget." aria-label="More info" aria-expanded="false">i</button></h3><div id="pbarIn"></div><div id="pRows"></div></div>
+    <div class="bub" id="cUsual"><h3>Usual income and spending<button class="info" type="button" data-a="info" data-tip="Your usual budget is used for every pay period unless you customize one below. Changing a name here also renames it in customized pay periods." aria-label="More info" aria-expanded="false">i</button></h3>
     <h4 id="incHead">Monthly income</h4>
     <div id="incs"></div>
     <div class="inctot"><span>Total income</span><b id="incTot"></b></div>
@@ -458,7 +466,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
     <div class="inctot"><span>Total spending</span><b id="expTot"></b></div>
     <div class="acts"><button data-a="addExp">+ Add expense</button></div>
     </div>
-    <div class="bcard pbar" id="pbar"><h3>Each pay period<button class="info" type="button" data-a="info" data-tip="Pick a pay period. Keep your usual budget, or customize it for just that pay period, like a month with a bonus or a big bill. Track and Save use each pay period's own budget." aria-label="More info" aria-expanded="false">i</button></h3><div id="pbarIn"></div><div id="pRows"></div></div>
+    </div>
   </div>
   <div class="res panel"><div class="needbox" id="nb-budget"></div><div class="dsl" id="dsl"><div id="dHead" class="dhd"></div><div id="bTop"></div><div class="bgrid"><div class="donut" id="donutBox"><svg id="donut" role="img" aria-label="Where your pay goes"></svg><div class="dc" id="dc"></div></div><div class="bars" id="bBars"></div></div></div><div id="bNote"></div><div id="bLineBox"><h3 id="bLineH">Budget vs spending</h3><div class="fig"><svg id="budLineC" role="img" aria-label="Budget and spending by pay period"></svg><div class="tip" hidden></div></div><div class="tleg"><span><i style="--c:var(--b)"></i>Budget</span><span><i style="--c:var(--coral)"></i>Spent (from Track)</span><span><i style="--c:var(--gold);height:2px;vertical-align:3px"></i>Pay</span></div></div></div>
 </section>
@@ -470,7 +478,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
     <div id="fromBudget"></div>
     <h3>Goals</h3>
     <div id="goals"></div>
-        <div class="acts"><button data-a="addGoal">+ Savings goal</button><button data-a="addDebt">+ Debt to pay off</button><button data-a="efund">Set emergency fund to <span id="efMonths">3</span> months of needs</button></div>
+    <div class="acts gadd"><button data-a="addGoal">+ Savings goal</button><button data-a="addDebt">+ Debt</button><button data-a="efund" title="Set an emergency fund goal to months of your needs">+ Emergency fund<span id="efMonths" hidden>3</span></button></div>
     <div><label for="start" id="startL">Plan starts</label><select id="start" data-k="start"></select><input type="date" id="startDay" data-k="startDay" hidden><p class="mut small" id="startHint" style="margin:6px 0 0"></p></div>
     <h3>Savings log<button class="info" type="button" data-a="info" data-tip="Log what you put into each goal and the date. The goal's balance updates, the amount comes off what's left in that pay period, and your forecast follows what you really save." aria-label="More info" aria-expanded="false">i</button></h3>
     <div class="txform">
@@ -482,8 +490,8 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
       </div>
       <p class="small mut" id="slHint" style="margin:10px 0 0"></p>
       <div class="acts"><button class="pdfb" data-a="addSlog" id="slAdd">+ Add to log</button><button class="ghost" data-a="slCancel" id="slCancel" hidden>Cancel</button></div>
+      <div id="slList" class="inlog"></div>
     </div>
-    <div id="slList"></div>
     <h3>One-off spending and windfalls<button class="info" type="button" data-a="info" data-tip="One-off money in or out, like a trip paid from your travel fund or a bonus." aria-label="More info" aria-expanded="false">i</button></h3>
     <div id="evs"></div>
     <div class="acts"><button data-a="addSpend">+ Spending</button><button data-a="addIn">+ Windfall</button></div>
@@ -495,7 +503,11 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
   <div class="exn" id="ex-invest" hidden></div>
   <div id="iGate" class="gate"></div>
   <div>
-    <h2>Investing plan<button class="info" type="button" data-a="info" data-tip="Starts when your savings goals are done. Returns are estimates, not promises, and figures are in today's money. For planning and learning only, not financial advice." aria-label="More info" aria-expanded="false">i</button></h2>
+    <h2>Investing<button class="info" type="button" data-a="info" data-tip="Estimates only, not financial advice. Returns are estimates, not promises, and figures are in today's money." aria-label="More info" aria-expanded="false">i</button></h2>
+    <div class="bcard" id="cTpl"><h3>Your accounts<button class="info" type="button" data-a="info" data-tip="Pick the accounts you invest in. You can rename them, change the split and add more in the Investing plan below." aria-label="More info" aria-expanded="false">i</button></h3><label for="country">Account template</label><select id="country"><option value="">Choose a template…</option><option value="GEN">General: retirement, tax-free, regular</option><option value="CA">Canada: FHSA, TFSA, RRSP</option><option value="US">United States: 401(k), Roth IRA, brokerage</option><option value="PH">Philippines: PERA, Pag-IBIG MP2, UITF</option></select></div>
+    <div class="bcard" id="cPre"><h3>Invested before Cash Comet<button class="info" type="button" data-a="info" data-tip="Money you already had invested before you started using this tracker. Add what's in each account today. Already invested is this plus everything in your Investing log." aria-label="More info" aria-expanded="false">i</button></h3>
+    <div id="preBox"></div></div>
+    <div class="bcard" id="cPlanI"><h3>Investing plan<button class="info" type="button" data-a="info" data-tip="Starts when your savings goals are done. Returns are estimates, not promises, and figures are in today's money. For planning and learning only, not financial advice." aria-label="More info" aria-expanded="false">i</button></h3>
     <div id="iReady"></div>
     <p class="mut small">Estimates only, not financial advice.</p>
     <div class="two">
@@ -509,8 +521,10 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
       <div><label for="iwr">Safe withdrawal rate %</label><input id="iwr" type="number" step="0.25" min="1" data-k="inv.wr"></div>
       <div><label for="iyrs">Years to project</label><input id="iyrs" type="number" min="5" max="50" step="1" data-k="inv.years"></div>
     </div>
-    <h3>Invested before Cash Comet<button class="info" type="button" data-a="info" data-tip="Money you already had invested before you started using this tracker. Add what's in each account today. Already invested is this plus everything in your Investing log." aria-label="More info" aria-expanded="false">i</button></h3>
-    <div class="bcard" id="preBox"></div>
+    <h4>Where the money goes<button class="info" type="button" data-a="info" data-tip="Split your monthly investing across accounts. Add each account's yearly limit, if it has one. Limits change, so check yours each year." aria-label="More info" aria-expanded="false">i</button></h4>
+    <div id="accs"></div>
+    <div class="acts"><button data-a="addAcc">+ Account</button></div>
+    </div>
     <h3>Investing log<button class="info" type="button" data-a="info" data-tip="Log each time you put money into an account, with the date. Already invested goes up, and the amount comes off what is left in that pay period. Money from before you used Cash Comet goes in Invested before." aria-label="More info" aria-expanded="false">i</button></h3>
     <div class="txform">
       <div class="two">
@@ -521,12 +535,9 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
       </div>
       <p class="small mut" id="ilHint" style="margin:10px 0 0"></p>
       <div class="acts"><button class="pdfb" data-a="addIlog" id="ilAdd">+ Add to log</button><button class="ghost" data-a="ilCancel" id="ilCancel" hidden>Cancel</button></div>
+      <div id="ilList" class="inlog"></div>
     </div>
-    <div id="ilList"></div>
-    <h3>Where the money goes<button class="info" type="button" data-a="info" data-tip="Split your monthly investing across accounts. Add each account's yearly limit, if it has one. Limits change, so check yours each year." aria-label="More info" aria-expanded="false">i</button></h3>
-    <div><label for="country">Account template</label><select id="country"><option value="">Choose a template…</option><option value="GEN">General: retirement, tax-free, regular</option><option value="CA">Canada: FHSA, TFSA, RRSP</option><option value="US">United States: 401(k), Roth IRA, brokerage</option><option value="PH">Philippines: PERA, Pag-IBIG MP2, UITF</option></select></div>
-    <div id="accs"></div>
-    <div class="acts"><button data-a="addAcc">+ Account</button></div>
+
   </div>
   <div class="res panel"><div class="needbox" id="nb-invest"></div><div id="iTop"></div><div class="sl"><div><label for="sRet">Yearly return <output id="oRet"></output></label><input type="range" id="sRet" min="0" max="12" step="0.5" data-k="inv.ret"></div><div><label for="sMon"><span id="sMonL">Invest per month</span> <output id="oMon"></output></label><input type="range" id="sMon" min="0" max="5000" step="25" data-k="inv.monthly"></div><div><label for="sInf">Inflation <output id="oInf"></output></label><input type="range" id="sInf" min="0" max="8" step="0.5" data-k="inv.infl"></div></div><div class="legend"><span class="leg" style="--c:var(--b)">Growth</span><span class="leg" style="--c:color-mix(in srgb,var(--sky) 55%,transparent)">What you put in</span><span class="leg dash" style="--c:var(--gold)">FI target</span></div><div class="fig"><svg id="invChart" role="img" aria-label="Investment growth by year"></svg><div class="tip" hidden></div></div><div id="iBot"></div></div>
 </section>
@@ -543,11 +554,11 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
       </div>
       <div style="margin-top:10px"><label for="txN">Note (optional)</label><input id="txN" maxlength="80" placeholder="What was it for?"></div>
       <div class="acts"><button class="pdfb" data-a="addTx" id="txAdd">+ Add</button><button class="ghost" data-a="txCancel" id="txCancel" hidden>Cancel</button></div>
+      <div class="inlog"><h3 id="txListH">This month</h3>
+      <div id="txList"></div></div>
     </div>
-    <h3 id="txListH">This month</h3>
-    <div id="txList"></div>
   </div>
-  <div class="res panel"><div id="bkT"></div><div id="tTop"></div><div id="tFig"><div class="fig"><svg id="trackChart" role="img" aria-label="Money in and out by month"></svg><div class="tip" hidden></div></div><div class="tleg"><span><i style="--c:var(--b)"></i>Received</span><span><i style="--c:var(--coral)"></i>Spent</span><span><i style="--c:var(--ink);height:2px;vertical-align:3px"></i>Budget</span></div></div><div id="tBot"></div></div>
+  <div class="res panel"><div id="bkT"></div><div id="tTop"></div><div id="tBot"></div></div>
 </section>
 </main>
 <footer>
@@ -599,15 +610,15 @@ const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
 function example(){
  const s=thisYM;
  const g=[{id:uid(),name:'Emergency fund',kind:'save',bal:3500,target:6000,cap:0},{id:uid(),name:'Trip to Japan',kind:'save',bal:950,target:2000,cap:0}];
- const slog=[[-3,0,1200],[-3,1,300],[-2,0,1000],[-2,1,300],[-1,0,1300],[-1,1,350]].map(([m,k,amt])=>({id:uid(),ym:addM(s,m),d:addM(s,m)+'-01',goal:g[k].id,amt,ex:1}));
+ const slog=[[-3,0,1200],[-3,1,300],[-2,0,1000],[-2,1,300],[-1,0,1300],[-1,1,350],[0,0,600],[0,1,200]].map(([m,k,amt])=>({id:uid(),ym:addM(s,m),d:addM(s,m)+'-01',goal:g[k].id,amt,ex:1}));
  return {v:1,expPer:true,capPer:true,saved:0,cur:'CAD',income:{amt:0,freq:'month'},incomes:[{id:uid(),name:'Salary',amt:3500}],
   expenses:[['Rent',1200,'need'],['Groceries',400,'need'],['Transit',100,'need'],['Phone',60,'need'],['Eating out',150,'want'],['Subscriptions',30,'want']].map(([name,amt,type])=>({id:uid(),name,amt,type})),
   start:s,payDay:s+'-01',goals:g,slog,isEx:true,
   events:[{id:uid(),type:'in',name:'Tax refund',ym:addM(s,4),amt:800,goal:g[0].id}],
   efMonths:3,
-  inv:{gate:'go',chk:{},monthly:'',start:'',current:2500,ret:6,infl:2,raise:2,spend:'',wr:4,years:30,accts:PRESETS.CA.map(a=>({id:uid(),...a}))}};
+  inv:{gate:'check',chk:{},monthly:'',start:'',current:2500,pre:0,ret:6,infl:2,raise:2,spend:'',wr:4,years:30,accts:PRESETS.CA.map((a,i)=>({id:uid(),...a,pre:[1000,1500,0][i]||0}))}};
 }
-function blank(){const e=example();delete e.isEx;e.incomes=[{id:uid(),name:'Salary',amt:''}];e.expenses=[{id:uid(),name:'Rent',amt:'',type:'need'}];e.goals=[{id:uid(),name:'Emergency fund',kind:'save',bal:'',target:'',cap:0}];e.slog=[];e.events=[];e.payDay='';e.inv.current=0;return e}
+function blank(){const e=example();delete e.isEx;e.incomes=[{id:uid(),name:'Salary',amt:''}];e.expenses=[{id:uid(),name:'Rent',amt:'',type:'need'}];e.goals=[{id:uid(),name:'Emergency fund',kind:'save',bal:'',target:'',cap:0}];e.slog=[];e.events=[];e.payDay='';e.inv.current=0;e.inv.pre=0;e.inv.accts.forEach(a=>a.pre=0);return e}
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
@@ -777,7 +788,7 @@ function pRowsSync(){$('incTot').textContent=fmt(withP(null,()=>perInc()));$('ex
 function pRowsR(){const el=$('pRows');if(!el)return;const o=pbGet(bPer);if(!o){el.innerHTML='';return}const P=per();
  el.innerHTML=`<h4>Income</h4><div id="pincs">${o.inc.map(x=>incRow(x,'p')).join('')||'<p class="mut small">No income for this period.</p>'}</div><div class="inctot"><span>Total income</span><b>${fmt(o.inc.reduce((a,x)=>a+num(x.amt),0))}</b></div><div class="acts"><button data-a="addInc" data-pv="1">+ Add income</button></div><h4>Spending</h4><div id="pexps">${o.exp.map(e=>expRow(e,'p')).join('')||'<p class="mut small">No spending for this period.</p>'}</div><div class="inctot"><span>Total spending</span><b>${fmt(-o.exp.reduce((a,e)=>a+num(e.amt),0))}</b></div><div class="acts"><button data-a="addExp" data-pv="1">+ Add expense</button></div>`;lockRows()}
 function pbarR(){const o=pbGet(bPer),c=curP(),n=pNoun(),lab=bPer===c?'This '+n:bPer<c?'Past '+n:'Coming '+n;
- $('pbar').className='bcard pbar'+(o?' on':'');
+ $('pbar').className='bub pbar'+(o?' on':'');
  const u=withP(null,()=>({i:perInc(),e:totExp()/per()}));
  $('pbarIn').innerHTML=`<div class="tnav"><button class="x" data-a="bPrev" aria-label="Previous ${n}" title="Previous ${n}">‹</button><b>${pLabel(bPer)}<small>${lab}</small></b><button class="x" data-a="bNext" aria-label="Next ${n}" title="Next ${n}">›</button></div>
  <div class="seg" role="group" aria-label="Budget for this ${n}"><button data-a="pUse" aria-pressed="${!o}">Usual</button><button data-a="pCust" aria-pressed="${!!o}">Customize</button></div>
@@ -1302,7 +1313,7 @@ function exNotes(){
  const N={budget:`<b>Meet Maya.</b> She's 28, works in marketing in Montreal and shares a two-bedroom apartment. She takes home ${inc} a month. Her spending adds up to ${tot}: that total becomes her spending limit in Track, and the ${cap} left over goes to her savings goals.`,
   track:`<b>Maya logs what she spends here</b>, from rent to a birthday dinner. Each month is compared with her ${tot} budget, and whatever she doesn't spend can go into her savings goals.`,
   save:`<b>Maya is saving for two things:</b> ${ef?`${esc(ef.name.toLowerCase())==='emergency fund'?'an emergency fund':esc(ef.name)} of ${fmt(num(ef.target))}, about three months of expenses`:'her goals'}${g2?`, and ${fmt(num(g2.target))} for a ${esc(g2.name.replace(/^./,c=>c.toLowerCase()))}`:''}. Each month she logs what she puts into each goal, and the forecast follows what she actually saves.`,
-  invest:`<b>Once her goals are full,</b> the ${cap} a month Maya was saving moves into investing${list?`, split between her ${list}`:''}. She already has ${fmt(num(S.inv.current))} invested. This shows how it could grow.`};
+  invest:`<b>Once her goals are full,</b> the ${cap} a month Maya was saving moves into investing${list?`, split between her ${list}`:''}. She already had ${fmt(S.inv.accts.reduce((t,x)=>t+num(x.pre),0)+num(S.inv.pre))} invested before she started using Cash Comet. This shows how it could grow.`};
  for(const k in N){const el=$('ex-'+k);if(!el)continue;el.hidden=!on;el.innerHTML=on?wrap(N[k]):''}}
 function toggleEx(){const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
  if(S.isEx){let p=null,t=null;try{p=JSON.parse(ls('bsi-plan-stash'));t=JSON.parse(ls('bsi-track-stash'))}catch(e){}
@@ -1328,23 +1339,14 @@ function outT0(){setTimeout(()=>{if(tBound){tBound=false;persistT()}},0);
  const bud=S.expenses.map(e=>({name:e.name||'Expense',b:num(e.amt),a:sumT(list,'out',t=>catId(t)===e.id)}));
  const other=sumT(list,'out',t=>!S.expenses.some(e=>e.id===catId(t)));if(other>0.005)bud.push({name:'Other spending',b:0,a:other});
  const nav=`<div class="tnav"><button class="x" data-a="tPrev" aria-label="Previous ${n}" title="Previous ${n}">‹</button><b>${pLabel(p)}</b><button class="x" data-a="tNext" aria-label="Next ${n}" title="Next ${n}" ${p>=pAdd(c,1)?'disabled':''}>›</button></div>`;
- if(!T.tx.length){$('tTop').innerHTML=nav+`<div class="empty"><b>Your spending vs budget shows here</b><p>Log what you spend <span class="dk">on the left</span><span class="ph">below</span> to see how each ${n} compares with your budget.</p></div>`;$('tFig').hidden=true;$('tBot').innerHTML='';return}
+ if(!T.tx.length){$('tTop').innerHTML=nav+`<div class="empty"><b>Your spending vs budget shows here</b><p>Log what you spend <span class="dk">on the left</span><span class="ph">below</span> to see how each ${n} compares with your budget.</p></div>`;$('tBot').innerHTML='';return}
  $('tTop').innerHTML=nav+`
  ${(()=>{const sv=slogSumP(p),iv=ilogSumP(p),u=budTot-spent,over=u<-0.5,dl=p===c?dayN(dayISO(),pAdd(p,1)):0;
   return `<div class="tsum t4"><div><small>Received</small><b>${fmt(recv)}</b><em>from Budget</em></div><div><small>Saved</small><b>${fmt(sv)}</b><em>from Save${iv?` | + ${fmt(iv)} invested`:''}</em></div><div class="${over?'over':''}"><small>${over?'Over budget':'Left in budget'}</small><b>${fmt(Math.abs(u))}</b>${!over&&u>0.5&&dl>0?`<em>${fmt(u/dl)} a day</em>`:''}</div><div><small>Spent</small><b>${fmt(-spent)}</b><em>from your log</em></div></div>`})()}
  ${coach(p,list,spent,budTot,bud)}
  <h3>Budget vs actual</h3><div class="bva">${bud.map(r=>{const over=r.b>0?r.a>r.b+0.5:r.a>0.005;const w=r.b>0?Math.min(100,r.a/r.b*100):(r.a>0?100:0);return `<div class="bvr"><span>${esc(r.name)}</span><span class="bvb"><i class="${over?'over':''}" style="width:${w}%"></i></span><span class="${over?'neg':''}">${fmt(r.a)} <small class="mut">of ${r.b?fmt(r.b):'–'}</small></span></div>`}).join('')||'<p class="mut small">Add expenses on the Budget tab to compare.</p>'}</div>`;
  const cols=[...Array(tCols)].map((_,i)=>pAdd(p,-i)).map(m=>{const l=txInP(m);return {m,in:withP(m,()=>perInc()),out:sumT(l,'out'),l,bt:withP(m,()=>totExp()/P),sv:slogSumP(m)+ilogSumP(m)}}),data=cols.slice(0,6).reverse();
- $('tFig').hidden=!T.tx.length;
- const tC=$('trackChart');
- chart('trackChart',(Wd,H)=>{const L=Wd<520?46:60,R=10,T0=16,B=26,iw=Wd-L-R,ih=H-T0-B,n=data.length;const mx=Math.max(budTot,...data.map(d=>Math.max(d.in,d.out)),1),tk=ticks(mx,4),top=tk[tk.length-1];
-  const y=v=>T0+ih-v/top*ih,gw=iw/n,bw=Math.min(28,gw*0.32),cx=i=>L+gw*(i+0.5);let svg='';
-  tk.forEach(v=>{svg+=`<line x1="${L}" x2="${Wd-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${Wd<520?tiny(v):short(v)}</text>`});
-  data.forEach((d,i)=>{const sel=d.m===p;svg+=`<rect x="${cx(i)-bw-2}" y="${y(d.in)}" width="${bw}" height="${Math.max(0,T0+ih-y(d.in))}" rx="4" fill="var(--b)" opacity="${sel?1:.55}"/><rect x="${cx(i)+2}" y="${y(d.out)}" width="${bw}" height="${Math.max(0,T0+ih-y(d.out))}" rx="4" fill="var(--coral)" opacity="${sel?1:.55}"/><text x="${cx(i)}" y="${H-6}" text-anchor="middle" style="${sel?'fill:var(--ink);font-weight:700':''}">${Wd<520||S.income.freq!=='month'?pTick(d.m):mLabel(d.m.slice(0,7),true)}</text>`});
-  if(budTot>0)svg+=`<line x1="${L}" x2="${Wd-R}" y1="${y(budTot)}" y2="${y(budTot)}" stroke="var(--ink)" stroke-dasharray="5 5" stroke-width="1.5" opacity=".7"/>`;
-  svg+=`<line class="xh" y1="${T0}" y2="${T0+ih}" stroke="var(--ink)" stroke-opacity=".2" stroke-width="1" style="visibility:hidden"/><g class="dots"></g>`;
-  tC._h={xs:data.map((d,i)=>cx(i)),dots:()=>[],tip:i=>{const d=data[i];return `<b>${pLabel(d.m)}</b>${tipRow('var(--b)','Received',fmt(d.in))}${tipRow('var(--coral)','Spent',fmt(d.out))}${d.bt?tipRow('','Budget',fmt(d.bt)):''}<div class="tt"><span>${d.bt-d.out>=-0.5?'Left in budget':'Over budget'}</span><span>${fmt(Math.abs(d.bt-d.out))}</span></div>`}};
-  return svg});
+ 
  const cats=[...S.expenses.map(e=>({name:e.name||'Expense',f:t=>catId(t)===e.id})),{name:'Other spending',f:t=>!S.expenses.some(e=>e.id===catId(t))}];
  const crow=(name,vals,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${name}</td>${vals.map(v=>`<td>${v}</td>`).join('')}</tr>`;
  $('tBot').innerHTML=T.tx.length?`<h3>${{month:'Month by month',week:'Week by week',year:'Year by year'}[S.income.freq]||'By pay period'}</h3><div class="scroll"><table class="tmm"><thead><tr><th>Category</th>${cols.map(d=>`<th>${pLabel(d.m,true)}${d.m===c?' <small>(now)</small>':''}</th>`).join('')}</tr></thead><tbody>
