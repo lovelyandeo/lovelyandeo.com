@@ -426,6 +426,8 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
 @media(max-width:480px){.site .nm{display:none}.site .lk{gap:10px}.site .lk>a:first-child{display:none}.site .ins{padding:0 12px}.ipop{left:12px;right:12px;max-width:none}}
 </style>
 <script>(function(){try{var t=localStorage.getItem('la-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}})()</script>
+<style>html.solo .site .brand,html.solo .site .lk>a,html.solo footer{display:none!important}html.solo .site .wrap{justify-content:flex-end}</style>
+<script>(function(){/* share link (?r): no links to the rest of the site, remembered on this device */try{var q=new URLSearchParams(location.search);if(q.has('r')){localStorage.setItem('cc-solo','1');history.replaceState(null,'',location.pathname+location.hash)}if(localStorage.getItem('cc-solo')==='1')document.documentElement.classList.add('solo')}catch(e){}})()</script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
