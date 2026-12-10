@@ -346,6 +346,7 @@ button.info[aria-expanded=true]{background:var(--b);color:#fff;border-color:var(
 .pstrip .pbarline{flex:1 0 100%;height:6px;border-radius:99px;background:color-mix(in srgb,var(--b) 12%,transparent);overflow:hidden;margin-top:4px}.pstrip .pbarline i{display:block;height:100%;background:var(--b);border-radius:99px}
 .payd>label{display:inline-block}.payd>button.info+input{display:block;margin-top:6px}.payd{max-width:none;padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid var(--rule)}.payd input{max-width:240px}.pbar.on .payd{border-bottom-color:color-mix(in srgb,var(--gold) 45%,transparent)}
 @media (max-width:600px){.pstrip{flex-direction:column;align-items:flex-start;gap:2px;font-size:14px;padding:10px 14px;margin-top:12px}.pstrip .sep{display:none}.pstrip .pbarline{flex:none;margin-top:6px;width:100%}.pbar .tnav b{font-size:16px}}
+.pmove{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0 8px}.pmove label{font-weight:600;font-size:14px}.pmove input{min-height:36px;width:auto}.pmove p{flex-basis:100%;margin:0}
 .pbar{margin:12px 0 4px;padding:12px 14px;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--b) 4%,transparent)}
 .pbar .tnav{margin-bottom:6px}.pbar .tnav b{font-size:17px;text-align:center}.pbar .tnav b small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
 .pbar p{margin:4px 0 0;font-size:14px;color:var(--mut)}.pbar .acts{margin-top:8px}
@@ -671,7 +672,11 @@ function payDays(){const p=payD();const D=p?p.getDate():1;return {D,D1:((D-1)%15
 function mStart(y,m){const {D}=payDays();const x=new Date(y,m,1);return new Date(x.getFullYear(),x.getMonth(),Math.min(D,dim(x.getFullYear(),x.getMonth())))}
 function sStarts(y,m){const {D1}=payDays();const x=new Date(y,m,1),Y=x.getFullYear(),M=x.getMonth();return [new Date(Y,M,D1),new Date(Y,M,Math.min(D1+15,dim(Y,M)))]}
 function yStart(y){const {D,M}=payDays();return new Date(y,M,Math.min(D,dim(y,M)))}
-function pOf(iso){const f=S.income.freq,d=new Date(iso.slice(0,10)+'T00:00'),y=d.getFullYear(),m=d.getMonth();
+// One payday can be moved (paid early before the holidays, say). Pay periods keep their usual id; pS gives the real start.
+const pS=id=>(S.payMove&&S.payMove[id])||id;
+const pNorm=id=>S.payMove&&S.payMove[id]?id:pOf(id);
+function pOf(iso){const r=pOf0(iso),m=S.payMove;if(!m||!Object.keys(m).length)return r;const d=iso.slice(0,10),n=pAdd(r,1);if(m[n]&&d>=m[n])return n;if(m[r]&&d<m[r])return pAdd(r,-1);return r}
+function pOf0(iso){const f=S.income.freq,d=new Date(iso.slice(0,10)+'T00:00'),y=d.getFullYear(),m=d.getMonth();
  if(f==='year'){const s=yStart(y);return isoD(d<s?yStart(y-1):s)}
  if(f==='semi'){const [a,b]=sStarts(y,m);return isoD(d>=b?b:d>=a?a:sStarts(y,m-1)[1])}
  if(f==='week'||f==='biweek'){const st=f==='week'?7:14,a=pAnchor(),k=Math.floor(Math.round((d-a)/864e5)/st),x=new Date(a);x.setDate(x.getDate()+k*st);return isoD(x)}
@@ -681,11 +686,11 @@ function pAdd(id,n){const f=S.income.freq,d=new Date(id+'T00:00'),y=d.getFullYea
  if(f==='month')return isoD(mStart(y,m+n));
  if(f==='semi'){const half=d>=sStarts(y,m)[1]?1:0,k=(y*12+m)*2+half+n,Y=Math.floor(k/24),r=k-Y*24;return isoD(sStarts(Y,Math.floor(r/2))[r%2])}
  d.setDate(d.getDate()+n*(f==='week'?7:14));return isoD(d)}
-function pEnd(id){const n=new Date(pAdd(id,1)+'T00:00');n.setDate(n.getDate()-1);return n}
-function pLabel(id,sh){const f=S.income.freq,d=new Date(id+'T00:00'),first=id.slice(5)==='01-01';
+function pEnd(id){const n=new Date(pS(pAdd(id,1))+'T00:00');n.setDate(n.getDate()-1);return n}
+function pLabel(id,sh){const id0=id;id=pS(id);const f=S.income.freq,d=new Date(id+'T00:00'),first=id.slice(5)==='01-01';
  if(f==='year'&&first)return String(d.getFullYear());
  if(f==='month'&&id.slice(8)==='01')return mLabel(id.slice(0,7),sh);
- const e=pEnd(id),m1=d.toLocaleDateString('en',{month:'short'}),m2=e.toLocaleDateString('en',{month:'short'}),yr=sh?'':', '+e.getFullYear();
+ const e=pEnd(id0),m1=d.toLocaleDateString('en',{month:'short'}),m2=e.toLocaleDateString('en',{month:'short'}),yr=sh?'':', '+e.getFullYear();
  return (m1===m2?`${m1} ${d.getDate()}–${e.getDate()}`:`${m1} ${d.getDate()}–${m2} ${e.getDate()}`)+yr}
 function pTick(id){const f=S.income.freq,d=new Date(id+'T00:00');return f==='year'&&id.slice(5)==='01-01'?String(d.getFullYear()):f==='month'&&id.slice(8)==='01'?d.toLocaleDateString('en',{month:'short'}):d.toLocaleDateString('en',{month:'short',day:'numeric'})}
 // ---------- a budget can be changed for one pay period; everything else keeps the usual budget
@@ -704,7 +709,7 @@ const dWk=iso=>new Date(iso+'T00:00').toLocaleDateString('en',{weekday:'short',m
 const inDays=n=>n===0?'today':n===1?'tomorrow':`in ${n} days`;
 let bPer=null;
 const curP=()=>pOf(dayISO());
-const pIn=(iso,id)=>iso>=id&&iso<=isoD(pEnd(id));
+const pIn=(iso,id)=>iso>=pS(id)&&iso<=isoD(pEnd(id));
 migrate(S);
 
 let tm;
@@ -813,6 +818,8 @@ function pbarR(){const o=pbGet(bPer),c=curP(),n=pNoun(),lab=bPer===c?'This '+n:b
  const u=withP(null,()=>({i:perInc(),e:totExp()/per()}));
  $('pbarIn').innerHTML=`<div class="tnav"><button class="x" data-a="bPrev" aria-label="Previous ${n}" title="Previous ${n}">‹</button><b>${pLabel(bPer)}<small>${lab}</small></b><button class="x" data-a="bNext" aria-label="Next ${n}" title="Next ${n}">›</button></div>
  <div class="seg" role="group" aria-label="Budget for this ${n}"><button data-a="pUse" aria-pressed="${!o}">Usual</button><button data-a="pCust" aria-pressed="${!!o}">Customize</button></div>
+ ${payD()?(()=>{const lo=new Date(pS(pAdd(bPer,-1))+'T00:00'),hi=new Date(pAdd(bPer,1)+'T00:00');lo.setDate(lo.getDate()+1);hi.setDate(hi.getDate()-1);const mv=S.payMove&&S.payMove[bPer];
+  return `<div class="pmove"><label for="pMove">Payday for this ${n}</label><input type="date" id="pMove" data-k="payMove" value="${pS(bPer)}" min="${isoD(lo)}" max="${isoD(hi)}">${mv?`<button class="linkb" data-a="pMoveReset">Back to ${dWk(bPer)}</button>`:''}<p class="small mut">${mv?`Moved from ${dWk(bPer)}. The ${n} before ends a day earlier.`:'Paid early or late this time, like before the holidays? Change the date here.'} Getting a bonus? Tap Customize and add it to your income for this ${n}.</p></div>`})():''}
  ${o?`<p class="small mut">Changes here only count for ${pLabel(bPer)}. <button class="linkb" data-a="uToggle">${uShow?'Hide':'Edit'} usual budget</button></p>`:`<p class="small mut">Using your usual budget: ${fmt(u.i)} income, ${fmt(-u.e)} spending.</p>`}`}
 let dLast=null;
 function dSlide(){const c=curP(),n=pNoun(),ps=[...Array(6)].map((_,i)=>pAdd(c,i-2)),k=ps.indexOf(bPer),o=pbGet(bPer);
@@ -838,7 +845,7 @@ function slHint(){const el=$('slHint'),sel=$('slM');if(!el||!sel||!/^\d{4}-\d{2}
 function monthOpts(from,n,sel,blankL){let h=blankL?opt('',blankL,sel):'';for(let i=0;i<n;i++){const ym=addM(from,i);h+=opt(ym,mLabel(ym),sel)}return h}
 function inputs(){
  $('freq').value=S.income.freq;
- if(!bPer)bPer=curP();else bPer=pOf(bPer);
+ if(!bPer)bPer=curP();else bPer=pNorm(bPer);
  pbarR();
  {const pd=$('payDay'),f=S.income.freq;pd.value=S.payDay||'';$('payDayL').textContent=f==='semi'?'First payday of the month':f==='month'?'Payday (any month)':'A payday (any one)';}
  $('incs').innerHTML=S.incomes.map(x=>incRow(x,'')).join('')||'<p class="mut small">No income added yet.</p>';
@@ -952,7 +959,7 @@ function budgetView(){
  setB(hlB!=null&&hlB<segs.length?hlB:null);
 }
 function outTime(){
- const t=dayISO(),c=curP(),nx=pAdd(c,1),len=dayN(c,nx),day=dayN(c,t)+1,left=dayN(t,nx),f=S.income.freq,has=!!payD();
+ const t=dayISO(),c=curP(),nx=pS(pAdd(c,1)),len=dayN(pS(c),nx),day=dayN(pS(c),t)+1,left=dayN(t,nx),f=S.income.freq,has=!!payD();
  const ph=$('payHint');if(ph)ph.innerHTML=has?`Next payday <b>${dWk(nx)}</b>, ${inDays(left)}.`+(f==='semi'?(()=>{const {D1}=payDays();return ` Paydays: the ${ord(D1)} and ${D1+15>=28?'the last day':'the '+ord(D1+15)} of each month.`})():'')
   :`Set it so everything follows your pay periods.`;
  const st=$('pstrip');if(!st)return;
@@ -1076,8 +1083,9 @@ function out0(){
 /* ---------- events ---------- */
 function setPath(k,v){const p=k.split('.');let o=S;while(p.length>1)o=o[p.shift()];o[p[0]]=v}
 function onEdit(e){const t=e.target;if(e.type==='change'&&t.tagName!=='SELECT')return;
- if(t.dataset.k==='payDay'){if(e.type==='change')return;const old=S.pb||{};S.payDay=t.value;S.pb={};Object.keys(old).forEach(k=>{const q=pOf(k);if(!S.pb[q])S.pb[q]=old[k]});bPer=null;tPer=null;persist();inputs();out();return}
- if(t.dataset.k==='income.freq'&&t.value!==S.income.freq){S.pb={};bPer=null;tPer=null;const f=(MULT[S.income.freq]||1)/(MULT[t.value]||1);S.expenses.forEach(e=>e.amt=Math.round(num(e.amt)*f));S.incomes.forEach(x=>x.amt=Math.round(num(x.amt)*f));S.goals.forEach(g=>{if(num(g.cap)>0)g.cap=Math.round(num(g.cap)*f)});S.income.freq=t.value;persist();inputs();out();return}
+ if(t.dataset.k==='payMove'){if(e.type==='change')return;const id=bPer,v=t.value;S.payMove=S.payMove||{};if(!v||v===id)delete S.payMove[id];else if(v>pS(pAdd(id,-1))&&v<pAdd(id,1))S.payMove[id]=v;else return;tPer=null;persist();out();return}
+ if(t.dataset.k==='payDay'){if(e.type==='change')return;const old=S.pb||{};S.payDay=t.value;S.payMove={};S.pb={};Object.keys(old).forEach(k=>{const q=pOf(k);if(!S.pb[q])S.pb[q]=old[k]});bPer=null;tPer=null;persist();inputs();out();return}
+ if(t.dataset.k==='income.freq'&&t.value!==S.income.freq){S.pb={};S.payMove={};bPer=null;tPer=null;const f=(MULT[S.income.freq]||1)/(MULT[t.value]||1);S.expenses.forEach(e=>e.amt=Math.round(num(e.amt)*f));S.incomes.forEach(x=>x.amt=Math.round(num(x.amt)*f));S.goals.forEach(g=>{if(num(g.cap)>0)g.cap=Math.round(num(g.cap)*f)});S.income.freq=t.value;persist();inputs();out();return}
  if(t.dataset.k==='inv.monthly'){S.inv.monthly=t.value===''?'':num(t.value)*per();if(t.id!=='im')$('im').value=t.value;persist();out();return}
  if(t.dataset.k){const numeric=t.type==='number'||t.type==='range';setPath(t.dataset.k,numeric?(t.value===''&&t.placeholder?'':num(t.value)):t.value);document.querySelectorAll(`[data-k="${t.dataset.k}"]`).forEach(el=>{if(el!==t&&el.type!=='range')el.value=t.value});if(t.dataset.k==='start')inputs()}
  else if(t.dataset.l){const list=t.dataset.l==='accts'?S.inv.accts:/^(incomes|expenses)$/.test(t.dataset.l)?budList(t.dataset.l,t.dataset.pv):S[t.dataset.l];const it=list.find(x=>x.id===t.dataset.id);if(!it)return;it[t.dataset.f]=t.type==='number'?(t.value===''?'':num(t.value)):t.value;if(t.dataset.l==='goals'&&t.dataset.f==='cap'){const others=S.goals.reduce((a,g)=>g===it?a:a+num(g.cap),0),room=Math.max(0,Math.floor(capacity()/per()-others));if(num(it.cap)>room){it.cap=room;t.value=room||'';t.setCustomValidity('');pdfMsg(`Capped at ${fmt(room)}, what is left over after your other contributions.`)}}if(t.dataset.f==='kind')inputs()}
@@ -1157,6 +1165,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   bPrev:()=>{bPer=pAdd(bPer,-1);inputs();out();return 'skip'},bNext:()=>{bPer=pAdd(bPer,1);inputs();out();return 'skip'},
   hsGo:()=>{hsStop=true;hsShow(+id);return 'skip'},hsPrev:()=>{hsStop=true;hsShow(hsI-1);return 'skip'},hsNext:()=>{hsStop=true;hsShow(hsI+1);return 'skip'},
   bGo:()=>{bPer=b.dataset.id;inputs();out();return 'skip'},
+  pMoveReset:()=>{if(S.payMove)delete S.payMove[bPer];tPer=null;pdfMsg(`Payday for ${pLabel(bPer)} is back to ${dWk(bPer)}.`)},
   pbReset:()=>{if(S.pb)delete S.pb[bPer];pdfMsg(`Back to your usual budget for ${pLabel(bPer)}.`)},
   info:()=>{infoShow(b);return 'skip'},
   reset:()=>toggleEx(),clear:()=>{S=blank();T={tx:[]};persistT()},
@@ -1260,7 +1269,7 @@ let tBound=false;
 function catId(t){const cs=txCats(t.type);if(cs.some(c=>c.id===t.cat))return t.cat;const m=cs.find(c=>c.name===t.cn);if(m&&!/^o(in|out)$/.test(m.id)){t.cat=m.id;tBound=true}return m?m.id:t.cat}
 function catName(t){const id=catId(t),c=txCats(t.type).find(c=>c.id===id);return c?c.name:(t.cn||(t.type==='in'?'Other income':'Other spending'))}
 const txIn=ym=>T.tx.filter(t=>t.d.slice(0,7)===ym);
-const isPay=iso=>!!payD()&&pOf(iso)===iso;
+const isPay=iso=>!!payD()&&pS(pOf(iso))===iso;
 const payChip=iso=>isPay(iso)?'<i class="chip">payday</i>':'';
 const ilogSumP=p=>(S.ilog||[]).filter(e=>pOf(e.d)===p).reduce((a,e)=>a+num(e.amt),0);
 const pWhere=iso=>{const p=pOf(iso),c=curP();return `${isPay(iso)?'Payday. ':''}Counts toward the <b>${pLabel(p)}</b> pay period${p===c?' (this one)':p>c?' (coming)':''}.`};
@@ -1286,10 +1295,10 @@ function hsTick(){clearTimeout(hsT);if(hsStop||hsHold||matchMedia('(prefers-redu
 setTimeout(()=>{if($('hs0'))hsShow(0)},0);
 function heroSum(){const el=$('heroSum');if(!el)return;const c=curP(),P=per(),n=pNoun(),l=txInP(c),has=!!payD();
  const budTot=withP(c,()=>totExp()/P),pay=withP(c,()=>perInc()),recv=sumT(l,'in'),spent=sumT(l,'out'),sv=slogSumP(c),iv=ilogSumP(c);
- const got=Math.max(recv,pay),left=got-spent-sv-iv,bl=budTot-spent,dl=dayN(dayISO(),pAdd(c,1));
+ const got=Math.max(recv,pay),left=got-spent-sv-iv,bl=budTot-spent,dl=dayN(dayISO(),pS(pAdd(c,1)));
  const saved=S.goals.filter(g=>g.kind!=='debt').reduce((a,g)=>a+num(g.bal),0),owed=S.goals.filter(g=>g.kind==='debt').reduce((a,g)=>a+num(g.bal),0),inv=num(S.inv.current);
  if(!(pay>0)&&!l.length){el.innerHTML=`<div class="hsh"><b>Your money at a glance</b></div><p class="hsempty">Add your pay and spending on the Budget tab, and this shows what's left from your pay, your budget and your savings.</p>`;return}
- el.innerHTML=`<div class="hsh"><b>${pLabel(c)}</b><span>${has?`Next payday <b>${dWk(pAdd(c,1))}</b>, ${inDays(dl)}`:`This ${n}`}</span></div>
+ el.innerHTML=`<div class="hsh"><b>${pLabel(c)}</b><span>${has?`Next payday <b>${dWk(pS(pAdd(c,1)))}</b>, ${inDays(dl)}`:`This ${n}`}</span></div>
  <div class="hst">
   <div><small>Left from your pay</small><b class="${left<-0.5?'neg':''}">${fmt(left)}</b><em>${fmt(got)} pay${recv<pay-0.5?' expected':''} − ${fmt(spent)} spent${sv||iv?` − ${fmt(sv+iv)} put away`:''}</em></div>
   <div class="${bl<-0.5?'over':''}"><small>${bl<-0.5?'Over budget':'Budget left'}</small><b>${fmt(Math.abs(bl))}</b><em>${bl>0.5&&dl>0?`${fmt(bl/dl)} a day`:`of ${fmt(budTot)}`}</em></div>
@@ -1317,8 +1326,8 @@ function fillTxCats(){const sel=$('txC');if(!sel)return;const v=sel.value;sel.in
 async function saveFile(name,blob){
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);pdfMsg('Downloaded '+name+'.')}
 function timely(p,c,recv,spent,budTot){
- const exp=perInc(),t=dayISO(),nx=pAdd(p,1),has=!!payD(),own=pbGet(p)?'<div><i class="chip">own budget</i></div>':'';
- if(p>c)return `<div class="tnote">${own}<div>Starts <b>${dWk(p)}</b> | ${fmt(exp)} pay expected${budTot?` | ${fmt(budTot)} budget`:''}</div></div>`;
+ const exp=perInc(),t=dayISO(),nx=pS(pAdd(p,1)),has=!!payD(),own=pbGet(p)?'<div><i class="chip">own budget</i></div>':'';
+ if(p>c)return `<div class="tnote">${own}<div>Starts <b>${dWk(pS(p))}</b> | ${fmt(exp)} pay expected${budTot?` | ${fmt(budTot)} budget`:''}</div></div>`;
  const sv=slogSumP(p),iv=ilogSumP(p),after=Math.max(recv,exp)-spent-sv-iv,room=budTot-spent;
  if(p<c)return sv||iv?`<div class="tnote">${own}<div>Saved ${fmt(sv)} | Invested ${fmt(iv)} | Left <b>${fmt(after)}</b></div></div>`:own?`<div class="tnote">${own}</div>`:'';
  const left=dayN(t,nx),rows=[];
@@ -1363,7 +1372,7 @@ function bkCheck(){
   if(due&&nowT>snz){const days=Math.floor((nowT-last)/D);
    html=`<div class="note warn bkn" style="margin:0 0 14px"><b>${last?`Your last backup was ${days} days ago.`:"You haven't backed up your record yet."}</b> Your record lives only in this browser. Clearing your browsing data, or not opening this page for a while in Safari, can erase it. <span class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="pdfb" data-a="backup" style="min-height:40px">Download backup</button><button class="ghost" data-a="bkLater" style="min-height:40px">Remind me next week</button></span></div>`}}
  ['bkT','bkS'].forEach(id=>{const el=$(id);if(el)el.innerHTML=html})}
-function outT(){const c=curP();if(!tPer)tPer=c;else tPer=pOf(tPer);return withP(tPer,outT0)}
+function outT(){const c=curP();if(!tPer)tPer=c;else tPer=pNorm(tPer);return withP(tPer,outT0)}
 function outT0(){setTimeout(()=>{if(tBound){tBound=false;persistT()}},0);
  const P=per(),c=curP();
  const p=tPer,n=pNoun(),list=txInP(p).sort((a,b)=>b.d.localeCompare(a.d));
@@ -1375,7 +1384,7 @@ function outT0(){setTimeout(()=>{if(tBound){tBound=false;persistT()}},0);
  const nav=`<div class="tnav"><button class="x" data-a="tPrev" aria-label="Previous ${n}" title="Previous ${n}">‹</button><b>${pLabel(p)}</b><button class="x" data-a="tNext" aria-label="Next ${n}" title="Next ${n}" ${p>=pAdd(c,1)?'disabled':''}>›</button></div>`;
  if(!T.tx.length){$('tTop').innerHTML=nav+`<div class="empty"><b>Your spending vs budget shows here</b><p>Log what you spend <span class="dk">on the left</span><span class="ph">below</span> to see how each ${n} compares with your budget.</p></div>`;$('tBot').innerHTML='';return}
  $('tTop').innerHTML=nav+`
- ${(()=>{const sv=slogSumP(p),iv=ilogSumP(p),u=budTot-spent,over=u<-0.5,dl=p===c?dayN(dayISO(),pAdd(p,1)):0;
+ ${(()=>{const sv=slogSumP(p),iv=ilogSumP(p),u=budTot-spent,over=u<-0.5,dl=p===c?dayN(dayISO(),pS(pAdd(p,1))):0;
   return `<div class="tsum t4"><div><small>Received</small><b>${fmt(recv)}</b><em>from Budget</em></div><div><small>Saved</small><b>${fmt(sv)}</b><em>from Save${iv?` | + ${fmt(iv)} invested`:''}</em></div><div class="${over?'over':''}"><small>${over?'Over budget':'Left in budget'}</small><b>${fmt(Math.abs(u))}</b>${!over&&u>0.5&&dl>0?`<em>${fmt(u/dl)} a day</em>`:''}</div><div><small>Spent</small><b>${fmt(-spent)}</b><em>from your log</em></div></div>`})()}
  ${coach(p,list,spent,budTot,bud)}
  <h3>Budget vs actual</h3><div class="bva">${bud.map(r=>{const over=r.b>0?r.a>r.b+0.5:r.a>0.005;const w=r.b>0?Math.min(100,r.a/r.b*100):(r.a>0?100:0);return `<div class="bvr"><span>${esc(r.name)}</span><span class="bvb"><i class="${over?'over':''}" style="width:${w}%"></i></span><span class="${over?'neg':''}">${fmt(r.a)} <small class="mut">of ${r.b?fmt(r.b):'–'}</small></span></div>`}).join('')||'<p class="mut small">Add expenses on the Budget tab to compare.</p>'}</div>`;
