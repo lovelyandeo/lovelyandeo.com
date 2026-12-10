@@ -240,9 +240,9 @@ export default function MissionControl({
         </span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[170px_minmax(0,1fr)_190px] gap-4 lg:gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] gap-4 lg:gap-5">
         {/* Main screen */}
-        <div ref={scrRef} className="order-1 lg:order-2 scroll-mt-3 relative rounded-2xl bg-[#0b0f2e] ring-[6px] ring-[#222a68] overflow-hidden glass mc-screen">
+        <div ref={scrRef} className="order-1 lg:col-span-2 scroll-mt-3 relative rounded-2xl bg-[#0b0f2e] ring-[6px] ring-[#222a68] overflow-hidden glass mc-screen">
           <div
             className="mc-grid absolute inset-0 opacity-[0.25] pointer-events-none"
             style={{
@@ -253,7 +253,7 @@ export default function MissionControl({
             aria-hidden="true"
           />
           {scr ? <HudFrame key={view} /> : <Backdrop />}
-          <div className="relative h-full min-h-[380px] sm:min-h-[400px] flex flex-col">
+          <div className="relative h-full min-h-[380px] sm:min-h-[400px] lg:min-h-[470px] flex flex-col">
           
           {flashes.current > 0 && (
             <span key={`f${flashes.current}`} className="crt-flash absolute inset-0 z-20 bg-[#f6f1ea] pointer-events-none" aria-hidden="true" />
@@ -279,7 +279,7 @@ export default function MissionControl({
               <span className="hidden sm:inline">orbit 03 | leo</span>
             )}
           </div>
-          <div key={view} className={`relative flex-1 crt-on ${scr ? "px-5 sm:px-8 py-4 sm:py-5" : "grid sm:grid-cols-[auto_minmax(0,1fr)] gap-6 items-center px-6 sm:px-8 py-5 sm:py-6"}`}>
+          <div key={view} className={`relative flex-1 crt-on ${scr ? "flex flex-col px-5 sm:px-8 py-4 sm:py-5" : "grid sm:grid-cols-[auto_minmax(0,1fr)] gap-6 items-center px-6 sm:px-8 py-5 sm:py-6"}`}>
             {scr ? scr.node : (<>
             <div className="relative mx-auto w-44 h-44 sm:w-52 sm:h-52">
               <svg viewBox="0 0 220 220" className="absolute -inset-3 w-[calc(100%+1.5rem)] h-[calc(100%+1.5rem)]" aria-hidden="true">
@@ -321,9 +321,9 @@ export default function MissionControl({
         </div>
 
         {/* Left: switches */}
-        <div className="order-2 lg:order-1 rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-4 sm:p-5 flex flex-col">
+        <div className="order-2 rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-4 sm:p-5 flex flex-col">
           <div className="font-mono-x text-[11px] uppercase tracking-[0.14em] text-[#8f97cf] mb-4">explore</div>
-          <div className="flex lg:flex-col justify-around lg:justify-between flex-1 gap-4">
+          <div className="flex justify-around flex-1 gap-4">
             <Toggle label="Now" on={isOn("now")} onFlip={() => flip("now", "#now")} />
             <Toggle label="Research" on={isOn("research")} onFlip={() => flip("research", "#research")} />
             <Toggle label="Outreach" on={isOn("outreach")} onFlip={() => flip("outreach", "#outreach")} />
@@ -332,7 +332,7 @@ export default function MissionControl({
         </div>
 
         {/* Right: dial, launch button, comms */}
-        <div className="order-3 grid grid-cols-3 lg:grid-cols-1 gap-4">
+        <div className="order-3 grid grid-cols-3 gap-4">
           <button
             onClick={() => {
               setDial((d) => d + 90)

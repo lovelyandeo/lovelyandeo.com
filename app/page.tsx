@@ -334,15 +334,15 @@ function Stage({ title, hint, scene, children, flip = false }: { title: string; 
   // Title and readout share one column on desktop, so the readout always sits below the title and never covers it.
   // On phones the column dissolves (display: contents) so the order is title, scene, readout.
   return (
-    <div className="relative flex flex-col sm:block sm:min-h-[312px]">
-      <div className={`contents sm:relative sm:z-[1] sm:flex sm:flex-col sm:w-[42%] sm:min-h-[312px] ${flip ? "sm:ml-auto" : ""}`}>
+    <div className="relative flex flex-col sm:block sm:flex-1 sm:min-h-[312px] lg:min-h-[380px]">
+      <div className={`contents sm:relative sm:z-[1] sm:flex sm:flex-col sm:w-[40%] sm:min-h-[312px] lg:min-h-[380px] ${flip ? "sm:ml-auto" : ""}`}>
         <div className="order-1">
           <h2 className="font-display text-lg sm:text-2xl text-[#f6f1ea] leading-tight">{title}</h2>
           <p className="mc-hint mt-1 font-mono-x text-[10px] sm:text-[11px] uppercase tracking-[0.12em]">▸ {hint}</p>
         </div>
         <div className="order-3 relative z-[1] mt-1 sm:mt-auto sm:pt-3">{children}</div>
       </div>
-      <div className={`order-2 relative mt-1 h-[200px] sm:absolute sm:mt-0 sm:-top-2 sm:bottom-0 sm:w-[60%] sm:h-auto ${flip ? "sm:-left-2" : "sm:-right-2"}`}>{scene}</div>
+      <div className={`order-2 relative mt-1 h-[200px] sm:absolute sm:mt-0 sm:-top-2 sm:bottom-0 sm:w-[62%] sm:h-auto ${flip ? "sm:-left-2" : "sm:-right-2"}`}>{scene}</div>
     </div>
   )
 }
@@ -640,11 +640,12 @@ function OutreachScreen() {
             <Lock r={sel === "hub" ? 22 : 17} />
           </g>
           {/* camera feed */}
-          <g transform="translate(408 18)">
-            <rect width="180" height="122" rx="6" fill="#0b0f2e" stroke={cA} strokeOpacity=".6" />
-            <image href="/seds/seds-4.jpg" x="4" y="4" width="172" height="114" preserveAspectRatio="xMidYMid slice" opacity=".85" />
-            <circle cx="16" cy="16" r="4" fill="#ff5a4e" className="mc-blink" />
-            <T x={26} y={20} s={13} c="#fff" o={0.85}>
+          <g transform="translate(382 14)">
+            <rect width="212" height="142" rx="6" fill="#0b0f2e" stroke={cA} strokeOpacity=".6" />
+            <image href="/seds/seds-4.jpg" x="4" y="4" width="204" height="134" preserveAspectRatio="xMidYMid slice" opacity=".85" />
+            <rect x="4" y="4" width="204" height="22" fill="#0b0f2e" opacity=".55" />
+            <circle cx="15" cy="15" r="4" fill="#ff5a4e" className="mc-blink" />
+            <T x={25} y={19} s={11} c="#fff" o={0.9}>
               CAM 01 | UPSKILL GROUPS
             </T>
           </g>
@@ -737,32 +738,54 @@ function HonoursScreen() {
 // ---------- Shop: products on the launch pad, with a countdown
 const SHOP_D = "M300 330 C 305 230, 360 120, 560 40"
 function ShopScreen() {
-  const [count, setCount] = useState<number | null>(null)
-  const [up, setUp] = useState(false)
-  const anim = useRef<SVGAnimateMotionElement>(null)
+  // pad -> countdown -> flight -> done; the rocket is moved frame by frame along the trajectory path
+  const [phase, setPhase] = useState<"pad" | "count" | "flight" | "done">("pad")
+  const [count, setCount] = useState(3)
+  const [pos, setPos] = useState({ x: 300, y: 330, a: 0 })
+  const path = useRef<SVGPathElement>(null)
+  const raf = useRef(0)
+  useEffect(() => () => cancelAnimationFrame(raf.current), [])
   useEffect(() => {
-    if (count == null) return
-    if (count === 0) {
-      setUp(true)
-      anim.current?.beginElement()
-      return
+    if (phase !== "count") return
+    if (count > 0) {
+      const t = window.setTimeout(() => setCount(count - 1), 700)
+      return () => window.clearTimeout(t)
     }
-    const t = window.setTimeout(() => setCount(count - 1), 700)
-    return () => window.clearTimeout(t)
-  }, [count])
+    // liftoff
+    setPhase("flight")
+    const el = path.current
+    if (!el) return
+    const L = el.getTotalLength()
+    const t0 = performance.now()
+    let lastA = 0
+    const step = (now: number) => {
+      const p = Math.min(1, (now - t0) / 3600)
+      const d = p * p * L // speeds up as it climbs
+      const a = el.getPointAtLength(d)
+      const b = el.getPointAtLength(Math.min(L, d + 2))
+      if (d < L - 1) lastA = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI + 90
+      const ang = lastA
+      setPos({ x: a.x, y: a.y, a: ang })
+      if (p < 1) raf.current = requestAnimationFrame(step)
+      else setPhase("done")
+    }
+    raf.current = requestAnimationFrame(step)
+  }, [phase, count])
   const launch = () => {
-    if (count != null && count > 0) return
-    setUp(false)
-    anim.current?.endElement()
+    if (phase === "count" || phase === "flight") return
+    cancelAnimationFrame(raf.current)
+    setPos({ x: 300, y: 330, a: 0 })
     setCount(3)
+    setPhase("count")
   }
+  const flying = phase === "flight" || phase === "done"
   return (
     <Stage
       title="Launch pad"
       hint="Press launch"
       scene={
         <Scene label="Launch pad">
-          <path id="art-shop" d={SHOP_D} fill="none" stroke={up ? cB : cA} strokeWidth="1.5" strokeDasharray="5 7" opacity={up ? 0.9 : 0.45} style={{ transition: "all 0.3s" }} />
+          <path ref={path} d={SHOP_D} fill="none" stroke={flying ? cB : cA} strokeWidth="1.5" strokeDasharray="5 7" opacity={flying ? 0.9 : 0.45} style={{ transition: "all 0.3s" }} />
           {/* tower */}
           <g stroke={cA} strokeOpacity=".7" fill="none">
             <path d="M240 340 V170 M262 340 V170 M240 170 H262" />
@@ -777,15 +800,13 @@ function ShopScreen() {
           {/* pad and ground */}
           <path d="M150 342 H460" stroke={cA} strokeOpacity=".6" />
           <path d="M270 342 L282 330 H318 L330 342" fill="none" stroke={cC} strokeWidth="2" />
-          {/* rocket */}
-          <g transform={up ? undefined : "translate(300 330)"}>
+          {phase === "flight" && pos.y > 300 && <ellipse cx="300" cy="336" rx="34" ry="8" fill={cB} opacity=".35" className="mc-blink" />}
+          {/* rocket: drawn pointing up, rotated to follow the path */}
+          <g transform={`translate(${pos.x} ${pos.y}) rotate(${pos.a})`}>
             <path d="M0 -34 C 7 -24 8 -10 8 0 L-8 0 C -8 -10 -7 -24 0 -34 Z" fill={cD} opacity=".9" />
             <path d="M-8 -6 L-14 4 L-8 2 Z M8 -6 L14 4 L8 2 Z" fill={cC} />
             <circle cy="-18" r="3" fill={cB} />
-            {(up || (count != null && count > 0)) && <path d="M-5 2 L0 18 L5 2 Z" fill={cB} className="mc-blink glow" />}
-            <animateMotion ref={anim} begin="indefinite" dur="3.4s" fill="freeze" rotate="auto">
-              <mpath href="#art-shop" />
-            </animateMotion>
+            {(phase === "count" || phase === "flight") && <path d="M-5 2 L0 20 L5 2 Z" fill={cB} className="mc-blink glow" />}
           </g>
           {/* countdown readout */}
           <g transform="translate(390 170)">
@@ -794,7 +815,7 @@ function ShopScreen() {
               COUNTDOWN
             </T>
             <T x={12} y={60} s={30} c={cB} o={1}>
-              {up ? "LIFTOFF" : `T-00:0${count ?? 3}`}
+              {flying ? "LIFTOFF" : `T-00:0${count}`}
             </T>
           </g>
           {[0, 1, 2, 3].map((i) => (
@@ -805,12 +826,12 @@ function ShopScreen() {
         </Scene>
       }
     >
-      <Hud tag={up ? "payload | digital downloads" : "status | on the pad"} k={up ? "up" : "pad"}>
+      <Hud tag={flying ? "payload | digital downloads" : "status | on the pad"} k={flying ? "up" : "pad"}>
         <div className={hT}>Digital downloads</div>
         <p className={hP}>Templates, planners and guides I've made. The first products are on the launch pad.</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
-          <button onClick={launch} className={hudBtn}>
-            {up ? "Launch again" : count != null && count > 0 ? `T-${count}` : "Launch"}
+          <button onClick={launch} disabled={phase === "count" || phase === "flight"} className={`${hudBtn} disabled:opacity-60`}>
+            {phase === "done" ? "Launch again" : phase === "count" ? `T-${count}` : phase === "flight" ? "In flight" : "Launch"}
           </button>
           <a href="/shop" className={hudGo}>
             Visit the shop <ArrowUpRight className="w-3.5 h-3.5" />
@@ -972,17 +993,16 @@ export default function Portfolio() {
   const [scrolled, setScrolled] = useState(false)
   const [whole, setWhole] = useState(false)
   const [view, setView] = useState("home")
-  const wholeRef = useRef(whole)
-  wholeRef.current = whole
 
-  // Menu links (#now, #contact...) flash that section on the desk while the whole system is hidden
+  // Menu links (#now, #research...) open the whole system and scroll to that section
   useEffect(() => {
+    const ids = ["now", "research", "outreach", "recognition", "contact"]
     const apply = () => {
       const id = window.location.hash.slice(1)
-      if (!id || wholeRef.current || !deskScreens[id]) return
-      setView(id)
+      if (!ids.includes(id)) return
+      setWhole(true)
       history.replaceState(null, "", window.location.pathname)
-      document.getElementById("desk")?.scrollIntoView({ behavior: "smooth", block: "start" })
+      window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80)
     }
     apply()
     window.addEventListener("hashchange", apply)
@@ -1228,7 +1248,7 @@ export default function Portfolio() {
       <footer className="mt-16 bg-[#0d1238] text-[#9aa1cf] py-8 px-5 sm:px-8">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 text-sm">
           <p>© {year} Lovely Andeo</p>
-          <p className="font-mono-x text-xs">Bridging cultures, building communities, reaching for the stars.</p>
+          <p className="font-display italic text-sm">Towards cosmic pursuits</p>
         </div>
       </footer>
 
