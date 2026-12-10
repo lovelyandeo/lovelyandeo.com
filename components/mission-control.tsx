@@ -240,9 +240,9 @@ export default function MissionControl({
         </span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] gap-4 lg:gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-[140px_minmax(0,1fr)_150px] gap-4">
         {/* Main screen */}
-        <div ref={scrRef} className="order-1 lg:col-span-2 scroll-mt-3 relative rounded-2xl bg-[#0b0f2e] ring-[6px] ring-[#222a68] overflow-hidden glass mc-screen">
+        <div ref={scrRef} className="order-1 lg:order-2 scroll-mt-3 relative rounded-2xl bg-[#0b0f2e] ring-[6px] ring-[#222a68] overflow-hidden glass mc-screen">
           <div
             className="mc-grid absolute inset-0 opacity-[0.25] pointer-events-none"
             style={{
@@ -321,9 +321,9 @@ export default function MissionControl({
         </div>
 
         {/* Left: switches */}
-        <div className="order-2 rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-4 sm:p-5 flex flex-col">
+        <div className="order-2 lg:order-1 rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-4 sm:p-5 flex flex-col">
           <div className="font-mono-x text-[11px] uppercase tracking-[0.14em] text-[#8f97cf] mb-4">explore</div>
-          <div className="flex justify-around flex-1 gap-4">
+          <div className="flex lg:flex-col justify-around lg:justify-between flex-1 gap-4">
             <Toggle label="Now" on={isOn("now")} onFlip={() => flip("now", "#now")} />
             <Toggle label="Research" on={isOn("research")} onFlip={() => flip("research", "#research")} />
             <Toggle label="Outreach" on={isOn("outreach")} onFlip={() => flip("outreach", "#outreach")} />
@@ -332,14 +332,14 @@ export default function MissionControl({
         </div>
 
         {/* Right: dial, launch button, comms */}
-        <div className="order-3 grid grid-cols-3 gap-4">
+        <div className="order-3 grid grid-cols-3 lg:grid-cols-1 gap-4">
           <button
             onClick={() => {
               setDial((d) => d + 90)
               if (!whole && screens.shop) show("shop")
               else go("/shop")
             }}
-            className="group rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-3 sm:p-4 flex flex-col items-center gap-2"
+            className="group rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-3 sm:p-4 flex flex-col items-center justify-center gap-2"
             aria-label="Show the shop"
           >
             <span className="relative w-12 h-12 sm:w-16 sm:h-16 [--tick:-19px] sm:[--tick:-26px] rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] flex items-center justify-center">
@@ -362,7 +362,7 @@ export default function MissionControl({
 
           <button
             onClick={() => press("tools", "/tools")}
-            className="rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-3 sm:p-4 flex flex-col items-center gap-2"
+            className="rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-3 sm:p-4 flex flex-col items-center justify-center gap-2"
             aria-label="Show free tools"
           >
             <span className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] flex items-center justify-center">
@@ -379,7 +379,7 @@ export default function MissionControl({
 
           <button
             onClick={() => press("contact", "#contact")}
-            className="rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-3 sm:p-4 flex flex-col items-center gap-2"
+            className="rounded-2xl bg-[#1b2260] ring-1 ring-[#2a3170] metal-sub p-3 sm:p-4 flex flex-col items-center justify-center gap-2"
             aria-label="Show contact"
           >
             <span className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-[#0b0f2e] ring-1 ring-[#3a4290] flex items-center justify-center">

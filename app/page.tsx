@@ -405,6 +405,15 @@ function T({ x, y, children, a = "start", c = cD, o = 0.75, s = 15 }: { x: numbe
   )
 }
 
+// Scattered starfield: seeded random points, same on server and browser
+function starfield(n: number, seed: number) {
+  let v = seed
+  const r = () => ((v = (v * 16807) % 2147483647) / 2147483647)
+  return Array.from({ length: n }, (_, i) => ({ x: r() * 600, y: r() * 400, big: r() > 0.8, blink: i % 6 === 0 }))
+}
+const STARS_A = starfield(26, 11)
+const STARS_B = starfield(34, 29)
+
 // ---------- Now: mission log along a trajectory
 const NOW_P = [
   [70, 360],
@@ -419,6 +428,14 @@ function bez(t: number) {
   return [f(0), f(1)]
 }
 const NOW_T = [0.12, 0.45, 0.72, 0.95]
+// label spot for each milestone: pushed off the line on its upper-left (open) side
+const NOW_LBL = NOW_T.map((t) => {
+  const [x, y] = bez(t)
+  const [x2, y2] = bez(t + 0.001)
+  const dx = x2 - x, dy = y2 - y, L = Math.hypot(dx, dy)
+  const nx = dy / L, ny = -dx / L
+  return { x: x + nx * 30, y: y + ny * 30 + 5, a: (nx < -0.45 ? "end" : "middle") as "end" | "middle" }
+})
 const NOW_LEN = (() => {
   const pts = Array.from({ length: 101 }, (_, i) => bez(i / 100))
   const cum = [0]
@@ -473,7 +490,7 @@ function NowScreen() {
                 <circle cx={x} cy={y} r="22" fill="transparent" className="hitring" stroke="transparent" />
                 <circle cx={x} cy={y} r={on ? 7 : 5.5} fill={i <= sel ? cB : cC} opacity={on ? 1 : 0.75} />
                 <circle cx={x} cy={y} r="12" fill="none" stroke={i <= sel ? cB : cA} strokeOpacity=".5" />
-                <T x={x + (i === 3 ? -18 : 16)} y={y + (i === 3 ? 4 : -12)} a={i === 3 ? "end" : "start"} c={on ? cB : cD} o={on ? 1 : 0.6}>
+                <T x={NOW_LBL[i].x} y={NOW_LBL[i].y} a={NOW_LBL[i].a} c={on ? cB : cD} o={on ? 1 : 0.6}>
                   {milestones[i].date.toUpperCase()}
                 </T>
               </Pick>
@@ -688,8 +705,8 @@ function HonoursScreen() {
       hint="Select an orbit"
       scene={
         <Scene label="Honours orbits">
-          {Array.from({ length: 26 }).map((_, i) => (
-            <circle key={i} cx={(i * 137) % 600} cy={(i * 89) % 400} r={i % 4 === 0 ? 1.6 : 1} fill={cD} opacity=".35" className={i % 5 === 0 ? "mc-blink" : ""} />
+          {STARS_A.map((st, i) => (
+            <circle key={i} cx={st.x} cy={st.y} r={st.big ? 1.6 : 1} fill={cD} opacity=".35" className={st.blink ? "mc-blink" : ""} />
           ))}
           <g transform="translate(320 205) rotate(-16)">
             {ORB.map(([rx, ry], i) => {
@@ -843,21 +860,38 @@ function ShopScreen() {
 }
 
 // ---------- Tools: a comet tracker; Cash Comet is object CC-01
+const COMET_ORB = { cx: 360, cy: 205, rx: 205, ry: 115, rot: (-14 * Math.PI) / 180 }
+const SUN = [305, 220]
 function ToolsScreen() {
   const [track, setTrack] = useState(true)
+  const [th, setTh] = useState(0.6)
+  useEffect(() => {
+    let raf = 0
+    const t0 = performance.now()
+    const step = (now: number) => {
+      setTh(0.6 + ((now - t0) / 26000) * Math.PI * 2)
+      raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+  const ex = COMET_ORB.rx * Math.cos(th), ey = COMET_ORB.ry * Math.sin(th)
+  const cx = COMET_ORB.cx + ex * Math.cos(COMET_ORB.rot) - ey * Math.sin(COMET_ORB.rot)
+  const cy = COMET_ORB.cy + ex * Math.sin(COMET_ORB.rot) + ey * Math.cos(COMET_ORB.rot)
+  const tail = (Math.atan2(cy - SUN[1], cx - SUN[0]) * 180) / Math.PI
   return (
     <Stage
       title="Object tracker"
       hint="Select the comet to track it"
       scene={
         <Scene label="Comet tracker">
-          {Array.from({ length: 34 }).map((_, i) => (
-            <circle key={i} cx={(i * 151) % 600} cy={(i * 97) % 400} r={i % 5 === 0 ? 1.6 : 1} fill={cD} opacity=".35" className={i % 6 === 0 ? "mc-blink" : ""} />
+          {STARS_B.map((st, i) => (
+            <circle key={i} cx={st.x} cy={st.y} r={st.big ? 1.6 : 1} fill={cD} opacity=".35" className={st.blink ? "mc-blink" : ""} />
           ))}
-          <ellipse cx="310" cy="210" rx="240" ry="120" fill="none" stroke={cA} strokeOpacity=".45" strokeDasharray="3 7" transform="rotate(-14 310 210)" />
-          <circle cx="250" cy="226" r="14" fill={cB} opacity=".25" />
-          <circle cx="250" cy="226" r="6" fill={cB} />
-          <T x={250} y={256} a="middle" s={13} o={0.5}>
+          <ellipse cx="360" cy="205" rx="205" ry="115" fill="none" stroke={cA} strokeOpacity=".45" strokeDasharray="3 7" transform="rotate(-14 360 205)" />
+          <circle cx={SUN[0]} cy={SUN[1]} r="14" fill={cB} opacity=".25" />
+          <circle cx={SUN[0]} cy={SUN[1]} r="6" fill={cB} />
+          <T x={305} y={250} a="middle" s={13} o={0.5}>
             SUN
           </T>
           {/* grid of the tracking window */}
@@ -868,17 +902,18 @@ function ToolsScreen() {
             <line key={i} x1="0" y1={i * 133} x2="600" y2={i * 133} stroke={cA} strokeOpacity=".12" />
           ))}
           <Pick on={track} label="Cash Comet" onPick={() => setTrack((t) => !t)}>
-            <g>
-              <path d="M0 0 L-90 26" stroke={cB} strokeWidth="8" strokeLinecap="round" opacity=".25" />
-              <path d="M0 0 L-60 16" stroke={cB} strokeWidth="5" strokeLinecap="round" opacity=".45" />
+            <g transform={`translate(${cx} ${cy})`}>
+              <g transform={`rotate(${tail})`}>
+                <path d="M0 0 L70 0" stroke={cB} strokeWidth="8" strokeLinecap="round" opacity=".2" />
+                <path d="M0 0 L44 0" stroke={cB} strokeWidth="5" strokeLinecap="round" opacity=".4" />
+              </g>
               <circle r="28" fill="transparent" className="hitring" stroke="transparent" />
               <circle r="8" fill={cB} className="glow" />
               {track && <Lock r={20} />}
               {track && <circle r="26" fill="none" stroke={cB} className="mc-ping" />}
-              <T x={18} y={-16} c={track ? cB : cD} o={track ? 1 : 0.7}>
+              <T x={22} y={-22} c={track ? cB : cD} o={track ? 1 : 0.7}>
                 CC-01
               </T>
-              <animateMotion dur="26s" repeatCount="indefinite" path="M550 210 A240 120 0 1 1 70 210 A240 120 0 1 1 550 210" rotate="auto-reverse" />
             </g>
           </Pick>
           <T x={12} y={392} s={13} o={0.5}>
@@ -1041,7 +1076,7 @@ export default function Portfolio() {
       {/* Hero: mission control */}
       <section id="desk" className="relative pt-6 sm:pt-10 px-3 sm:px-8 scroll-mt-4">
         <Sparkles />
-        <div className="max-w-6xl mx-auto relative">
+        <div className="max-w-[1240px] mx-auto relative">
           <MissionControl view={view} onView={setView} screens={deskScreens} whole={whole} />
           <div className="mt-5 flex flex-col items-center gap-3">
             <p className="text-center font-mono-x text-xs sm:text-sm text-[#4a5080]">
