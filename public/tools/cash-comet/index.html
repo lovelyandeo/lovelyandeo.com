@@ -260,6 +260,9 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .helpp{position:fixed;right:18px;bottom:76px;z-index:41;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 110px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:16px;padding:16px 18px;box-shadow:0 14px 40px rgba(20,26,77,.22);font-size:15px;line-height:1.5}
 .helpp[hidden]{display:none}.helpp .hph{display:flex;justify-content:space-between;align-items:center;font-size:17px}
 .helpp h4{margin:14px 0 4px;font-size:15px}.helpp .hnote{color:var(--mut);font-size:14px}
+.lovefab{position:fixed;left:18px;bottom:18px;z-index:40;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;border:0;background:var(--coral);color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(20,26,77,.25);cursor:pointer}.lovefab svg{width:24px;height:24px;fill:currentColor}.lovefab:hover{filter:brightness(1.06)}
+.helpp.lovep{right:auto;left:18px}.lovep textarea{margin-top:4px}.lovepay{display:block;text-align:center;padding:12px 16px;border-radius:999px;background:var(--coral);color:#fff;font-weight:700;text-decoration:none}
+@media(max-width:600px){.lovefab{left:12px;bottom:12px;width:44px;height:44px}.helpp.lovep{left:12px}}
 .hnote.warnb{background:color-mix(in srgb,var(--gold) 14%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:10px;padding:10px 12px}
 .hsteps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
 .hsteps li{padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:color-mix(in srgb,var(--b) 4%,transparent)}
@@ -291,6 +294,10 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 button.okd,button.okd:hover{background:#2f7d55!important;border-color:#2f7d55!important;color:#fff!important}
 input.saved,select.saved{border-color:#2f7d55!important;box-shadow:0 0 0 3px rgba(47,125,85,.22)!important;transition:box-shadow .3s}
 .row.locked input,.row.locked select{border-color:transparent!important;background:transparent!important;box-shadow:none!important;padding-left:2px;cursor:default;color:var(--ink);opacity:1;-webkit-text-fill-color:var(--ink)}
+#cPlan .row input,#cPlan .row select,#cPlan .row.locked input,#cPlan .row.locked select{background:var(--field)!important;border:1px solid color-mix(in srgb,var(--b) 22%,var(--rule))!important;border-radius:10px;padding-left:10px}
+#cPlan .row.locked input,#cPlan .row.locked select{cursor:default}
+#exps .row input,#exps .row select,#pexps .row input,#pexps .row select{font-size:14px}#exps label,#pexps label{font-size:12px}
+@media(max-width:600px){#exps .row input,#exps .row select,#pexps .row input,#pexps .row select{font-size:13px;min-height:36px;padding-top:4px;padding-bottom:4px}#exps button.x,#pexps button.x{height:36px}}
 .row.locked select{appearance:none;-webkit-appearance:none;background-image:none!important}
 .row.locked input[type=number]{-moz-appearance:textfield}.row.locked input::-webkit-inner-spin-button{display:none}
 .row.open{background:color-mix(in srgb,var(--b) 5%,transparent);border-radius:12px;box-shadow:0 0 0 8px color-mix(in srgb,var(--b) 5%,transparent)}
@@ -568,6 +575,17 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
 </footer>
 <div class="rmenu" id="rowMenu" role="menu" hidden></div>
 <div class="toast pdfMsg" role="status"></div>
+<button class="lovefab" data-a="loveOpen" aria-haspopup="dialog" aria-label="Show some love" title="Show some love"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4l1 1.5 1-1.5c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg></button>
+<div class="helpp lovep" id="loveP" role="dialog" aria-label="Show some love" hidden>
+  <div class="hph"><b>Show some love</b><button class="x" data-a="loveClose" aria-label="Close">×</button></div>
+  <p class="hnote">Cash Comet is free, with no ads and no sign-up. If it helps you, here's how to help it grow.</p>
+  <h4>Send a suggestion</h4>
+  <label for="loveMsg" class="small mut">What should Cash Comet do better?</label>
+  <textarea id="loveMsg" maxlength="1500" placeholder="I'd love it if…" style="min-height:96px;font:15px Inter,system-ui,sans-serif"></textarea>
+  <div class="acts"><button class="pdfb" data-a="loveSend">Send by email</button></div>
+  <p class="small mut" style="margin:6px 0 0">Opens your email app with your message ready to send. Nothing is sent until you press send there.</p>
+  <div id="loveMoney" hidden><h4>Send money</h4><p class="small mut" style="margin:0 0 8px">Chip in any amount with Apple Pay, Google Pay or a card. Payments open on a secure checkout page.</p><a class="lovepay" id="lovePay" href="#" target="_blank" rel="noopener noreferrer">Send a tip ♥</a></div>
+</div>
 <button class="helpfab" data-a="helpOpen" aria-haspopup="dialog">Make it your own</button>
 <div class="helpp" id="helpP" role="dialog" aria-label="Make it your own" hidden>
   <div class="hph"><b>Make it your own</b><button class="x" data-a="helpClose" aria-label="Close">×</button></div>
@@ -901,6 +919,8 @@ function reqCheck(){
  return m.budget.length+m.save.length;
 }
 function invSync(){const I=S.inv;if(I.pre==null)I.pre=Math.max(0,Math.round((num(I.current)-(S.ilog||[]).reduce((a,e)=>a+num(e.amt),0))*100)/100);const pre=I.accts.reduce((a,x)=>a+num(x.pre),0)+num(I.pre);I.current=Math.max(0,Math.round((pre+(S.ilog||[]).reduce((a,e)=>a+num(e.amt),0))*100)/100);const t=$('preTot');if(t)t.textContent=fmt(pre);const ic=$('icur');if(ic)ic.value=I.current}
+// heart button: suggestions go to the public contact email; set LOVE_PAY to a payment link (e.g. a Stripe Payment Link) to show Send money
+const LOVE_MAIL='lovelyandeo4@gmail.com',LOVE_PAY='';
 const NOEV=[];let uShow=false,invReady=false,invSt='check';
 const OWNER_H='513e4d6a453ff4adbb7d5dfd3fcf01e532926217f70e755c321b47be465d8a68';let OWNER=false;try{OWNER=localStorage.getItem('cc-owner')===OWNER_H}catch(e){}
 (function(){const u=new URL(location.href),k=u.searchParams.get('owner');if(k==null)return;u.searchParams.delete('owner');history.replaceState(null,'',u.pathname+u.search+u.hash);
@@ -1077,7 +1097,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   rmClose:()=>'skip',
   txMore:()=>{txAll=txAll>=txInP(tPer).length?5:txAll+10;out();return 'skip'},slMore:()=>{slAll=slAll>=(S.slog||[]).length?5:slAll+10;renderSlog();return 'skip'},
   tOlder:()=>{tCols+=6;outT();return 'skip'},tFewer:()=>{tCols=6;outT();return 'skip'},sOlder:()=>{sCols+=6;out();return 'skip'},sFewer:()=>{sCols=6;out();return 'skip'},
-  helpOpen:()=>{const h=$('helpP');h.hidden=!h.hidden;if(!h.hidden)h.querySelector('.x').focus();return 'skip'},helpClose:()=>{$('helpP').hidden=true;return 'skip'},
+  loveOpen:()=>{const h=$('loveP');h.hidden=!h.hidden;$('helpP').hidden=true;if(!h.hidden)$('loveMsg').focus();return 'skip'},loveClose:()=>{$('loveP').hidden=true;return 'skip'},
+  loveSend:()=>{const m=$('loveMsg').value.trim();if(!m){$('loveMsg').focus();pdfMsg('Write your suggestion first.');return 'skip'}location.href='mailto:'+LOVE_MAIL+'?subject='+encodeURIComponent('Cash Comet suggestion')+'&body='+encodeURIComponent(m);return 'skip'},
+  helpOpen:()=>{$('loveP').hidden=true;const h=$('helpP');h.hidden=!h.hidden;if(!h.hidden)h.querySelector('.x').focus();return 'skip'},helpClose:()=>{$('helpP').hidden=true;return 'skip'},
   slUse:()=>{$('slA').value=id;$('slT').value='in';$('slA').focus();return 'skip'},
   bkLater:()=>{try{localStorage.setItem('bsi-backup-snooze',String(Date.now()+7*864e5))}catch(e){}},
   addSlog:()=>{const a=num($('slA').value),g=S.goals.find(x=>x.id===$('slG').value);if(!(a>0)||!g){pdfMsg('Enter an amount first.');$('slA').focus();return}const v=$('slT').value==='out'?-a:a,ed=editSl;if(ed)undoSlog(ed);
@@ -1370,8 +1392,9 @@ addEventListener('hashchange',route);
  nf.addEventListener('click',e=>{if(!e.target.closest('a'))return;setTimeout(()=>{const m=document.querySelector('main');scrollTo({top:m.getBoundingClientRect().top+scrollY-nf.offsetHeight+1})},0)})}}
 document.addEventListener('click',()=>{if(rmJust){rmJust=false;return}rmHide()});
 addEventListener('scroll',()=>{if(rm)rmHide()},{passive:true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){rmHide();const h=$('helpP');if(h&&!h.hidden)h.hidden=true}});
-document.addEventListener('click',e=>{const h=$('helpP');if(h&&!h.hidden&&!e.target.closest('#helpP,.helpfab'))h.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){rmHide();['helpP','loveP'].forEach(i=>{const h=$(i);if(h&&!h.hidden)h.hidden=true})}});
+if(LOVE_PAY){$('loveMoney').hidden=false;$('lovePay').href=LOVE_PAY}
+document.addEventListener('click',e=>{const h=$('helpP');if(h&&!h.hidden&&!e.target.closest('#helpP,.helpfab'))h.hidden=true;const l=$('loveP');if(l&&!l.hidden&&!e.target.closest('#loveP,.lovefab'))l.hidden=true});
 document.addEventListener('change',e=>{if(e.target.id==='txT')fillTxCats();if(e.target.id==='slM')slHint();if(e.target.id==='ilD')ilHint()});
 document.addEventListener('input',e=>{if(e.target.id==='slM')slHint();if(e.target.id==='ilD')ilHint()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='txA'||e.target.id==='txN')){e.preventDefault();document.querySelector('[data-a=addTx]').click()}});
