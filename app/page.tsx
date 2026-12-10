@@ -315,9 +315,8 @@ function SedsSlides() {
 }
 
 // ---- Desk screens: compact versions of each section, flashed onto the main screen
-const sH = "font-mono-x text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-[#e8957e] mb-1.5"
 const sT = "font-display text-xl sm:text-3xl text-[#f6f1ea] leading-tight mb-2"
-const sP = "text-[13px] sm:text-sm text-[#c9cdea] leading-relaxed"
+const sP = "text-[13px] sm:text-sm text-[#f6f1ea]/70 leading-relaxed"
 const sBtn =
   "inline-flex items-center gap-1.5 text-xs sm:text-sm px-3 py-1.5 rounded-full ring-1 ring-[#3a4290] text-[#c9cdea] hover:ring-[#f2b64a] hover:text-[#f6f1ea] transition-colors"
 const sGo =
@@ -328,7 +327,6 @@ function NowScreen() {
   const m = milestones[sel]
   return (
     <div>
-      <div className={sH}>now | transmitting</div>
       <h2 className={sT}>Making sense of the space economy</h2>
       <p className={`${sP} max-w-2xl`}>
         I'm a Space Market Intelligence Analyst at Resonance, working on Space Insider. I analyze the whole space industry, from
@@ -340,19 +338,28 @@ function NowScreen() {
             <button
               onClick={() => setSel(i)}
               aria-pressed={i === sel}
-              className={`w-full h-full text-left rounded-lg px-2 py-1.5 ring-1 transition-colors ${
-                i === sel ? "ring-[#f2b64a] bg-[#1b2260]" : "ring-[#2a3170] hover:ring-[#8f97cf]"
+              className={`w-full h-full text-left rounded-lg px-2 py-1.5 ring-1 transition-all duration-300 ${
+                i === sel
+                  ? "ring-[#c78b22] bg-[#25202c] opacity-100"
+                  : "ring-[#2a3170] opacity-55 hover:opacity-90 hover:ring-[#8f97cf]"
               }`}
             >
               <span className={`block font-mono-x text-[10px] sm:text-xs ${i === sel ? "text-[#f2b64a]" : "text-[#e8957e]"}`}>{x.date}</span>
-              <span className="hidden sm:block text-xs text-[#c9cdea] leading-snug mt-0.5">{x.short}</span>
+              <span className="hidden sm:block text-[11px] text-[#c9cdea] leading-snug mt-0.5">{x.short}</span>
             </button>
           </li>
         ))}
       </ol>
-      <div key={sel} className="mt-3 animate-[fadeUp_0.3s_ease-out]">
-        <div className="text-sm sm:text-base text-[#f6f1ea] font-medium leading-snug">{m.title}</div>
-        <p className={`${sP} mt-1 max-w-2xl`}>{m.text}</p>
+      <div className="relative mt-2.5">
+        <span
+          className="absolute -top-[7px] w-3 h-3 rotate-45 bg-[#25202c] border-l border-t border-[#c78b22]/60 transition-[left] duration-300"
+          style={{ left: `calc(${(sel + 0.5) * 25}% - 6px)` }}
+          aria-hidden="true"
+        />
+        <div key={sel} className="rounded-xl bg-[#25202c] ring-1 ring-[#c78b22]/60 px-3.5 py-2.5 animate-[fadeUp_0.3s_ease-out]">
+          <div className="text-[13px] sm:text-sm text-[#f2b64a] font-medium leading-snug">{m.title}</div>
+          <p className="text-xs sm:text-[13px] text-[#f6f1ea]/75 leading-relaxed mt-0.5 max-w-2xl">{m.text}</p>
+        </div>
       </div>
     </div>
   )
@@ -362,7 +369,6 @@ function ResearchScreen() {
   const [open, setOpen] = useState(0)
   return (
     <div>
-      <div className={sH}>research | 3 projects</div>
       <h2 className={sT}>Research</h2>
       <ul className="space-y-1.5">
         {research.map((p, k) => (
@@ -371,17 +377,17 @@ function ResearchScreen() {
               onClick={() => setOpen(k)}
               aria-expanded={k === open}
               className={`w-full text-left rounded-lg px-3 py-2 ring-1 transition-colors ${
-                k === open ? "ring-[#f2b64a] bg-[#1b2260]" : "ring-[#2a3170] hover:ring-[#8f97cf]"
+                k === open ? "ring-[#c78b22] bg-[#25202c] opacity-100" : "ring-[#2a3170] opacity-55 hover:opacity-90 hover:ring-[#8f97cf]"
               }`}
             >
-              <span className="block font-mono-x text-[10px] sm:text-[11px] text-[#9aa6ff]">
+              <span className={`block font-mono-x text-[10px] sm:text-[11px] ${k === open ? "text-[#f2b64a]" : "text-[#9aa6ff]"}`}>
                 {p.label} | {p.when}
               </span>
               <span className="block text-sm sm:text-base text-[#f6f1ea] leading-snug">{p.title}</span>
               {k === open && (
                 <span className="block animate-[fadeUp_0.3s_ease-out]">
                   <span className={`block ${sP} mt-1`}>{p.text}</span>
-                  <span className="block text-xs text-[#e8957e] mt-1">{p.where}</span>
+                  <span className="block text-xs text-[#e8957e]/80 mt-1">{p.where}</span>
                 </span>
               )}
             </button>
@@ -396,8 +402,8 @@ function OutreachScreen() {
   return (
     <div className="grid sm:grid-cols-[minmax(0,1fr)_200px] gap-4 items-start">
       <div>
-        <div className={sH}>outreach | founder, chairperson 2021 – 2024</div>
         <h2 className={sT}>SEDS Philippines</h2>
+        <div className="font-mono-x text-[10px] sm:text-[11px] text-[#e8957e]/80 -mt-1 mb-2">Founder | Chairperson 2021 – 2024</div>
         <p className={sP}>
           Founded the Philippines' first nationwide student space organization, encouraging hundreds of students across the
           Philippines to take up space in the space sector and creating opportunities for them.
@@ -408,7 +414,7 @@ function OutreachScreen() {
             "Built partnerships with local and international space organizations",
             "Launched the Career and Space Talk and SEDSPH Upskill Groups",
           ].map((t) => (
-            <li key={t} className="flex items-start gap-2 text-[13px] sm:text-sm text-[#e1e4f5]">
+            <li key={t} className="flex items-start gap-2 text-[13px] sm:text-sm text-[#f6f1ea]/85">
               <Sparkle className="w-3.5 h-3.5 text-[#f2b64a] mt-0.5 shrink-0" />
               <span>{t}</span>
             </li>
@@ -431,7 +437,6 @@ function OutreachScreen() {
 function HonoursScreen() {
   return (
     <div>
-      <div className={sH}>recognition | 3 honours</div>
       <h2 className={sT}>Honours and awards</h2>
       <ul className="space-y-2.5">
         {awards.map((a) => (
@@ -441,7 +446,7 @@ function HonoursScreen() {
             </span>
             <span>
               <span className="block text-sm sm:text-base text-[#f6f1ea] leading-snug">{a.name}</span>
-              <span className="block font-mono-x text-[10px] sm:text-[11px] text-[#e8957e] mt-0.5">{a.by}</span>
+              <span className="block font-mono-x text-[10px] sm:text-[11px] text-[#e8957e]/80 mt-0.5">{a.by}</span>
               <span className={`block ${sP} mt-0.5`}>{a.text}</span>
             </span>
           </li>
@@ -460,7 +465,6 @@ const deskScreens: Screens = {
     label: "shop",
     node: (
       <div>
-        <div className={sH}>shop | online</div>
         <h2 className={sT}>Digital downloads</h2>
         <p className={`${sP} max-w-xl`}>Templates, planners and guides I've made. The first products are on the launch pad.</p>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -475,7 +479,6 @@ const deskScreens: Screens = {
     label: "tools",
     node: (
       <div>
-        <div className={sH}>free tools | online</div>
         <h2 className={sT}>Cash Comet budget planner</h2>
         <p className={`${sP} max-w-xl`}>
           Plan every pay, see when your savings goals are done, then project your investments. It runs in your browser, so your
@@ -496,7 +499,6 @@ const deskScreens: Screens = {
     label: "comms",
     node: (
       <div>
-        <div className={sH}>comms | channel open</div>
         <h2 className={sT}>Let's connect</h2>
         <p className={`${sP} max-w-xl`}>
           Want to talk about the space industry, research, or space education? I'd love to hear from you.
