@@ -263,6 +263,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .lovefab{position:fixed;left:18px;bottom:18px;z-index:40;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;border:0;background:var(--gold);color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(20,26,77,.25);cursor:pointer}.lovefab svg{width:24px;height:24px;fill:currentColor}.lovefab:hover{filter:brightness(1.06)}
 .helpp.lovep{right:auto;left:18px}.lovep textarea{margin-top:4px}.lovepay{display:block;text-align:center;padding:12px 16px;border-radius:999px;background:var(--gold);color:#fff;font-weight:700;text-decoration:none}
 @media(max-width:600px){.lovefab{left:12px;bottom:12px;width:44px;height:44px}.helpp.lovep{left:12px}}
+.pk,tr.pk>*{background:color-mix(in srgb,var(--gold) 20%,transparent)!important;transition:background .25s}td.pk,th.pk{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--gold) 75%,transparent)}.row.pk,.gcard.pk,.dsl.pk,.pbar.pk{box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 80%,transparent);border-radius:12px}#saveChart,#invChart,#budLineC,#donut path,#iBot tbody tr{cursor:pointer}
 @media(max-width:600px){#helpP{left:auto;right:12px}#loveP{right:auto;left:12px}#helpP,#loveP{width:min(270px,72vw);max-height:25vh;max-height:25dvh;padding:10px 14px;font-size:13px;line-height:1.45;border-radius:14px}.helpp .hph{top:-10px;margin:-10px -14px 0;padding:9px 14px 6px;font-size:15px}.helpp h4{margin:10px 0 3px;font-size:13.5px}.helpp .hnote,.helpp p,.helpp .small,.helpp label{font-size:12.5px}.helpp .hnote.warnb{padding:7px 10px}.hsteps li{padding:7px 10px}.hsteps b,.hsteps span{font-size:12.5px}.helpp .acts{margin-top:8px}.helpp button:not(.x){min-height:36px;font-size:13.5px;padding:6px 12px}.lovep textarea{min-height:56px!important;font-size:14px!important}.lovepay{padding:9px 14px;font-size:14px}}
 .hnote.warnb{background:color-mix(in srgb,var(--gold) 14%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:10px;padding:10px 12px}
 .hsteps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
@@ -830,7 +831,7 @@ function budLine(){const box=$('bLineBox');if(!box)return;const P=per(),c=curP()
    if(!(Wd<520&&(k-si)%2))svg+=`<text x="${cx(k)}" y="${H-6}" text-anchor="middle" style="${on?'fill:var(--ink);font-weight:700':''}">${Wd<520||S.income.freq!=='month'?pTick(q.p):mLabel(q.p.slice(0,7),true)}</text>`});
   let pl='';d.forEach((q,k)=>pl+=(k?'L':'M')+cx(k).toFixed(1)+' '+y(q.i).toFixed(1));svg+=`<path d="${pl}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 5" opacity=".7"/>`;
   svg+=`<line class="xh" y1="${T0}" y2="${T0+ih}" stroke="var(--ink)" stroke-opacity=".2" stroke-width="1" style="visibility:hidden"/><g class="dots"></g>`;
-  el._h={xs:d.map((q,k)=>cx(k)),dots:()=>[],tip:k=>{const q=d[k];return `<b>${pLabel(q.p)}</b>${pbGet(q.p)?' <span style="opacity:.7;font-weight:400">(customized)</span>':''}${tipRow('var(--mut)','Pay',fmt(q.i))}${tipRow('var(--b)','Budget',fmt(q.b))}${q.s!=null?tipRow('var(--coral)','Spent',fmt(q.s))+`<div class="tt"><span>${q.b-q.s>=-0.5?'Left in budget':'Over budget'}</span><span>${fmt(Math.abs(q.b-q.s))}</span></div>`:''}`}};
+  el._h={xs:d.map((q,k)=>cx(k)),dots:()=>[],pick:k=>{bPer=d[k].p;inputs();out();pk([$('dsl'),$('pbar')],1)},tip:k=>{const q=d[k];return `<b>${pLabel(q.p)}</b>${pbGet(q.p)?' <span style="opacity:.7;font-weight:400">(customized)</span>':''}${tipRow('var(--mut)','Pay',fmt(q.i))}${tipRow('var(--b)','Budget',fmt(q.b))}${q.s!=null?tipRow('var(--coral)','Spent',fmt(q.s))+`<div class="tt"><span>${q.b-q.s>=-0.5?'Left in budget':'Over budget'}</span><span>${fmt(Math.abs(q.b-q.s))}</span></div>`:''}`}};
   return svg})}
 function slHint(){const el=$('slHint'),sel=$('slM');if(!el||!sel||!/^\d{4}-\d{2}-\d{2}$/.test(sel.value))return;const p=pOf(sel.value),lo=leftP(p),done=slogSumP(p),inv=ilogSumP(p),rem=lo.v-done-inv;
  el.innerHTML=`${isPay(sel.value)?'<i class="chip">payday</i> ':''}<b>${fmt(Math.max(0,rem))}</b> left to put away ${p===curP()?'this pay period':'in '+pLabel(p)}${ib(`${fmt(Math.max(0,lo.v))} left over in ${pLabel(p)}${lo.src==='Track'?', from what you spent in Track':', from your budget'}${done?`, minus ${fmt(done)} already saved`:''}${inv?`${done?' and':', minus'} ${fmt(inv)} invested`:''}.`)}${rem>0.5?` <button class="ghost" data-a="slUse" data-id="${Math.round(rem*100)/100}" style="min-height:32px;padding:2px 12px;margin-left:4px">Use ${fmt(rem)}</button>`:''}`}
@@ -875,9 +876,12 @@ function showHov(s,i){const h=s._h;if(!h||!h.xs.length)return;i=Math.max(0,Math.
  const xh=s.querySelector('.xh');if(xh){xh.setAttribute('x1',x);xh.setAttribute('x2',x);xh.style.visibility='visible'}
  const g=s.querySelector('.dots');if(g)g.innerHTML=h.dots(i).map(([y,c])=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="var(--card)" stroke-width="2"/>`).join('');
  const tip=s.nextElementSibling;tip.innerHTML=h.tip(i);tip.hidden=false;const W=s.clientWidth,w=tip.offsetWidth;let l=x+16;if(l+w>W)l=x-16-w;tip.style.left=Math.max(0,l)+'px'}
+function pk(els,noScroll){document.querySelectorAll('.pk').forEach(e=>e.classList.remove('pk'));els=[].concat(els).filter(Boolean);els.forEach(e=>e.classList.add('pk'));if(els[0]&&!noScroll)els[0].scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}
+function chartPick(id,e){const s=$(id),h=s&&s._h;if(!h||!h.pick)return;const r=s.getBoundingClientRect(),x=e.clientX-r.left,py=e.clientY-r.top;let bi=0,bd=1e9;h.xs.forEach((v,i)=>{const d=Math.abs(v-x);if(d<bd){bd=d;bi=i}});h.pick(bi,py)}
 function hideHov(s){s._last=null;const xh=s.querySelector('.xh');if(xh)xh.style.visibility='hidden';const g=s.querySelector('.dots');if(g)g.innerHTML='';s.nextElementSibling.hidden=true}
-['saveChart','invChart','budLineC'].forEach(id=>{const s=$(id);const mv=e=>{const h=s._h;if(!h)return;const x=e.clientX-s.getBoundingClientRect().left;let bi=0,bd=1e9;h.xs.forEach((v,i)=>{const d=Math.abs(v-x);if(d<bd){bd=d;bi=i}});showHov(s,bi)};
+['saveChart','invChart','budLineC'].forEach(id=>{const s=$(id);s.addEventListener('click',e=>chartPick(id,e));const mv=e=>{const h=s._h;if(!h)return;const x=e.clientX-s.getBoundingClientRect().left;let bi=0,bd=1e9;h.xs.forEach((v,i)=>{const d=Math.abs(v-x);if(d<bd){bd=d;bi=i}});showHov(s,bi)};
  s.addEventListener('pointermove',mv);s.addEventListener('pointerdown',mv);s.addEventListener('pointerleave',()=>hideHov(s))});
+$('iBot').addEventListener('click',e=>{const tr=e.target.closest('tr[data-y]'),s=$('invChart');if(!tr||!s._h)return;const i=(window._iPt||[]).findIndex(p=>p.y===+tr.dataset.y);if(i<0)return;pk(tr,1);showHov(s,i);s.scrollIntoView({block:'nearest',behavior:'smooth'})});
 const tipRow=(c,l,v)=>`<div><span>${c?`<i style="--c:${c}"></i>`:''}${l}</span><span>${v}</span></div>`;
 let hlG=null,hlB=null;
 function arc(cx,cy,r0,r1,a0,a1){if(a1-a0>=Math.PI*2-1e-4)a1=a0+Math.PI*2-1e-4;const L=a1-a0>Math.PI?1:0,p=(r,a)=>(cx+r*Math.sin(a)).toFixed(2)+','+(cy-r*Math.cos(a)).toFixed(2);return `M${p(r1,a0)}A${r1},${r1} 0 ${L} 1 ${p(r1,a1)}L${p(r0,a1)}A${r0},${r0} 0 ${L} 0 ${p(r0,a0)}Z`}
@@ -887,9 +891,11 @@ function setB(i){hlB=i;const segs=document.querySelectorAll('#donut path'),bars=
  const d=window._dn;if(!d)return;const it=i==null?d.def:d.items[i];$('dc').innerHTML=`<span>${esc(it.name)}</span><b style="color:${it.c}">${it.big}</b><span>${it.sub}</span>`}
 $('donut').addEventListener('pointerover',e=>{const p=e.target.closest('path');if(p)setB(+p.dataset.i)});
 $('donut').addEventListener('pointerleave',()=>setB(null));
+const expRowEl=id=>{const e=[$('pea'+id),$('ea'+id)].find(x=>x&&x.offsetParent);return e&&e.closest('.row')};
+$('donut').addEventListener('click',e=>{const p=e.target.closest('path');if(!p)return;setB(+p.dataset.i);const b=document.querySelector(`#bBars .bar[data-i="${p.dataset.i}"]`);pk([b,b&&b.dataset.id?expRowEl(b.dataset.id):null])});
 $('bBars').addEventListener('pointerover',e=>{const b=e.target.closest('.bar');if(b)setB(+b.dataset.i)});
 $('bBars').addEventListener('pointerleave',()=>setB(null));
-$('bBars').addEventListener('click',e=>{const b=e.target.closest('.bar');if(b&&b.dataset.id){const el=$('ea'+b.dataset.id);if(el){el.focus();el.select()}}});
+$('bBars').addEventListener('click',e=>{const b=e.target.closest('.bar');if(b&&b.dataset.id){pk([b,expRowEl(b.dataset.id)]);const el=$('ea'+b.dataset.id);if(el){el.focus();el.select()}}});
 $('sLeg').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;hlG=hlG===b.dataset.g?null:b.dataset.g;out()});
 
 /* ---------- output rendering ---------- */
@@ -983,10 +989,10 @@ function out0(){
  {const allP=slogPers(),ms=allP.slice(-sCols).reverse(),box=$('sProg'),c=curP();
   if(!ms.length)box.innerHTML=`<h3>Your progress</h3><p class="mut small">Log what you put into each goal every ${pNoun()} in the Savings log <span class="dk">on the left</span><span class="ph">below</span>. You'll see where your savings went here, and the forecast above will follow what you actually save.</p>`;
   else{const lg=S.goals.filter(g=>(S.slog||[]).some(e=>e.goal===g.id)),cell=(v,b)=>Math.abs(v)<0.5?'–':`${b?'<b>':''}<span class="${v<-0.5?'neg':''}">${fmt(v)}</span>${b?'</b>':''}`,
-    row=(h,f,cls)=>`<tr${cls?` class="${cls}"`:''}><th scope="row">${h}</th>${ms.map(f).join('')}</tr>`;
-   box.innerHTML=`<h3>Your progress${ib(`Your budget plans ${fmt(Math.max(0,capacity()/per()))} ${pw()[2]} to save. Left over to save starts from that: spend less than your budget in Track and the difference is added; spend more and it's taken off. ${pNounC()}s with nothing tracked use the planned amount. Unallocated is left-over money you didn't put into a goal.`)}</h3><div class="scroll"><table class="tmm"><thead><tr><th>${pNounC()}</th>${ms.map(m=>`<th>${pLabel(m,true)}${m===c?' <small>(so far)</small>':''}</th>`).join('')}</tr></thead><tbody>
+    row=(h,f,cls,g)=>`<tr${cls?` class="${cls}"`:''}${g?` data-g="${g}"`:''}><th scope="row">${h}</th>${ms.map(m=>f(m).replace('<td',`<td data-p="${m}"`)).join('')}</tr>`;
+   box.innerHTML=`<h3>Your progress${ib(`Your budget plans ${fmt(Math.max(0,capacity()/per()))} ${pw()[2]} to save. Left over to save starts from that: spend less than your budget in Track and the difference is added; spend more and it's taken off. ${pNounC()}s with nothing tracked use the planned amount. Unallocated is left-over money you didn't put into a goal.`)}</h3><div class="scroll"><table class="tmm"><thead><tr><th>${pNounC()}</th>${ms.map(m=>`<th data-p="${m}">${pLabel(m,true)}${m===c?' <small>(so far)</small>':''}</th>`).join('')}</tr></thead><tbody>
     ${row('Left over to save',m=>`<td>${fmt(leftP(m).v)}</td>`)}
-    ${lg.map(g=>row(esc(g.kind==='debt'?'Paid on '+g.name:g.name),m=>`<td>${cell((S.slog||[]).filter(e=>pOf(slD(e))===m&&e.goal===g.id).reduce((a,e)=>a+num(e.amt),0))}</td>`)).join('')}
+    ${lg.map(g=>row(esc(g.kind==='debt'?'Paid on '+g.name:g.name),m=>`<td>${cell((S.slog||[]).filter(e=>pOf(slD(e))===m&&e.goal===g.id).reduce((a,e)=>a+num(e.amt),0))}</td>`,'',g.id)).join('')}
     ${row('<b>Total saved</b>',m=>`<td>${cell(slogSumP(m),1)}</td>`,'done')}
     ${row('Unallocated',m=>{const v=leftP(m).v-slogSumP(m);return `<td>${m===c||Math.abs(v)<0.5?'–':`<span class="${v<-0.5?'neg':''}">${fmt(v)}</span>`}</td>`})}
    </tbody></table></div>${allP.length>6?`<div class="acts tblm">${allP.length>sCols?`<button class="ghost more" data-a="sOlder">Show older ${pNoun()}s</button>`:''}${sCols>6?`<button class="ghost more" data-a="sFewer">Show fewer</button>`:''}</div>`:''}`}}
@@ -1004,7 +1010,10 @@ function out0(){
   const step=Math.ceil(n/(Wd<520?(PR?3:4):(PR?6:7)));rows.forEach((r,i)=>{if((i%step===0&&(n-1-i>=step*(PR?0.9:0.6)||i===0))||i===n-1)svg+=`<text x="${x(i)}" y="${H-6}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${i===0?'Now':PR?dLab(r.d):mLabel(r.ym,true)}</text>`});
   if(tDone>=0){const xi=x(tDone+1);svg+=`<line x1="${xi}" x2="${xi}" y1="${T-10}" y2="${T+ih}" stroke="var(--gold)" stroke-width="2.5"/><text x="${xi-6}" y="${T-14}" text-anchor="end" style="fill:var(--gold);font-weight:700">Ready to invest</text>`}
   svg+=`<line class="xh" y1="${T}" y2="${T+ih}" stroke="var(--ink)" stroke-opacity=".35" stroke-width="1" style="visibility:hidden"/><g class="dots"></g>`;
-  sC._h={xs:rows.map((r,i)=>x(i)),dots:i=>layers.map(l=>[y(l.hi[i]),l.c]).slice(-1).concat(hlG?layers.filter(l=>l.id===hlG).map(l=>[y(l.hi[i]),l.c]):[]),
+  sC._h={xs:rows.map((r,i)=>x(i)),pick:(i,py)=>{let g=null,lo=y(0);for(const l of layers){const hy=y(l.hi[i]);if(py<=lo+2&&py>=hy-2)g=l.id;lo=hy}
+    const r=rows[i],per=i===0?curP():PR?pOf(`${r.d.getFullYear()}-${String(r.d.getMonth()+1).padStart(2,'0')}-${String(r.d.getDate()).padStart(2,'0')}`):pOf(r.ym+'-01');
+    if(g){if(hlG!==g){hlG=g;out()}const tr=document.querySelector(`#sProg tr[data-g="${g}"]`),cell=tr&&tr.querySelector(`td[data-p="${per}"]`);pk([$('gc'+g),cell||tr],!$('gc'+g))}
+    else pk([...document.querySelectorAll(`#sProg [data-p="${per}"]`)])},dots:i=>layers.map(l=>[y(l.hi[i]),l.c]).slice(-1).concat(hlG?layers.filter(l=>l.id===hlG).map(l=>[y(l.hi[i]),l.c]):[]),
    tip:i=>{const r=rows[i];return `<b>${i===0?'Today':PR?dLab(r.d,1):mLabel(r.ym)}</b>${S.goals.map(g=>g.kind==='debt'?(r.bal[g.id]>0.5?tipRow('var(--coral)',esc(g.name)+' owed',fmt(r.bal[g.id])):''):tipRow(gcol[g.id],esc(g.name),fmt(r.bal[g.id])+(num(g.target)?` <span style="opacity:.6">/ ${short(num(g.target))}</span>`:''))).join('')}${(r.extra||0)>0.5?tipRow(tint(45,'gold'),'Extra',fmt(r.extra)):''}<div class="tt"><span>Total saved</span><span>${fmt(tot(r))}</span></div>`}};
   return svg});
  // ---- readiness gate
@@ -1040,13 +1049,13 @@ function out0(){
  if(document.activeElement!==sR)sR.value=num(I.ret);if(document.activeElement!==sM)sM.value=pj.monthly/PP;
  sR.style.setProperty('--p',num(I.ret)/12*100+'%');sM.style.setProperty('--p',Math.min(100,pj.monthly/mMax*100)+'%');
  $('oRet').textContent=num(I.ret)+'%';$('oMon').textContent=fmt(pj.monthly/per());
- $('iBot').innerHTML=`<div class="scroll"><table><thead><tr><th>After</th><th>Put in</th><th>Worth today</th><th>Future $</th><th>Growth</th></tr></thead><tbody>${[5,10,15,20,25,30,40,50].filter(y=>y<=pj.years).map(y=>{const p=at(y);return `<tr><td>${y} years</td><td>${short(p.con)}</td><td>${short(p.bal)}</td><td>${short(p.nom)}</td><td>${short(p.bal-p.con)}</td></tr>`}).join('')}</tbody></table></div>
+ $('iBot').innerHTML=`<div class="scroll"><table><thead><tr><th>After</th><th>Put in</th><th>Worth today</th><th>Future $</th><th>Growth</th></tr></thead><tbody>${[5,10,15,20,25,30,40,50].filter(y=>y<=pj.years).map(y=>{const p=at(y);return `<tr data-y="${y}"><td>${y} years</td><td>${short(p.con)}</td><td>${short(p.bal)}</td><td>${short(p.nom)}</td><td>${short(p.bal-p.con)}</td></tr>`}).join('')}</tbody></table></div>
  <h3>This year by account</h3>
  <div class="scroll"><table><thead><tr><th>Account</th><th>${W[3]}</th><th>Per year</th><th>Limit</th></tr></thead><tbody>${I.accts.map(a=>{const m=pj.monthly*num(a.share)/100,yr=m*12,over=num(a.limit)>0&&yr>num(a.limit);return `<tr><td>${esc(a.name)}</td><td>${fmt(m/P)}</td><td class="${over?'neg':''}">${fmt(yr)}</td><td>${num(a.limit)?fmt(num(a.limit)):'–'}</td></tr>`}).join('')}</tbody></table></div>
  ${Math.round(sh)!==100?`<p class="note warn">Account shares add up to ${Math.round(sh)}%, not 100%.</p>`:''}${I.accts.some(a=>num(a.limit)>0&&pj.monthly*num(a.share)/100*12>num(a.limit))?'<p class="note warn">An account in red goes over its yearly limit. Move some of its share to another account.</p>':''}
  <p class="mut small">Assumes a steady ${num(I.ret)}% return and ${num(I.infl)}% inflation. Worth today shows what the money would buy now; Future $ is what your statement would show. Real markets go up and down. Taxes and fees are not included.</p>`;
  const iC=$('invChart');const y0=+pj.start.slice(0,4);
- chart('invChart',(Wd,H)=>{const L=Wd<520?46:60,R=14,T=24,B=26,iw=Wd-L-R,ih=H-T-B,Pt=pj.pts,n=Pt.length;
+ chart('invChart',(Wd,H)=>{const L=Wd<520?46:60,R=14,T=24,B=26,iw=Wd-L-R,ih=H-T-B,Pt=pj.pts,n=Pt.length;window._iPt=Pt;
   const mxv=Math.max(Pt[n-1].bal,Math.min(pj.fi,Pt[n-1].bal*1.6),1);const tk=ticks(mxv,4),top=tk[tk.length-1];
   const x=i=>L+i*iw/(n-1),y=v=>T+ih-Math.min(v,top)/top*ih;let svg=`<defs><linearGradient id="gGrow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--b)" stop-opacity=".95"/><stop offset="1" stop-color="var(--b)" stop-opacity=".55"/></linearGradient></defs>`;
   tk.forEach(v=>{svg+=`<line x1="${L}" x2="${Wd-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${Wd<520?tiny(v):short(v)}</text>`});
@@ -1059,7 +1068,7 @@ function out0(){
   svg+=`<text x="${x(n-1)}" y="${y(Pt[n-1].bal)-10}" text-anchor="end" style="fill:var(--ink);font-weight:600">${short(Pt[n-1].bal)}</text>`;
   const step=Wd<520?10:5;Pt.forEach((p,i)=>{if(p.y%step===0)svg+=`<text x="${x(i)}" y="${H-6}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${p.y===0?'Start':'Yr '+p.y}</text>`});
   svg+=`<line class="xh" y1="${T}" y2="${T+ih}" stroke="var(--ink)" stroke-opacity=".35" style="visibility:hidden"/><g class="dots"></g>`;
-  iC._h={xs:Pt.map((p,i)=>x(i)),dots:i=>[[y(Pt[i].con),'var(--sky)'],[y(Pt[i].bal),'var(--b)']],
+  iC._h={xs:Pt.map((p,i)=>x(i)),pick:i=>{const yr=Pt[i].y,trs=[...document.querySelectorAll('#iBot tr[data-y]')];if(!yr||!trs.length)return pk([]);pk(trs.reduce((a,t)=>Math.abs(+t.dataset.y-yr)<Math.abs(+a.dataset.y-yr)?t:a))},dots:i=>[[y(Pt[i].con),'var(--sky)'],[y(Pt[i].bal),'var(--b)']],
    tip:i=>{const p=Pt[i];return `<b>${p.y===0?'Start':`Year ${p.y} | ${y0+p.y}`}</b>${tipRow('var(--b)','Worth (today\'s money)',fmt(p.bal))}${p.y>0?tipRow('','In future dollars',fmt(p.nom)):''}${tipRow('var(--sky)','You put in',fmt(p.con))}${tipRow('','Growth',fmt(p.bal-p.con))}${pj.fi>0?`<div class="tt"><span>Of FI target</span><span>${Math.min(100,Math.round(p.bal/pj.fi*100))}%</span></div>`:''}`}};
   return svg});
 }
