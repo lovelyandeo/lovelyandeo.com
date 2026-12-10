@@ -307,7 +307,8 @@ input.saved,select.saved{border-color:var(--b)!important;box-shadow:0 0 0 3px rg
 .row.locked select{appearance:none;-webkit-appearance:none;background-image:none!important}
 .row.locked input[type=number]{-moz-appearance:textfield}.row.locked input::-webkit-inner-spin-button{display:none}
 .row.open{background:color-mix(in srgb,var(--b) 5%,transparent);border-radius:12px;box-shadow:0 0 0 8px color-mix(in srgb,var(--b) 5%,transparent)}
-.rdone{grid-column:1/-1;display:flex;justify-content:flex-end}.rdone button{min-height:36px;padding:6px 18px}
+.rdone{grid-column:1/-1;display:flex;justify-content:flex-end}
+#pRows .row.open,#pRowsE .row.open{background:none;box-shadow:none;border-radius:0}.rdone button{min-height:36px;padding:6px 18px}
 .hsl{margin:20px 0 0}.hsls{display:grid}.hs{grid-area:1/1;opacity:0;transform:translateY(10px);transition:opacity .6s ease-out,transform .6s ease-out;pointer-events:none;visibility:hidden}.hs.on{opacity:1;transform:none;pointer-events:auto;visibility:visible}
 .hs .guide{margin:0}
 .hsh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 10px;color:rgba(255,255,255,.88);font-size:15px}.hsh>b{font-size:17px;color:#fff}.hsh span b{color:#f2b64a}
