@@ -920,7 +920,7 @@ function reqCheck(){
 }
 function invSync(){const I=S.inv;if(I.pre==null)I.pre=Math.max(0,Math.round((num(I.current)-(S.ilog||[]).reduce((a,e)=>a+num(e.amt),0))*100)/100);const pre=I.accts.reduce((a,x)=>a+num(x.pre),0)+num(I.pre);I.current=Math.max(0,Math.round((pre+(S.ilog||[]).reduce((a,e)=>a+num(e.amt),0))*100)/100);const t=$('preTot');if(t)t.textContent=fmt(pre);const ic=$('icur');if(ic)ic.value=I.current}
 // heart button: suggestions go to the public contact email; set LOVE_PAY to a payment link (e.g. a Stripe Payment Link) to show Send money
-const LOVE_MAIL='lovelyandeo4@gmail.com',LOVE_PAY='';
+const LOVE_MAIL='lovelyandeo4@gmail.com',LOVE_PAY='https://buy.stripe.com/6oU4gA0Cg8exbZXfox4wM00';
 const NOEV=[];let uShow=false,invReady=false,invSt='check';
 const OWNER_H='513e4d6a453ff4adbb7d5dfd3fcf01e532926217f70e755c321b47be465d8a68';let OWNER=false;try{OWNER=localStorage.getItem('cc-owner')===OWNER_H}catch(e){}
 (function(){const u=new URL(location.href),k=u.searchParams.get('owner');if(k==null)return;u.searchParams.delete('owner');history.replaceState(null,'',u.pathname+u.search+u.hash);
