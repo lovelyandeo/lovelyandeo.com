@@ -215,9 +215,11 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .txform{padding:14px;border:1px solid var(--rule);border-radius:14px;background:var(--card);margin:10px 0 6px}
 .txform .acts{margin-top:10px}
+.txform .two>div{min-width:0}.txform input[type=date]{min-width:0;max-width:100%;width:100%;-webkit-appearance:none;appearance:none}@media(max-width:600px){.txform .two{gap:8px}.txform input,.txform select{font-size:15px;padding-left:10px;padding-right:8px}.txform select{padding-right:26px}}
 /* folder tabs */
 .ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;margin:22px 0 16px}
 .ctl .setg{margin-left:0}
+@media(min-width:1000px){.navrow{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:22px}.navrow>#nav{order:1}.navrow>.ctl{order:2;margin:0 0 12px}}
 :is(#nav,#navFix){display:flex;flex-wrap:nowrap;gap:0;margin:0;padding:0 0 0 4px;align-items:flex-end;grid-template-columns:none}
 :is(#nav,#navFix) a{position:relative;z-index:1;flex:0 0 auto;justify-content:center;min-width:128px;margin:0 -8px 0 0;padding:13px 28px 11px;min-height:0;border:0;border-radius:0;background:none;color:#fff;font-weight:600}
 :is(#nav,#navFix) a::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);border-bottom:0;border-radius:12px 12px 0 0;transform:perspective(40px) rotateX(5deg);transform-origin:bottom}
@@ -258,6 +260,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .helpp{position:fixed;right:18px;bottom:76px;z-index:41;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 110px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:16px;padding:16px 18px;box-shadow:0 14px 40px rgba(20,26,77,.22);font-size:15px;line-height:1.5}
 .helpp[hidden]{display:none}.helpp .hph{display:flex;justify-content:space-between;align-items:center;font-size:17px}
 .helpp h4{margin:14px 0 4px;font-size:15px}.helpp .hnote{color:var(--mut);font-size:14px}
+.hnote.warnb{background:color-mix(in srgb,var(--gold) 14%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:10px;padding:10px 12px}
 .hsteps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
 .hsteps li{padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:color-mix(in srgb,var(--b) 4%,transparent)}
 .hsteps b{display:block;font-size:14px;color:var(--b)}
@@ -312,6 +315,7 @@ input.ro{background:transparent!important;border-color:transparent!important;fon
 .inlog{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}.inlog:empty{display:none}.inlog>h3:first-child{margin-top:0}
 #v-invest .bcard h4{margin-top:16px}
 @media(max-width:600px){.hs .guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hs .guide li{padding:0}.hs .guide li::before{display:none}.hs .guide li::after{width:22px;height:22px;top:10px;left:10px;font-size:12px}.hs .guide a{padding:10px 10px 10px}.hs .guide b{font-size:15px;margin:0 0 4px;padding-left:30px;line-height:22px}.hs .guide span{font-size:12.5px;line-height:1.35}}
+.linkb{border:0;background:none;padding:0;min-height:0;color:var(--b);text-decoration:underline;font-size:inherit;font-weight:600}#uRows{margin-top:6px}#uRows>h4:first-of-type,#uNote+h4{margin-top:10px}
 .bcard.pbar.on{border-color:color-mix(in srgb,var(--gold) 55%,transparent);background:color-mix(in srgb,var(--gold) 6%,var(--card))}
 #cPay .payd{border-bottom:0;padding-bottom:0;margin-bottom:0}
 .dhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 6px}.dhd b{font-size:17px}.dhd span{color:var(--mut);font-size:14px}
@@ -428,6 +432,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
   </div>
   <div class="hsf"><span class="hsn" id="hsn">01 / 02</span><span class="hsd"><button data-a="hsGo" data-id="0" aria-label="Show slide 1" aria-current="true"></button><button data-a="hsGo" data-id="1" aria-label="Show slide 2"></button></span><span class="hsa"><button data-a="hsPrev" aria-label="Previous slide">‹</button><button data-a="hsNext" aria-label="Next slide">›</button></span></div>
   </div>
+  <div class="navrow">
   <div class="ctl">
     <div class="setg"><label for="freq">Budget</label><select id="freq" data-k="income.freq"><option value="month">Monthly</option><option value="semi">Twice a month</option><option value="biweek">Every 2 weeks</option><option value="week">Weekly</option><option value="year">Yearly</option></select><label for="cur">in</label><select id="cur" data-k="cur"></select></div>
     <button class="navpdf" data-a="reset" id="exBtn">Show example</button>
@@ -438,6 +443,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
     <a href="#track" data-v="track">Track</a>
     <a href="#invest" data-v="invest">Invest</a>
   </nav>
+  </div>
 </div></header>
 <div class="wrap">
 <nav id="navFix" aria-label="Sections">
@@ -454,8 +460,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
     <h2>Your budget<button class="info" type="button" data-a="info" id="ibBudget" data-tip="Add your take-home pay and what you spend each pay period. Mark each expense as a need or a want. What is left over goes to your savings goals." aria-label="More info" aria-expanded="false">i</button></h2>
     <div class="bcard plan" id="cPlan">
     <div class="bub" id="cPay"><h3>Pay period</h3><div class="payd"><label for="payDay" id="payDayL">Payday</label><button class="info" type="button" data-a="info" data-tip="Pick any payday. Your pay periods run from one payday to the next, for example the 25th to the 24th. Twice a month: pick the first payday of the month; the second is 15 days later or the last day." aria-label="More info" aria-expanded="false">i</button><input type="date" id="payDay" data-k="payDay"><p class="small mut" id="payHint" style="margin:6px 0 0"></p></div></div>
-    <div class="bub pbar" id="pbar"><h3>Each pay period<button class="info" type="button" data-a="info" data-tip="Pick a pay period. Keep your usual budget, or customize it for just that pay period, like a month with a bonus or a big bill. Track and Save use each pay period's own budget." aria-label="More info" aria-expanded="false">i</button></h3><div id="pbarIn"></div><div id="pRows"></div></div>
-    <div class="bub" id="cUsual"><h3>Usual income and spending<button class="info" type="button" data-a="info" data-tip="Your usual budget is used for every pay period unless you customize one below. Changing a name here also renames it in customized pay periods." aria-label="More info" aria-expanded="false">i</button></h3>
+    <div class="bub pbar" id="pbar"><h3>Each pay period<button class="info" type="button" data-a="info" data-tip="Your usual income and spending count for every pay period. Pick a pay period and tap Customize to change it for just that one, like a month with a bonus or a big bill. Track and Save use each pay period's own budget. Renaming a usual item also renames it in customized pay periods." aria-label="More info" aria-expanded="false">i</button></h3><div id="pbarIn"></div><div id="pRows"></div><div id="uRows"><p class="small mut" id="uNote" hidden>Your usual budget, used for every pay period you don't customize.</p>
     <h4 id="incHead">Monthly income</h4>
     <div id="incs"></div>
     <div class="inctot"><span>Total income</span><b id="incTot"></b></div>
@@ -465,7 +470,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
     <div id="exps"></div>
     <div class="inctot"><span>Total spending</span><b id="expTot"></b></div>
     <div class="acts"><button data-a="addExp">+ Add expense</button></div>
-    </div>
+    </div></div>
     </div>
   </div>
   <div class="res panel"><div class="needbox" id="nb-budget"></div><div class="dsl" id="dsl"><div id="dHead" class="dhd"></div><div id="bTop"></div><div class="bgrid"><div class="donut" id="donutBox"><svg id="donut" role="img" aria-label="Where your pay goes"></svg><div class="dc" id="dc"></div></div><div class="bars" id="bBars"></div></div></div><div id="bNote"></div><div id="bLineBox"><h3 id="bLineH">Budget vs spending</h3><div class="fig"><svg id="budLineC" role="img" aria-label="Budget and spending by pay period"></svg><div class="tip" hidden></div></div><div class="tleg"><span><i style="--c:var(--b)"></i>Budget</span><span><i style="--c:var(--coral)"></i>Spent (from Track)</span><span><i style="--c:var(--gold);height:2px;vertical-align:3px"></i>Pay</span></div></div></div>
@@ -492,9 +497,6 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
       <div class="acts"><button class="pdfb" data-a="addSlog" id="slAdd">+ Add to log</button><button class="ghost" data-a="slCancel" id="slCancel" hidden>Cancel</button></div>
       <div id="slList" class="inlog"></div>
     </div>
-    <h3>One-off spending and windfalls<button class="info" type="button" data-a="info" data-tip="One-off money in or out, like a trip paid from your travel fund or a bonus." aria-label="More info" aria-expanded="false">i</button></h3>
-    <div id="evs"></div>
-    <div class="acts"><button data-a="addSpend">+ Spending</button><button data-a="addIn">+ Windfall</button></div>
   </div>
   <div class="res panel"><div id="bkS"></div><div class="needbox" id="nb-save"></div><div id="sTop"></div><div class="legend" id="sLeg"></div><div class="fig"><svg id="saveChart" role="img" aria-label="Savings balances by month"></svg><div class="tip" hidden></div></div><div id="sBot"></div><div id="sProg"></div></div>
 </section>
@@ -569,7 +571,8 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
 <button class="helpfab" data-a="helpOpen" aria-haspopup="dialog">Make it your own</button>
 <div class="helpp" id="helpP" role="dialog" aria-label="Make it your own" hidden>
   <div class="hph"><b>Make it your own</b><button class="x" data-a="helpClose" aria-label="Close">×</button></div>
-  <p class="hnote"><span id="saveState">Your plan saves in this browser only; nothing is sent anywhere.</span> It stays when you close the page, as long as you come back in the same browser. Private windows don't keep it.</p>
+  <p class="hnote"><b>Private by design.</b> <span id="saveState">Your plan saves in this browser only; nothing is sent anywhere.</span> There's no sign-up or bank login, so no one else can see your numbers, including us. It stays when you close the page, as long as you come back in the same browser. Private windows don't keep it.</p>
+  <p class="hnote warnb"><b>Before you clear your browser data,</b> download a backup. Clearing your history, cache or website data erases Cash Comet from this browser. Afterwards, use Restore to bring your plan back.</p>
   <h4>Add it to your home screen</h4>
   <ul class="hsteps">
     <li><b>iPhone, Safari</b><span>Tap the menu button next to the address bar, then Share, then Add to Home Screen.</span></li>
@@ -614,7 +617,7 @@ function example(){
  return {v:1,expPer:true,capPer:true,saved:0,cur:'CAD',income:{amt:0,freq:'month'},incomes:[{id:uid(),name:'Salary',amt:3500}],
   expenses:[['Rent',1200,'need'],['Groceries',400,'need'],['Transit',100,'need'],['Phone',60,'need'],['Eating out',150,'want'],['Subscriptions',30,'want']].map(([name,amt,type])=>({id:uid(),name,amt,type})),
   start:s,payDay:s+'-01',goals:g,slog,isEx:true,
-  events:[{id:uid(),type:'in',name:'Tax refund',ym:addM(s,4),amt:800,goal:g[0].id}],
+  events:[],
   efMonths:3,
   inv:{gate:'check',chk:{},monthly:'',start:'',current:2500,pre:0,ret:6,infl:2,raise:2,spend:'',wr:4,years:30,accts:PRESETS.CA.map((a,i)=>({id:uid(),...a,pre:[1000,1500,0][i]||0}))}};
 }
@@ -708,13 +711,13 @@ const txInP=p=>{const e=isoD(pEnd(p));return T.tx.filter(t=>t.d>=p&&t.d<=e)};
 function leftP(p){return withP(p,()=>({v:capacity()/per(),src:'budget'}))}
 function simulateP(over){
  const P=per(),save=Math.max(0,over!=null?over:capacity())/P;let less=S.start===thisYM?Math.max(0,slogSumM(thisYM)):0;const b={};S.goals.forEach(g=>b[g.id]=num(g.bal));
- const lastEv=S.events.reduce((m,e)=>Math.max(m,diffM(S.start,e.ym)),-1);
+ const lastEv=NOEV.reduce((m,e)=>Math.max(m,diffM(S.start,e.ym)),-1);
  const rows=[],prow=[];let extra=0,done=-1,pdone=-1,debtFree=S.goals.some(g=>g.kind==='debt'&&num(g.bal)>0)?-1:0,cur=null;
  const dates=payDates(Math.ceil(72*P)+2);
  for(let k=0;k<dates.length;k++){const d=dates[k],ym=ymOf(d);
   if(!cur||cur.ym!==ym){if(cur)rows.push(cur);cur={ym,give:{},bal:{},left:0,extra};
-   S.events.filter(e=>e.ym===ym&&e.type==='in').forEach(e=>{const g=S.goals.find(x=>x.id===e.goal);if(!g)return;b[g.id]+=g.kind==='debt'?-num(e.amt):num(e.amt);if(g.kind==='debt'&&b[g.id]<0)b[g.id]=0});
-   S.events.filter(e=>e.ym===ym&&e.type==='spend').forEach(e=>{if(b[e.goal]!=null)b[e.goal]-=num(e.amt)})}
+   NOEV.filter(e=>e.ym===ym&&e.type==='in').forEach(e=>{const g=S.goals.find(x=>x.id===e.goal);if(!g)return;b[g.id]+=g.kind==='debt'?-num(e.amt):num(e.amt);if(g.kind==='debt'&&b[g.id]<0)b[g.id]=0});
+   NOEV.filter(e=>e.ym===ym&&e.type==='spend').forEach(e=>{if(b[e.goal]!=null)b[e.goal]-=num(e.amt)})}
   let avail=save;if(less>0&&ym===S.start){const c=Math.min(less,avail);avail-=c;less-=c}const give={};
   for(const pass of [0,1])for(const g of S.goals){const fixed=num(g.cap)>0;if(pass===1&&fixed)continue;if(pass===0&&!fixed)continue;const need=g.kind==='debt'?b[g.id]:Math.max(0,num(g.target)-b[g.id]);const x=Math.max(0,Math.min(need,fixed?num(g.cap):Infinity,avail));give[g.id]=(give[g.id]||0)+x;avail-=x;b[g.id]+=g.kind==='debt'?-x:x}
   extra+=avail;S.goals.forEach(g=>cur.give[g.id]=(cur.give[g.id]||0)+(give[g.id]||0));cur.left+=avail;cur.bal={...b};cur.extra=extra;
@@ -730,12 +733,12 @@ function simulateP(over){
 function simulate(over){
  if(dateMode()&&/^\d{4}-\d{2}-\d{2}$/.test(S.startDay||''))return simulateP(over);
  const save=Math.max(0,over!=null?over:capacity()),ff=firstF();const b={};S.goals.forEach(g=>b[g.id]=num(g.bal));
- const lastEv=S.events.reduce((m,e)=>Math.max(m,diffM(S.start,e.ym)),-1);
+ const lastEv=NOEV.reduce((m,e)=>Math.max(m,diffM(S.start,e.ym)),-1);
  const rows=[];let extra=0,done=-1,debtFree=S.goals.some(g=>g.kind==='debt'&&num(g.bal)>0)?-1:0;
  for(let i=0;i<72;i++){
   const ym=addM(S.start,i),f=i===0?ff:1;let avail=save*f;if(i===0&&ym===thisYM)avail=Math.max(0,avail-Math.max(0,slogSumM(thisYM)));const give={};
-  S.events.filter(e=>e.ym===ym&&e.type==='in').forEach(e=>{const g=S.goals.find(x=>x.id===e.goal);if(!g)return;b[g.id]+=g.kind==='debt'?-num(e.amt):num(e.amt);if(g.kind==='debt'&&b[g.id]<0){b[g.id]=0}});
-  S.events.filter(e=>e.ym===ym&&e.type==='spend').forEach(e=>{if(b[e.goal]!=null)b[e.goal]-=num(e.amt)});
+  NOEV.filter(e=>e.ym===ym&&e.type==='in').forEach(e=>{const g=S.goals.find(x=>x.id===e.goal);if(!g)return;b[g.id]+=g.kind==='debt'?-num(e.amt):num(e.amt);if(g.kind==='debt'&&b[g.id]<0){b[g.id]=0}});
+  NOEV.filter(e=>e.ym===ym&&e.type==='spend').forEach(e=>{if(b[e.goal]!=null)b[e.goal]-=num(e.amt)});
   for(const pass of [0,1])for(const g of S.goals){const fixed=num(g.cap)>0;if(pass===1&&fixed)continue;if(pass===0&&!fixed)continue;const need=g.kind==='debt'?b[g.id]:Math.max(0,num(g.target)-b[g.id]);const cap=fixed?num(g.cap)*per()*f:Infinity;const x=Math.max(0,Math.min(need,cap,avail));give[g.id]=(give[g.id]||0)+x;avail-=x;b[g.id]+=g.kind==='debt'?-x:x}
   extra+=avail;rows.push({ym,give,bal:{...b},left:avail,extra});
   if(debtFree<0&&S.goals.every(g=>g.kind!=='debt'||b[g.id]<=0.5))debtFree=i;
@@ -788,11 +791,11 @@ function pRowsSync(){$('incTot').textContent=fmt(withP(null,()=>perInc()));$('ex
 function pRowsR(){const el=$('pRows');if(!el)return;const o=pbGet(bPer);if(!o){el.innerHTML='';return}const P=per();
  el.innerHTML=`<h4>Income</h4><div id="pincs">${o.inc.map(x=>incRow(x,'p')).join('')||'<p class="mut small">No income for this period.</p>'}</div><div class="inctot"><span>Total income</span><b>${fmt(o.inc.reduce((a,x)=>a+num(x.amt),0))}</b></div><div class="acts"><button data-a="addInc" data-pv="1">+ Add income</button></div><h4>Spending</h4><div id="pexps">${o.exp.map(e=>expRow(e,'p')).join('')||'<p class="mut small">No spending for this period.</p>'}</div><div class="inctot"><span>Total spending</span><b>${fmt(-o.exp.reduce((a,e)=>a+num(e.amt),0))}</b></div><div class="acts"><button data-a="addExp" data-pv="1">+ Add expense</button></div>`;lockRows()}
 function pbarR(){const o=pbGet(bPer),c=curP(),n=pNoun(),lab=bPer===c?'This '+n:bPer<c?'Past '+n:'Coming '+n;
- $('pbar').className='bub pbar'+(o?' on':'');
+ $('pbar').className='bub pbar'+(o?' on':'');$('uRows').hidden=!!o&&!uShow;$('uNote').hidden=!o;
  const u=withP(null,()=>({i:perInc(),e:totExp()/per()}));
  $('pbarIn').innerHTML=`<div class="tnav"><button class="x" data-a="bPrev" aria-label="Previous ${n}" title="Previous ${n}">‹</button><b>${pLabel(bPer)}<small>${lab}</small></b><button class="x" data-a="bNext" aria-label="Next ${n}" title="Next ${n}">›</button></div>
  <div class="seg" role="group" aria-label="Budget for this ${n}"><button data-a="pUse" aria-pressed="${!o}">Usual</button><button data-a="pCust" aria-pressed="${!!o}">Customize</button></div>
- ${o?`<p class="small mut">Changes here only count for ${pLabel(bPer)}.</p>`:`<p class="small mut">Using your usual budget: ${fmt(u.i)} income, ${fmt(-u.e)} spending.</p>`}`}
+ ${o?`<p class="small mut">Changes here only count for ${pLabel(bPer)}. <button class="linkb" data-a="uToggle">${uShow?'Hide':'Edit'} usual budget</button></p>`:`<p class="small mut">Using your usual budget: ${fmt(u.i)} income, ${fmt(-u.e)} spending.</p>`}`}
 let dLast=null;
 function dSlide(){const c=curP(),n=pNoun(),ps=[...Array(6)].map((_,i)=>pAdd(c,i-2)),k=ps.indexOf(bPer),o=pbGet(bPer);
  $('dHead').innerHTML=`<b>${pLabel(bPer)}</b><span>${bPer===c?'This '+n:bPer<c?'Past '+n:'Coming '+n} | ${o?'<i class="chip">customized</i>':'usual budget'}</span>`;
@@ -836,7 +839,7 @@ function inputs(){
   <div class="gcv" id="gv${g.id}"></div><div class="gbar"><i id="gbr${g.id}"></i></div><p class="ghint" id="gh${g.id}"></p>
   <div class="gced"><div class="full"><label for="gn${g.id}">Name</label><input id="gn${g.id}" data-l="goals" data-id="${g.id}" data-f="name" value="${esc(g.name)}"></div><div><label for="gb${g.id}">${d?'Owed now':'Have now'}</label><input id="gb${g.id}" type="number" min="0" step="50" inputmode="decimal" data-l="goals" data-id="${g.id}" data-f="bal" value="${esc(g.bal)}"></div>${d?'':`<div><label for="gt${g.id}">Target</label><input id="gt${g.id}" type="number" min="0" step="100" inputmode="decimal" data-l="goals" data-id="${g.id}" data-f="target" value="${esc(g.target)}"></div>`}<div class="full acts"><button class="pdfb" data-a="gDone" data-id="${g.id}">Done</button></div></div></div>`}).join('')||'<p class="mut">No goals yet.</p>';
  gCards();
- $('evs').innerHTML=S.events.map(e=>`<div class="row r-ev"><div class="nm"><label for="vn${e.id}"><span class="tag${e.type==='in'?'':' d'}">${e.type==='in'?'+':'−'}</span>${e.type==='in'?'Windfall':'Planned spending'}</label><div class="nmr"><input id="vn${e.id}" data-l="events" data-id="${e.id}" data-f="name" value="${esc(e.name)}"><button class="x pen" aria-label="Edit or delete ${esc(e.name)}" title="Edit or delete" data-a="rowMenu" data-k="events" data-id="${e.id}"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button></div></div><div><label for="va${e.id}">Amount</label><input id="va${e.id}" type="number" min="0" step="50" data-l="events" data-id="${e.id}" data-f="amt" value="${esc(e.amt)}"></div><div><label for="vm${e.id}">Month</label><select id="vm${e.id}" data-l="events" data-id="${e.id}" data-f="ym">${monthOpts(S.start,36,e.ym)}</select></div><div><label for="vg${e.id}">${e.type==='in'?'Into':'From'}</label><select id="vg${e.id}" data-l="events" data-id="${e.id}" data-f="goal">${S.goals.map(g=>opt(g.id,g.name,e.goal)).join('')}</select></div></div>`).join('')||'<p class="mut small">None planned.</p>';
+
  const I=S.inv;$('im').value=I.monthly===''||I.monthly==null?'':Math.round(num(I.monthly)/per());$('imL').textContent=$('sMonL').textContent='Invest '+pw()[3].toLowerCase();
  ['current','ret','infl','raise','spend','wr','years'].forEach(k=>{document.querySelectorAll(`input:not([type=range])[data-k="inv.${k}"]`).forEach(el=>el.value=I[k]??'')});
  $('ist').innerHTML=monthOpts(S.start,60,I.start,'When savings are done');
@@ -879,7 +882,7 @@ function missing(){
  if(!S.incomes.some(x=>num(x.amt)>0)&&!m.budget.length)m.budget.push({id:S.incomes[0]?'ia'+S.incomes[0].id:'',t:'Your take-home pay'});
  S.expenses.forEach(x=>{if(blank(x.amt))m.budget.push({id:'ea'+x.id,t:`Amount for ${nm(x,'expense')}`})});
  S.goals.forEach(g=>{if(blank(g.bal))m.save.push({id:'gb'+g.id,t:`${g.kind==='debt'?'Owed now':'Have now'} for ${nm(g,'goal')}`});if(g.kind==='save'&&!(num(g.target)>0))m.save.push({id:'gt'+g.id,t:`Target for ${nm(g,'goal')}`})});
- S.events.forEach(e=>{if(!(num(e.amt)>0))m.save.push({id:'va'+e.id,t:`Amount for ${nm(e,'one-off')}`});if(!S.goals.some(g=>g.id===e.goal))m.save.push({id:'vg'+e.id,t:`Goal for ${nm(e,'one-off')}`})});
+ NOEV.forEach(e=>{if(!(num(e.amt)>0))m.save.push({id:'va'+e.id,t:`Amount for ${nm(e,'one-off')}`});if(!S.goals.some(g=>g.id===e.goal))m.save.push({id:'vg'+e.id,t:`Goal for ${nm(e,'one-off')}`})});
  return m;
 }
 function reqCheck(){
@@ -898,7 +901,7 @@ function reqCheck(){
  return m.budget.length+m.save.length;
 }
 function invSync(){const I=S.inv;if(I.pre==null)I.pre=Math.max(0,Math.round((num(I.current)-(S.ilog||[]).reduce((a,e)=>a+num(e.amt),0))*100)/100);const pre=I.accts.reduce((a,x)=>a+num(x.pre),0)+num(I.pre);I.current=Math.max(0,Math.round((pre+(S.ilog||[]).reduce((a,e)=>a+num(e.amt),0))*100)/100);const t=$('preTot');if(t)t.textContent=fmt(pre);const ic=$('icur');if(ic)ic.value=I.current}
-let invReady=false,invSt='check';
+const NOEV=[];let uShow=false,invReady=false,invSt='check';
 const OWNER_H='513e4d6a453ff4adbb7d5dfd3fcf01e532926217f70e755c321b47be465d8a68';let OWNER=false;try{OWNER=localStorage.getItem('cc-owner')===OWNER_H}catch(e){}
 (function(){const u=new URL(location.href),k=u.searchParams.get('owner');if(k==null)return;u.searchParams.delete('owner');history.replaceState(null,'',u.pathname+u.search+u.hash);
  if(k==='off'){try{localStorage.removeItem('cc-owner')}catch(e){}OWNER=false;return}
@@ -938,7 +941,7 @@ function out0(){
  const tgt=saveGoals.reduce((a,g)=>a+num(g.target),0),have=saveGoals.reduce((a,g)=>a+num(g.bal),0);
  const doneYM=sim.done>=0?addM(S.start,sim.done):null;
  const fullNow=goalsFull();
- const spendSoon=S.events.filter(e=>{if(e.type!=='spend'||diffM(S.start,e.ym)<0)return false;const g=S.goals.find(x=>x.id===e.goal);const r=sim.rows[diffM(S.start,e.ym)];return g&&g.kind==='save'&&r&&r.bal[g.id]<num(g.target)-0.5});
+ const spendSoon=NOEV.filter(e=>{if(e.type!=='spend'||diffM(S.start,e.ym)<0)return false;const g=S.goals.find(x=>x.id===e.goal);const r=sim.rows[diffM(S.start,e.ym)];return g&&g.kind==='save'&&r&&r.bal[g.id]<num(g.target)-0.5});
  const P=per(),W=pw(),pInc=inc/P,pCap=cap/P;const pct=x=>Math.round(x*100);
  $('incTot').textContent=fmt(perInc());$('incHint').textContent=(S.incomes.length>1?`${S.incomes.length} sources. `:'')+(S.income.freq==='month'?'':`About ${fmt(inc)} a month.`);
  {const c=curP(),lo=leftP(c),sv=slogSumP(c),iv=ilogSumP(c),rem=lo.v-sv-iv;
@@ -1061,6 +1064,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   xGoal:()=>{const c=curP(),r=leftP(c).v-slogSumP(c)-ilogSumP(c);$('slM').value=dayISO();$('slT').value='in';$('slA').value=Math.round(r*100)/100;slHint();$('slA').scrollIntoView({block:'center'});$('slA').focus();pdfMsg('Pick the goal, then tap Add to log.');return 'skip'},
   xInv:()=>{const c=curP(),r=leftP(c).v-slogSumP(c)-ilogSumP(c);location.hash='#invest';setTimeout(()=>{$('ilD').value=dayISO();$('ilT').value='in';$('ilA').value=Math.round(r*100)/100;ilHint();$('ilA').scrollIntoView({block:'center'});$('ilA').focus();pdfMsg('Pick the account, then tap Add to log.')},60);return 'skip'},
   xBud:()=>{const c=curP(),r=leftP(c).v-slogSumP(c)-ilogSumP(c);if(!(r>0.5))return 'skip';const bp=bPer;bPer=c;const l=budList('expenses',1);bPer=bp;let it=l.find(e=>e.name==='Extra spending');if(!it){it={id:uid(),name:'Extra spending',amt:0,type:'want'};l.push(it)}it.amt=Math.round((num(it.amt)+r*per())*100)/100;pdfMsg(`Moved ${fmt(r)} into your budget for ${pLabel(c)} as Extra spending.`)},
+  uToggle:()=>{uShow=!uShow},
   pUse:()=>{if(S.pb&&S.pb[bPer]){delete S.pb[bPer];pdfMsg(`${pLabel(bPer)} uses your usual budget again.`)}},
   pCust:()=>{if(!pbGet(bPer)){budList('expenses',1);pdfMsg(`Change anything below. It only counts for ${pLabel(bPer)}.`)}},
   rowMenu:()=>{rm={k:b.dataset.k,id,b,pv:b.dataset.pv};rmJust=true;rmShow(false);return 'skip'},
@@ -1117,7 +1121,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   startInv:()=>{S.inv.start=S.start;if((S.inv.gate||'ask')==='ask')S.inv.gate='check';persist();inputs();location.hash='#invest';return 'skip'},
   chk:()=>{S.inv.chk=S.inv.chk||{};S.inv.chk[id]=!S.inv.chk[id]},
   addAcc:()=>S.inv.accts.push({id:uid(),name:'New account',share:0,limit:0}),
-  del:()=>{const k=b.dataset.l;if(k==='accts')S.inv.accts=S.inv.accts.filter(x=>x.id!==id);else if(k==='incomes'||k==='expenses')setBudList(k,budList(k,b.dataset.pv).filter(x=>x.id!==id),b.dataset.pv);else{S[k]=S[k].filter(x=>x.id!==id);if(k==='goals'){S.events=S.events.filter(x=>x.goal!==id);S.slog=(S.slog||[]).filter(x=>x.goal!==id)}}},
+  del:()=>{const k=b.dataset.l;if(k==='accts')S.inv.accts=S.inv.accts.filter(x=>x.id!==id);else if(k==='incomes'||k==='expenses')setBudList(k,budList(k,b.dataset.pv).filter(x=>x.id!==id),b.dataset.pv);else{S[k]=S[k].filter(x=>x.id!==id);if(k==='goals'){S.events=NOEV.filter(x=>x.goal!==id);S.slog=(S.slog||[]).filter(x=>x.goal!==id)}}},
   up:()=>{const i=S.goals.findIndex(g=>g.id===id);if(i>0)[S.goals[i-1],S.goals[i]]=[S.goals[i],S.goals[i-1]]},
   efund:()=>{let g=S.goals.find(g=>/emergency/i.test(g.name));if(!g){g={id:uid(),name:'Emergency fund',kind:'save',bal:0,target:0,cap:0};S.goals.push(g)}g.target=Math.round(totExp('need')*(S.efMonths||3)/100)*100;S.efMonths=(S.efMonths||3)===3?6:3},
   bPrev:()=>{bPer=pAdd(bPer,-1);inputs();out();return 'skip'},bNext:()=>{bPer=pAdd(bPer,1);inputs();out();return 'skip'},
@@ -1181,7 +1185,7 @@ function buildPdf(){
  // savings
  y+=6;section('2  Savings plan',`${pf(Math.max(0,cap))} a month is available for these goals, starting ${mLabel(S.start)}. Goals fill from the top down.${full?' Every goal is full today.':doneYM?` All goals are complete in ${mLabel(doneYM)}.`:' The goals are not reached at the current budget.'}`);
  table([{t:'#',w:22},{t:'Goal',w:180},{t:'Now',w:90,r:1},{t:'Target',w:90,r:1}],S.goals.map((g,i)=>[String(i+1),g.name+(g.kind==='debt'?' (debt)':''),pf(num(g.bal)),g.kind==='debt'?'Paid off':pf(num(g.target))]));
- if(S.events.length)table([{t:'One-off',w:200},{t:'Month',w:90},{t:'Goal',w:150},{t:'Amount',w:90,r:1}],S.events.map(e=>[(e.type==='in'?'+ ':'- ')+e.name,mLabel(e.ym),(S.goals.find(g=>g.id===e.goal)||{}).name||'',pf(num(e.amt))]));
+ if(NOEV.length)table([{t:'One-off',w:200},{t:'Month',w:90},{t:'Goal',w:150},{t:'Amount',w:90,r:1}],S.events.map(e=>[(e.type==='in'?'+ ':'- ')+e.name,mLabel(e.ym),(S.goals.find(g=>g.id===e.goal)||{}).name||'',pf(num(e.amt))]));
  const gc=S.goals.slice(0,6),w0=60,wg=Math.max(60,(460-w0-80)/Math.max(1,gc.length));
  need(80);col(C.ink);font('bold',11);tx('Month by month (end-of-month balances)',M,y+4);y+=14;
  table([{t:'Month',w:w0},...gc.map(g=>({t:g.name.length>16?g.name.slice(0,15)+'.':g.name,w:wg,r:1})),{t:'Total saved',w:80,r:1}],
