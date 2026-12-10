@@ -481,7 +481,7 @@ h1,h2,.big,.strip b,.fromb b,.dc b,.inctot b{font-family:Fraunces,Georgia,serif;
     <div class="inctot"><span>Total spending</span><b id="expTot"></b></div>
     <div class="acts"><button data-a="addExp">+ Add expense</button></div>
     </div></div>
-    <div class="bub pbar" id="pbar"><h3>Each pay period<button class="info" type="button" data-a="info" data-tip="Every pay period uses your usual pay period above. Pick a pay period to set its payday and the next one, or customize its budget for a bonus or a big bill. Track and Save use each pay period's own budget. Renaming a usual item also renames it in customized pay periods." aria-label="More info" aria-expanded="false">i</button></h3><div id="pbarIn"></div><div id="pRows"></div><div id="pbarQ"></div></div>
+    <div class="bub pbar" id="pbar"><h3>Each pay period<button class="info" type="button" data-a="info" data-tip="Every pay period uses your usual pay period above. Pick a pay period to set its payday and the next one, or customize its budget for a bonus or a big bill. Track and Save use each pay period's own budget. Renaming a usual item also renames it in customized pay periods." aria-label="More info" aria-expanded="false">i</button></h3><div id="pbarIn"></div><div id="pRows"></div><div id="pbarE"></div><div id="pRowsE"></div><div id="pbarQ"></div></div>
     </div>
   </div>
   <div class="res panel"><div class="needbox" id="nb-budget"></div><div class="dsl" id="dsl"><div id="dHead" class="dhd"></div><div id="bTop"></div><div class="bgrid"><div class="donut" id="donutBox"><svg id="donut" role="img" aria-label="Where your pay goes"></svg><div class="dc" id="dc"></div></div><div class="bars" id="bBars"></div></div></div><div id="bNote"></div><div id="bLineBox"><h3 id="bLineH">Budget vs spending</h3><div class="fig"><svg id="budLineC" role="img" aria-label="Budget and spending by pay period"></svg><div class="tip" hidden></div></div><div class="tleg"><span><i style="--c:var(--b)"></i>Budget</span><span><i style="--c:var(--coral)"></i>Spent (from Track)</span><span><i style="--c:var(--mut);height:2px;vertical-align:3px"></i>Pay</span></div></div></div>
@@ -698,7 +698,7 @@ function pLabel(id,sh){const id0=id;id=pS(id);const f=S.income.freq,d=new Date(i
 function pTick(id){const f=S.income.freq,d=new Date(id+'T00:00');return f==='year'&&id.slice(5)==='01-01'?String(d.getFullYear()):f==='month'&&id.slice(8)==='01'?d.toLocaleDateString('en',{month:'short'}):d.toLocaleDateString('en',{month:'short',day:'numeric'})}
 // ---------- a budget can be changed for one pay period; everything else keeps the usual budget
 let wpBase=null;
-function pbGet(p){const o=S.pb&&S.pb[p];if(!o)return null;if(Array.isArray(o.exp))return o;const bi=wpBase?wpBase.i:S.incomes,be=wpBase?wpBase.e:S.expenses;
+function pbGet(p){const o=S.pb&&S.pb[p];if(!o)return null;if(Array.isArray(o.exp)){if(o.ci===false)o.inc=wpBase?wpBase.i:S.incomes;if(o.ce===false)o.exp=wpBase?wpBase.e:S.expenses;return o}const bi=wpBase?wpBase.i:S.incomes,be=wpBase?wpBase.e:S.expenses;
  return S.pb[p]={inc:bi.map(x=>({...x,amt:o.inc&&o.inc[x.id]!=null?o.inc[x.id]:x.amt})),exp:be.map(e=>({...e,amt:o.exp&&o.exp[e.id]!=null?o.exp[e.id]:e.amt}))}}
 function pbNames(){if(!S.pb)return;const nm={};[...S.incomes,...S.expenses].forEach(x=>nm[x.id]=x.name);Object.keys(S.pb).forEach(k=>{const o=S.pb[k];if(o&&Array.isArray(o.exp))[...o.inc,...o.exp].forEach(x=>{if(nm[x.id]!=null)x.name=nm[x.id]})})}
 function withP(p,fn){const o=p?pbGet(p):null;if(!o&&!wpBase)return fn();const ke=S.expenses,ki=S.incomes,outer=!!wpBase;if(!outer)wpBase={e:ke,i:ki};
@@ -813,10 +813,15 @@ function gCards(){S.goals.forEach(g=>{const v=$('gv'+g.id);if(!v)return;const d=
  const br=$('gbr'+g.id);br.style.width=(d?(b<=0.5?100:0):pc)+'%';br.parentNode.hidden=d&&b>0.5})}
 const incRow=(x,pv)=>`<div class="row r-inc"><div><label for="${pv}in${x.id}">Source</label><input id="${pv}in${x.id}" data-l="incomes"${pv?' data-pv="1"':''} data-id="${x.id}" data-f="name" value="${esc(x.name)}"></div><div><label for="${pv}ia${x.id}">${pw()[3]}</label><input id="${pv}ia${x.id}" type="number" min="0" step="50" inputmode="decimal" data-l="incomes"${pv?' data-pv="1"':''} data-id="${x.id}" data-f="amt" value="${esc(x.amt)}"></div><button class="x pen" aria-label="Edit or delete ${esc(x.name)}" title="Edit or delete" data-a="rowMenu" data-k="incomes"${pv?' data-pv="1"':''} data-id="${x.id}"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button></div>`;
 const expRow=(e,pv)=>`<div class="row r-exp"><div><label for="${pv}en${e.id}">Item</label><input id="${pv}en${e.id}" data-l="expenses"${pv?' data-pv="1"':''} data-id="${e.id}" data-f="name" value="${esc(e.name)}"></div><div><label for="${pv}ea${e.id}">${pw()[3]}</label><input id="${pv}ea${e.id}" type="number" min="0" step="10" data-l="expenses"${pv?' data-pv="1"':''} data-id="${e.id}" data-f="amt" value="${esc(e.amt)}"></div><div class="ty"><label for="${pv}et${e.id}">Type</label><select id="${pv}et${e.id}" data-l="expenses"${pv?' data-pv="1"':''} data-id="${e.id}" data-f="type">${opt('need','Need',e.type)}${opt('want','Want',e.type)}</select></div><button class="x pen" aria-label="Edit or delete ${esc(e.name)}" title="Edit or delete" data-a="rowMenu" data-k="expenses"${pv?' data-pv="1"':''} data-id="${e.id}"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button></div>`;
-function pRowsSync(){$('incTot').textContent=fmt(withP(null,()=>perInc()));$('expTot').textContent=fmt(-withP(null,()=>S.expenses.reduce((a,e)=>a+num(e.amt),0)));const el=$('pRows');if(!el)return;const has=!!pbGet(bPer);if(has!==!!el.querySelector('#pexps')||el.dataset.p!==bPer){el.dataset.p=bPer;pRowsR()}else if(has){const o=pbGet(bPer);const tt=el.querySelectorAll('.inctot b');if(tt[0])tt[0].textContent=fmt(o.inc.reduce((a,x)=>a+num(x.amt),0));if(tt[1])tt[1].textContent=fmt(-o.exp.reduce((a,e)=>a+num(e.amt),0));[...o.inc,...o.exp].forEach(x=>el.querySelectorAll(`input[data-f=name][data-id="${x.id}"]`).forEach(f=>{if(f!==document.activeElement)f.value=x.name}))}}
-function pRowsR(){const el=$('pRows');if(!el)return;const o=pbGet(bPer);if(!o){el.innerHTML='';return}const P=per();
- el.innerHTML=`<h4>Income</h4><div id="pincs">${o.inc.map(x=>incRow(x,'p')).join('')||'<p class="mut small">No income for this period.</p>'}</div><div class="inctot"><span>Total income</span><b>${fmt(o.inc.reduce((a,x)=>a+num(x.amt),0))}</b></div><div class="acts"><button data-a="addInc" data-pv="1">+ Add income</button></div><h4>Spending</h4><div id="pexps">${o.exp.map(e=>expRow(e,'p')).join('')||'<p class="mut small">No spending for this period.</p>'}</div><div class="inctot"><span>Total spending</span><b>${fmt(-o.exp.reduce((a,e)=>a+num(e.amt),0))}</b></div><div class="acts"><button data-a="addExp" data-pv="1">+ Add expense</button></div>`;lockRows()}
-function pbarR(){const o=pbGet(bPer),c=curP(),n=pNoun(),lab=bPer===c?'This '+n:bPer<c?'Past '+n:'Coming '+n,cust=!!o,has=!!payD();
+function pRowsSync(){$('incTot').textContent=fmt(withP(null,()=>perInc()));$('expTot').textContent=fmt(-withP(null,()=>S.expenses.reduce((a,e)=>a+num(e.amt),0)));const el=$('pRows'),ee=$('pRowsE');if(!el||!ee)return;const o=pbGet(bPer),ci=!!o&&o.ci!==false,ce=!!o&&o.ce!==false;
+ if(ci!==!!el.querySelector('#pincs')||ce!==!!ee.querySelector('#pexps')||el.dataset.p!==bPer){el.dataset.p=bPer;pRowsR();return}
+ if(ci){const t=el.querySelector('.inctot b');if(t)t.textContent=fmt(o.inc.reduce((a,x)=>a+num(x.amt),0))}
+ if(ce){const t=ee.querySelector('.inctot b');if(t)t.textContent=fmt(-o.exp.reduce((a,e)=>a+num(e.amt),0))}
+ if(o)[...(ci?o.inc:[]),...(ce?o.exp:[])].forEach(x=>document.querySelectorAll(`#pRows input[data-f=name][data-id="${x.id}"],#pRowsE input[data-f=name][data-id="${x.id}"]`).forEach(f=>{if(f!==document.activeElement)f.value=x.name}))}
+function pRowsR(){const el=$('pRows'),ee=$('pRowsE');if(!el||!ee)return;const o=pbGet(bPer),ci=!!o&&o.ci!==false,ce=!!o&&o.ce!==false;
+ el.innerHTML=ci?`<div id="pincs">${o.inc.map(x=>incRow(x,'p')).join('')||'<p class="mut small">No income for this period.</p>'}</div><div class="inctot"><span>Total income</span><b>${fmt(o.inc.reduce((a,x)=>a+num(x.amt),0))}</b></div><div class="acts"><button data-a="addInc" data-pv="1">+ Add income</button></div>`:'';
+ ee.innerHTML=ce?`<div id="pexps">${o.exp.map(e=>expRow(e,'p')).join('')||'<p class="mut small">No spending for this period.</p>'}</div><div class="inctot"><span>Total spending</span><b>${fmt(-o.exp.reduce((a,e)=>a+num(e.amt),0))}</b></div><div class="acts"><button data-a="addExp" data-pv="1">+ Add expense</button></div>`:'';lockRows()}
+function pbarR(){const o=pbGet(bPer),c=curP(),n=pNoun(),lab=bPer===c?'This '+n:bPer<c?'Past '+n:'Coming '+n,ci=!!o&&o.ci!==false,ce=!!o&&o.ce!==false,cust=ci||ce,has=!!payD();
  const pv=pAdd(bPer,-1),nx=pAdd(bPer,1),me=pS(bPer),nxS=pS(nx),mvMe=S.payMove&&S.payMove[bPer],mvNx=S.payMove&&S.payMove[nx],st=S.bStart||null;
  const dd=(iso,k)=>{const d=new Date(iso+'T00:00');d.setDate(d.getDate()+k);return isoD(d)};
  // start budgeting from the last or the next payday
@@ -828,10 +833,12 @@ function pbarR(){const o=pbGet(bPer),c=curP(),n=pNoun(),lab=bPer===c?'This '+n:b
   <div class="pq">${Q(`When is the next payday?`)}<div class="seg" role="group" aria-label="Next payday"><button data-a="pMoveReset" aria-pressed="${!mvNx&&!nxPick}">Usual<small>${dWk(nx)}</small></button><button data-a="nxPick" aria-pressed="${!!mvNx||nxPick}">Different date</button></div>${mvNx||nxPick?`<div class="pmove"><label class="sr" for="pMove">Next payday</label><input type="date" id="pMove" data-k="payMove" value="${nxS}" min="${dd(me,1)}" max="${dd(pAdd(nx,1),-1)}"></div>`:''}
   <p class="pnote">${mvMe&&mvMe<bPer?`Don't spend it all at once. `:''}This pay has to last until <b>${dWk(nxS)}</b>${mvNx?` (usually ${dWk(nx)})`:''}, ${dayN(me,nxS)} days.</p></div>`:'';
  $('pbarIn').innerHTML=`<div class="tnav"><button class="x" data-a="bPrev" aria-label="Previous ${n}" title="Previous ${n}" ${st&&bPer<=st?'disabled':''}>‹</button><b>${pLabel(bPer)}<small>${lab}</small></b><button class="x" data-a="bNext" aria-label="Next ${n}" title="Next ${n}">›</button></div>
- ${pays}<div class="pq">${Q(`Does this ${n} follow your usual budget?`)}<div class="seg" role="group" aria-label="Usual budget for this ${n}"><button data-a="pUse" aria-pressed="${!cust}">Yes</button><button data-a="pCust" aria-pressed="${cust}">No, customize</button></div>
- ${cust?`<p class="small mut">Change income and spending below. It only counts for ${pLabel(bPer)}. A bonus goes in income.</p>`:''}</div>`;
- $('pbarQ').innerHTML=cust||mvMe?`<div class="pq">${Q('Is this your new usual from now on?')}<div class="seg" role="group" aria-label="Make it your usual">${cust?`<button data-a="pMakeUsual">Just the budget</button>`:''}${mvMe?`<button data-a="pMakePay">Just the payday</button>`:''}</div>
-  <p class="small mut">${cust?`<b>Just the budget:</b> your usual budget above becomes this one. `:''}${mvMe?`<b>Just the payday:</b> ${dWk(mvMe)} sets your usual payday from now on. `:''}Earlier ${n}s keep what they had. Skip this if it's a one-off.</p></div>`:''}
+ ${pays}<div class="pq">${Q(`Is this ${n}'s income your usual?`)}<div class="seg" role="group" aria-label="Income this ${n}"><button data-a="pIncU" aria-pressed="${!ci}">Yes<small>${fmt(withP(null,()=>perInc()))}</small></button><button data-a="pIncC" aria-pressed="${ci}">No, change it</button></div>
+ ${ci?`<p class="small mut">Change it below for ${pLabel(bPer)} only, like a bonus or fewer shifts.</p>`:''}</div>`;
+ $('pbarE').innerHTML=`<div class="pq">${Q(`Is this ${n}'s budget your usual?`)}<div class="seg" role="group" aria-label="Spending this ${n}"><button data-a="pExpU" aria-pressed="${!ce}">Yes<small>${fmt(withP(null,()=>S.expenses.reduce((a,e)=>a+num(e.amt),0)))}</small></button><button data-a="pExpC" aria-pressed="${ce}">No, change it</button></div>
+ ${ce?`<p class="small mut">Change your spending below for ${pLabel(bPer)} only.</p>`:''}</div>`;
+ $('pbarQ').innerHTML=cust||mvMe?`<div class="pq">${Q('Make any of this your new usual?')}<div class="seg" role="group" aria-label="Make it your usual">${ci?`<button data-a="pMakeInc">Income</button>`:''}${ce?`<button data-a="pMakeExp">Budget</button>`:''}${mvMe?`<button data-a="pMakePay">Payday</button>`:''}</div>
+  <p class="small mut">Tap what stays from now on: it replaces your usual above. Earlier ${n}s keep what they had. Skip this if it's a one-off.</p></div>`:''}
 let dLast=null;
 function dSlide(){const c=curP(),n=pNoun(),ps=[...Array(6)].map((_,i)=>pAdd(c,i-2)),k=ps.indexOf(bPer),o=pbGet(bPer);
  $('dHead').innerHTML=`<b>${pLabel(bPer)}</b><span>${bPer===c?'This '+n:bPer<c?'Past '+n:'Coming '+n} | ${o?'<i class="chip">customized</i>':'usual budget'}</span>`;
@@ -1091,6 +1098,17 @@ function out0(){
   return svg});
 }
 
+/* one pay period's income or spending: usual (follows the usual list) or its own copy */
+const pClone=x=>JSON.parse(JSON.stringify(x));
+function pEnsure(p){S.pb=S.pb||{};if(!S.pb[p])S.pb[p]={inc:S.incomes,exp:S.expenses,ci:false,ce:false};return pbGet(p)}
+function pPart(k,own){const f=k==='inc'?'ci':'ce';if(!own){const o=pbGet(bPer);if(!o)return;o[f]=false;if(o.ci===false&&o.ce===false)delete S.pb[bPer];return}
+ const o=pEnsure(bPer);if(o[f]!==false)return;o[k]=pClone(k==='inc'?S.incomes:S.expenses);o[f]=true;pdfMsg(`Change it below. It only counts for ${pLabel(bPer)}.`)}
+function pMake(k){const f=k==='inc'?'ci':'ce',L=k==='inc'?'incomes':'expenses',o=pbGet(bPer);if(!o||o[f]===false)return;const old=pClone(S[L]);
+ const from=S.bStart&&S.bStart<bPer?S.bStart:curP()<bPer?curP():null;
+ if(from)for(let p=from;p<bPer;p=pAdd(p,1)){const q=pEnsure(p);if(q[f]===false){q[k]=pClone(old);q[f]=true}}
+ S[L]=pClone(o[k]);o[f]=false;if(o.ci===false&&o.ce===false)delete S.pb[bPer];
+ pdfMsg(`${k==='inc'?'Income':'Budget'} from ${pLabel(bPer)} is your new usual.`+(from?' Earlier pay periods keep the old one.':''))}
+
 /* ---------- events ---------- */
 function setPath(k,v){const p=k.split('.');let o=S;while(p.length>1)o=o[p.shift()];o[p[0]]=v}
 function onEdit(e){const t=e.target;if(e.type==='change'&&t.tagName!=='SELECT')return;
@@ -1112,8 +1130,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   xGoal:()=>{const c=curP(),r=leftP(c).v-slogSumP(c)-ilogSumP(c);$('slM').value=dayISO();$('slT').value='in';$('slA').value=Math.round(r*100)/100;slHint();$('slA').scrollIntoView({block:'center'});$('slA').focus();pdfMsg('Pick the goal, then tap Add to log.');return 'skip'},
   xInv:()=>{const c=curP(),r=leftP(c).v-slogSumP(c)-ilogSumP(c);location.hash='#invest';setTimeout(()=>{$('ilD').value=dayISO();$('ilT').value='in';$('ilA').value=Math.round(r*100)/100;ilHint();$('ilA').scrollIntoView({block:'center'});$('ilA').focus();pdfMsg('Pick the account, then tap Add to log.')},60);return 'skip'},
   xBud:()=>{const c=curP(),r=leftP(c).v-slogSumP(c)-ilogSumP(c);if(!(r>0.5))return 'skip';const bp=bPer;bPer=c;const l=budList('expenses',1);bPer=bp;let it=l.find(e=>e.name==='Extra spending');if(!it){it={id:uid(),name:'Extra spending',amt:0,type:'want'};l.push(it)}it.amt=Math.round((num(it.amt)+r*per())*100)/100;pdfMsg(`Moved ${fmt(r)} into your budget for ${pLabel(c)} as Extra spending.`)},
-  pUse:()=>{if(S.pb&&S.pb[bPer]){delete S.pb[bPer];pdfMsg(`${pLabel(bPer)} uses your usual budget again.`)}},
-  pCust:()=>{if(!pbGet(bPer)){budList('expenses',1);pdfMsg(`Change anything below. It only counts for ${pLabel(bPer)}.`)}},
+  pIncU:()=>pPart('inc',false),pIncC:()=>pPart('inc',true),pExpU:()=>pPart('exp',false),pExpC:()=>pPart('exp',true),
+  pMakeInc:()=>pMake('inc'),pMakeExp:()=>pMake('exp'),
   rowMenu:()=>{rm={k:b.dataset.k,id,b,pv:b.dataset.pv};rmJust=true;rmShow(false);return 'skip'},
   rmDel:()=>{rmJust=true;rmShow(true);return 'skip'},
   rmEdit:()=>{const {k,id:i,pv}=rm||{};$('rowMenu').hidden=true;rm=null;if(k==='tx'){const t=T.tx.find(x=>x.id===i);if(!t)return 'skip';location.hash='#track';$('txD').value=t.d;$('txT').value=t.type;fillTxCats();$('txC').value=t.cat;$('txA').value=t.amt;$('txN').value=t.note||'';editUI('tx',i);$('txA').scrollIntoView({block:'center'});$('txA').focus()}
@@ -1187,7 +1205,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
    if(mine)S.pb[nd]=mine;fut.forEach(e=>{const id=pOf(e.s);if(!S.pb[id])S.pb[id]=e.pb});
    if(from)S.bStart=pOf0(olds[0].s);bPer=nd;tPer=null;pdfMsg(`Your usual payday is now ${dWk(nd)} and every ${pNoun()} after.`)},
   bStart:()=>{S.bStart=id;bPer=id;pdfMsg(`Budgeting starts ${dWk(pS(id))}.`)},
-  pMakeUsual:()=>{const o=pbGet(bPer);if(!o)return;const cl=x=>JSON.parse(JSON.stringify(x)),old={inc:cl(S.incomes),exp:cl(S.expenses)};S.pb=S.pb||{};const from=S.bStart&&S.bStart<bPer?S.bStart:curP()<bPer?curP():null;if(from)for(let p=from;p<bPer;p=pAdd(p,1))if(!S.pb[p])S.pb[p]=cl(old);S.incomes=cl(o.inc);S.expenses=cl(o.exp);delete S.pb[bPer];pdfMsg(`${pLabel(bPer)} is your new usual budget.`+(from?' Earlier pay periods keep the old one.':''))},
   pbReset:()=>{if(S.pb)delete S.pb[bPer];pdfMsg(`Back to your usual budget for ${pLabel(bPer)}.`)},
   info:()=>{infoShow(b);return 'skip'},
   reset:()=>toggleEx(),clear:()=>{S=blank();T={tx:[]};persistT()},
