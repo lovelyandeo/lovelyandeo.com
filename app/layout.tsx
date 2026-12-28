@@ -24,13 +24,13 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jbmono", wei
 export const metadata: Metadata = {
   title: "Lovely Andeo | Space market intelligence, aerospace and outreach",
   description:
-    "Lovely Andeo is a Space Market Intelligence Analyst at Resonance, a University of Toronto aerospace MASc graduate, and founder of SEDS Philippines.",
+    "Lovely Andeo is a Strategy Analyst at Resonance, a University of Toronto aerospace MASc graduate, and founder of SEDS Philippines.",
   keywords: "space industry, market intelligence, aerospace engineering, AI, space robotics, Canadarm3, SEDS Philippines",
   authors: [{ name: "Lovely Andeo" }],
   openGraph: {
     title: "Lovely Andeo | Space market intelligence, aerospace and outreach",
     description:
-      "Space market intelligence analyst, aerospace MASc graduate and founder of SEDS Philippines.",
+      "Strategy analyst, aerospace MASc graduate and founder of SEDS Philippines.",
     type: "website",
   },
     generator: 'v0.dev'

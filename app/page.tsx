@@ -36,7 +36,7 @@ const milestones = [
   {
     date: "Nov 2026",
     short: "Joined Resonance",
-    title: "Space Market Intelligence Analyst, Resonance",
+    title: "Strategy Analyst, Resonance",
     text: "Translating data into insights on the companies, missions, funding rounds and partnerships shaping the space industry, for Space Insider.",
   },
 ]
@@ -1112,7 +1112,7 @@ export default function Portfolio() {
           </div>
           <div className={`${sub} p-5 sm:p-8 flex flex-col justify-center`}>
             <p className="text-base sm:text-lg text-[#e1e4f5] leading-relaxed mb-5">
-              I'm a Space Market Intelligence Analyst at Resonance, working on Space Insider. I analyze the
+              I'm a Strategy Analyst at Resonance, working on Space Insider. I analyze the
               whole space industry, from companies, missions, funding rounds, news to market size, then turn it into analysis
               and forecasts people can act on.
             </p>
