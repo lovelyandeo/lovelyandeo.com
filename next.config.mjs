@@ -18,7 +18,11 @@ const nextConfig = {
   },
   async redirects() {
     // Old name: files under the old folder (icons, share image, manifest) moved to the new one
-    return [{ source: '/tools/money-plan/:path+', destination: '/tools/cash-comet/:path+', permanent: true }]
+    return [
+      { source: '/tools/money-plan/:path+', destination: '/tools/cash-comet/:path+', permanent: true },
+      // Short link for the sky calendar, easy to say and send
+      { source: '/sky', destination: '/tools/sky-2027', permanent: false },
+    ]
   },
 }
 
