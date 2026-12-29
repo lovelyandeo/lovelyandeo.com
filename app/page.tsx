@@ -859,11 +859,16 @@ function ShopScreen() {
   )
 }
 
-// ---------- Tools: a comet tracker; Cash Comet is object CC-01
+// ---------- Tools: an object tracker; the comet is Cash Comet, the planet close to the Sun is the sky calendar
+const TOOLS = [
+  { code: "CC-01", tab: "Cash Comet", tag: "cc-01 | free tool", t: "Cash Comet budget planner", p: "Plan every pay, see when your savings goals are done, then project your investments. Your numbers stay on your device.", href: "/tools/cash-comet", cta: "Open Cash Comet" },
+  { code: "SKY-27", tab: "Sky Calendar", tag: "sky-27 | free tool", t: "2027 Sky Calendar", p: "Pick your country to see which meteor showers, eclipses and planets are visible from there, and the best times to look.", href: "/tools/sky-calendar", cta: "Open the calendar" },
+]
 const COMET_ORB = { cx: 360, cy: 205, rx: 205, ry: 115, rot: (-14 * Math.PI) / 180 }
 const SUN = [305, 220]
 function ToolsScreen() {
-  const [track, setTrack] = useState(true)
+  const [sel, setSel] = useState(0)
+  const tool = TOOLS[sel]
   const [th, setTh] = useState(0.6)
   useEffect(() => {
     let raf = 0
@@ -879,12 +884,14 @@ function ToolsScreen() {
   const cx = COMET_ORB.cx + ex * Math.cos(COMET_ORB.rot) - ey * Math.sin(COMET_ORB.rot)
   const cy = COMET_ORB.cy + ex * Math.sin(COMET_ORB.rot) + ey * Math.cos(COMET_ORB.rot)
   const tail = (Math.atan2(cy - SUN[1], cx - SUN[0]) * 180) / Math.PI
+  // Three laps for each lap of the comet, on a small circle round the Sun
+  const px = SUN[0] + 66 * Math.cos(th * 3 + 2), py = SUN[1] + 66 * Math.sin(th * 3 + 2)
   return (
     <Stage
       title="Object tracker"
-      hint="Select the comet to track it"
+      hint="Select an object to track it"
       scene={
-        <Scene label="Comet tracker">
+        <Scene label="Object tracker">
           {STARS_B.map((st, i) => (
             <circle key={i} cx={st.x} cy={st.y} r={st.big ? 1.6 : 1} fill={cD} opacity=".35" className={st.blink ? "mc-blink" : ""} />
           ))}
@@ -894,6 +901,7 @@ function ToolsScreen() {
           <T x={305} y={250} a="middle" s={13} o={0.5}>
             SUN
           </T>
+          <circle cx={SUN[0]} cy={SUN[1]} r="66" fill="none" stroke={cA} strokeOpacity=".45" strokeDasharray="3 7" />
           {/* grid of the tracking window */}
           {[1, 2, 3].map((i) => (
             <line key={i} x1={i * 150} y1="0" x2={i * 150} y2="400" stroke={cA} strokeOpacity=".12" />
@@ -901,7 +909,7 @@ function ToolsScreen() {
           {[1, 2].map((i) => (
             <line key={i} x1="0" y1={i * 133} x2="600" y2={i * 133} stroke={cA} strokeOpacity=".12" />
           ))}
-          <Pick on={track} label="Cash Comet" onPick={() => setTrack((t) => !t)}>
+          <Pick on={sel === 0} label="Cash Comet" onPick={() => setSel(0)}>
             <g transform={`translate(${cx} ${cy})`}>
               <g transform={`rotate(${tail})`}>
                 <path d="M0 0 L70 0" stroke={cB} strokeWidth="8" strokeLinecap="round" opacity=".2" />
@@ -909,40 +917,50 @@ function ToolsScreen() {
               </g>
               <circle r="28" fill="transparent" className="hitring" stroke="transparent" />
               <circle r="8" fill={cB} className="glow" />
-              {track && <Lock r={20} />}
-              {track && <circle r="26" fill="none" stroke={cB} className="mc-ping" />}
-              <T x={22} y={-22} c={track ? cB : cD} o={track ? 1 : 0.7}>
+              {sel === 0 && <Lock r={20} />}
+              {sel === 0 && <circle r="26" fill="none" stroke={cB} className="mc-ping" />}
+              <T x={22} y={-22} c={sel === 0 ? cB : cD} o={sel === 0 ? 1 : 0.7}>
                 CC-01
               </T>
             </g>
           </Pick>
+          <Pick on={sel === 1} label="2027 Sky Calendar" onPick={() => setSel(1)}>
+            <g transform={`translate(${px} ${py})`}>
+              <circle r="28" fill="transparent" className="hitring" stroke="transparent" />
+              <circle r="8" fill={sel === 1 ? cB : cC} className={sel === 1 ? "glow" : ""} />
+              <ellipse rx="15" ry="4.5" fill="none" stroke={sel === 1 ? cB : cC} strokeWidth="1.5" transform="rotate(-20)" />
+              {sel === 1 && <Lock r={20} />}
+              {sel === 1 && <circle r="26" fill="none" stroke={cB} className="mc-ping" />}
+              <T x={22} y={-18} c={sel === 1 ? cB : cD} o={sel === 1 ? 1 : 0.7}>
+                SKY-27
+              </T>
+            </g>
+          </Pick>
           <T x={12} y={392} s={13} o={0.5}>
-            {track ? "TRACKING CC-01 | LOCK OK" : "NO OBJECT TRACKED"}
+            {`TRACKING ${tool.code} | LOCK OK`}
           </T>
         </Scene>
       }
     >
-      {track ? (
-        <Hud tag="cc-01 | cash comet | free tool" k="cc">
-          <div className={hT}>Cash Comet budget planner</div>
-          <p className={hP}>
-            Plan every pay, see when your savings goals are done, then project your investments. It runs in your browser, so your
-            numbers stay on your device.
-          </p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            <a href="/tools/cash-comet" className={hudGo}>
-              Open Cash Comet <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-            <a href="/tools" className={hudBtn}>
-              All tools
-            </a>
-          </div>
-        </Hud>
-      ) : (
-        <Hud tag="tracker | idle" k="idle">
-          <p className={hP}>Select the comet on the screen to see what it is.</p>
-        </Hud>
-      )}
+      <Hud tag={tool.tag} k={sel}>
+        <div className="mb-2 flex flex-wrap gap-1.5" role="group" aria-label="Choose a tool">
+          {TOOLS.map((x, i) => (
+            <button key={x.code} onClick={() => setSel(i)} aria-pressed={i === sel} className={`${hudBtn} ${i === sel ? "!ring-[#f2b64a] !text-[#f2b64a]" : ""}`}>
+              {x.tab}
+            </button>
+          ))}
+        </div>
+        <div className={hT}>{tool.t}</div>
+        <p className={hP}>{tool.p}</p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          <a href={tool.href} className={hudGo}>
+            {tool.cta} <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+          <a href="/tools" className={hudBtn}>
+            All tools
+          </a>
+        </div>
+      </Hud>
     </Stage>
   )
 }
