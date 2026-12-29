@@ -27,7 +27,7 @@ const tools = [
   {
     name: "2027 Sky Calendar",
     code: "SKY-27",
-    href: "/tools/sky-2027",
+    href: "/tools/sky-calendar",
     kicker: "stargazing | space events",
     blurb: "Pick your country to see the meteor showers, eclipses and planets visible from there in 2027, with the best times to look.",
     features: ["Visibility by country", "Best local times to look", "Add events to your calendar", "New and full Moon dates"],

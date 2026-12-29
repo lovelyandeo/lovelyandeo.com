@@ -21,7 +21,7 @@ const nextConfig = {
     return [
       { source: '/tools/money-plan/:path+', destination: '/tools/cash-comet/:path+', permanent: true },
       // Short link for the sky calendar, easy to say and send
-      { source: '/sky', destination: '/tools/sky-2027', permanent: false },
+      { source: '/sky', destination: '/tools/sky-calendar', permanent: false },
     ]
   },
 }

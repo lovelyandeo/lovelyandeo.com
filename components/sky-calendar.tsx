@@ -180,7 +180,7 @@ export default function SkyCalendar() {
             </li>
           </ul>
           <a
-            href={place ? `/tools/sky-2027/calendar.ics?c=${place.c}` : "/tools/sky-2027/calendar.ics"}
+            href={place ? `/tools/sky-calendar/calendar.ics?c=${place.c}` : "/tools/sky-calendar/calendar.ics"}
             className="mt-4 inline-flex items-center justify-center gap-2 min-h-[48px] bg-[#c78b22] hover:bg-[#b37b1b] text-[#1f1400] font-medium px-6 py-3 rounded-full transition-colors"
           >
             <CalendarPlus className="w-5 h-5" /> Add all {visible.length} to my calendar
