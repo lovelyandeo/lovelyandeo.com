@@ -59,8 +59,8 @@ export function Panel({
   children,
 }: {
   id?: string
-  label: string
-  status: string
+  label?: string // leave out for no label row
+  status?: string
   title?: string
   intro?: string
   children: React.ReactNode
@@ -68,14 +68,14 @@ export function Panel({
   return (
     <section id={id} className="px-3 sm:px-8 scroll-mt-20">
       <ConsoleBox className="max-w-6xl mx-auto">
-        <div className="flex items-center justify-between gap-4 px-4 sm:px-3 mb-5 font-mono-x text-[11px] sm:text-xs uppercase tracking-[0.14em] text-[#8f97cf]">
+        {label && (<div className="flex items-center justify-between gap-4 px-4 sm:px-3 mb-5 font-mono-x text-[11px] sm:text-xs uppercase tracking-[0.14em] text-[#8f97cf]">
           <span>module | {label}</span>
           <span className="flex items-center gap-2 text-right">
             <Led /> {status}
           </span>
-        </div>
+        </div>)}
         {title && (
-          <div className="px-2 sm:px-3 mb-5 sm:mb-7">
+          <div className={`px-2 sm:px-3 mb-5 sm:mb-7 ${label ? "" : "pt-5 sm:pt-3"}`}>
             <h2 className="font-display text-[28px] leading-tight sm:text-5xl text-[#f6f1ea]">{title}</h2>
             {intro && <p className="mt-3 text-base sm:text-lg text-[#c9cdea] leading-relaxed max-w-3xl">{intro}</p>}
           </div>

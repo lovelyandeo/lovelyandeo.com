@@ -1,8 +1,9 @@
 import data from "@/lib/sky-2027-places.json"
-import { noteFor, placeName, type Places } from "@/lib/sky-visibility"
+import { noteFor, placeAt, placeName, type Places } from "@/lib/sky-visibility"
 import { dayAfter, details, events, PAGE_URL } from "@/lib/sky-2027"
 
 // /tools/sky-calendar/calendar.ics is everything. ?c=PH keeps what that country can see, with its local times.
+// &z=1 picks another city in that country, and &e=perseids gives a single event.
 
 const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\n/g, "\\n")
 // Calendar files fold long lines at 75 bytes. City names can have accents, so count bytes and never split a character.
@@ -18,9 +19,10 @@ const fold = (s: string) => {
 }
 
 export function GET(req: Request) {
-  const code = new URL(req.url).searchParams.get("c")
-  const place = (data as unknown as Places).places.find((p) => p.c === code)
-  const list = events.map((e) => ({ e, note: place ? noteFor(e, place) : null })).filter((x) => !x.note || x.note.visible)
+  const q = new URL(req.url).searchParams
+  const only = events.find((e) => e.id === q.get("e"))
+  const place = placeAt((data as unknown as Places).places.find((p) => p.c === q.get("c")), Number(q.get("z")) || 0)
+  const list = (only ? [only] : events).map((e) => ({ e, note: place ? noteFor(e, place) : null })).filter((x) => only || !x.note || x.note.visible)
   const lines = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Lovely Andeo//2027 Sky Calendar//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     `X-WR-CALNAME:${esc(place ? `2027 Sky Calendar from ${placeName(place)}` : "2027 Sky Calendar")}`,
@@ -39,6 +41,6 @@ export function GET(req: Request) {
     "END:VCALENDAR",
   ]
   return new Response(lines.map(fold).join("\r\n") + "\r\n", {
-    headers: { "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'attachment; filename="2027-sky-calendar.ics"' },
+    headers: { "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'attachment; filename="' + (only ? only.id + "-2027" : "2027-sky-calendar") + '.ics"' },
   })
 }

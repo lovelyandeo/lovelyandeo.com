@@ -25,14 +25,12 @@ export default function SkyPage() {
       <SiteHeader />
       <main className="flex-1 pt-6 sm:pt-10 pb-14 sm:pb-20">
         <Panel
-          label="sky watch"
-          status="2027"
           title="2027 Sky Calendar"
-          intro="The space events you can see from Earth in 2027, with dates and the best times to look. You don't need a telescope for most of them."
+          intro="The space events you can see from Earth in 2027, with the best times to look. Most need no telescope."
         >
           <SkyCalendar />
 
-          <div className="grid lg:grid-cols-2 gap-4 sm:gap-5 mt-4 sm:mt-5">
+          <div className="mt-4 sm:mt-5">
             <section id="iss" className={`${sub} p-5 sm:p-7 scroll-mt-24`}>
               <h2 className="font-display text-2xl sm:text-3xl text-[#f6f1ea] mb-3">All year: the space station</h2>
               <p className="text-[#c9cdea] leading-relaxed mb-3">
@@ -47,24 +45,12 @@ export default function SkyPage() {
                 Get pass times from NASA's Spot the Station app
               </a>
             </section>
-
-            <section id="safety" className={`${sub} p-5 sm:p-7 scroll-mt-24`}>
-              <h2 className="font-display text-2xl sm:text-3xl text-[#f6f1ea] mb-3">Before you look at an eclipse</h2>
-              <ul className="space-y-2.5 text-[#c9cdea] leading-relaxed list-disc pl-5 marker:text-[#f2b64a]">
-                <li>Never look at the Sun without eclipse glasses marked ISO 12312-2. Sunglasses are not enough.</li>
-                <li>Take them off only during totality, when the Sun is completely covered. In a ring of fire or partial eclipse, that moment never comes.</li>
-                <li>Never look through a camera, binoculars or a telescope without a proper solar filter on the front, even with eclipse glasses on.</li>
-              </ul>
-              <a className={`${link} inline-block mt-3`} href="https://science.nasa.gov/eclipses/safety/" target="_blank" rel="noopener noreferrer">
-                NASA's eclipse safety guide
-              </a>
-            </section>
           </div>
 
           <section id="moon" className={`${sub} p-5 sm:p-7 mt-4 sm:mt-5 scroll-mt-24`}>
             <h2 className="font-display text-2xl sm:text-3xl text-[#f6f1ea] mb-2">Darkest and brightest nights</h2>
             <p className="text-[#c9cdea] leading-relaxed mb-5 max-w-3xl">
-              Plan stargazing around the new Moon, when the sky is darkest. Dates are in UTC, so they can shift by a day where you live.
+              Plan stargazing around the new Moon, when the sky is darkest. Dates are in UTC, so some fall a day earlier in the Americas.
             </p>
             <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
               {moons.map((m) => (
@@ -86,9 +72,10 @@ export default function SkyPage() {
               Meteor counts are for a perfect dark sky with the shower overhead, so expect fewer in real life. Sources: the{" "}
               <a className={link} href="https://www.imo.net/resources/calendar/" target="_blank" rel="noopener noreferrer">International Meteor Organization</a>,{" "}
               <a className={link} href="https://www.amsmeteors.org/calendar/" target="_blank" rel="noopener noreferrer">American Meteor Society</a>,{" "}
+              <a className={link} href="https://aa.usno.navy.mil/data/Earth_Seasons" target="_blank" rel="noopener noreferrer">US Naval Observatory</a>,{" "}
               <a className={link} href="https://science.nasa.gov/eclipses/future-eclipses/" target="_blank" rel="noopener noreferrer">NASA</a> and{" "}
               <a className={link} href="https://eclipsewise.com/solar/SEprime/2001-2100/SE2027Aug02Tprime.html" target="_blank" rel="noopener noreferrer">EclipseWise</a>.
-              Planet, Moon and season times, and what each country can see, are calculated for its capital city.
+              Planet and Moon times, and what each country can see, are calculated for its capital, plus one main city per time zone in larger countries.
             </p>
             <a className={`${link} inline-flex items-center gap-2 mt-4 text-base`} href="https://www.instagram.com/lovelyinorbit/" target="_blank" rel="noopener noreferrer">
               <Instagram className="w-4 h-4" /> Follow @lovelyinorbit for more space
