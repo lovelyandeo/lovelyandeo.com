@@ -7,7 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/`, changeFrequency: "monthly", priority: 1 },
     { url: `${BASE}/tools`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/tools/cash-comet`, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${BASE}/tools/sky-2027`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${BASE}/tools/sky-calendar`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/shop`, changeFrequency: "monthly", priority: 0.6 },
   ]
 }

@@ -13,8 +13,8 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: PAGE_URL },
-  openGraph: { title, description, url: PAGE_URL, type: "website", images: [{ url: "https://www.lovelyandeo.com/tools/sky-2027-og.png", width: 1200, height: 630, alt: "2027 Sky Calendar" }] },
-  twitter: { card: "summary_large_image", title, description, images: ["https://www.lovelyandeo.com/tools/sky-2027-og.png"] },
+  openGraph: { title, description, url: PAGE_URL, type: "website", images: [{ url: "https://www.lovelyandeo.com/tools/sky-calendar-og.png", width: 1200, height: 630, alt: "2027 Sky Calendar" }] },
+  twitter: { card: "summary_large_image", title, description, images: ["https://www.lovelyandeo.com/tools/sky-calendar-og.png"] },
 }
 
 const link = "text-[#f2b64a] underline underline-offset-4 decoration-[#f2b64a]/40 hover:decoration-[#f2b64a]"

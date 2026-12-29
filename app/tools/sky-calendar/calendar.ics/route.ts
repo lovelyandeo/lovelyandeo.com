@@ -2,7 +2,7 @@ import data from "@/lib/sky-2027-places.json"
 import { noteFor, placeName, type Places } from "@/lib/sky-visibility"
 import { dayAfter, details, events, PAGE_URL } from "@/lib/sky-2027"
 
-// /tools/sky-2027/calendar.ics is everything. ?c=PH keeps what that country can see, with its local times.
+// /tools/sky-calendar/calendar.ics is everything. ?c=PH keeps what that country can see, with its local times.
 
 const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\n/g, "\\n")
 // Calendar files fold long lines at 75 bytes. City names can have accents, so count bytes and never split a character.

@@ -192,4 +192,4 @@ export const dayAfter = (iso: string) => {
   return d.toISOString().slice(0, 10)
 }
 export const details = (e: SkyEvent) => `${e.what}\n\nWhen to look: ${e.look}\nWhere: ${e.where}\nYou need: ${e.gear}`
-export const PAGE_URL = "https://www.lovelyandeo.com/tools/sky-2027"
+export const PAGE_URL = "https://www.lovelyandeo.com/tools/sky-calendar"
