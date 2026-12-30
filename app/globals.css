@@ -427,3 +427,20 @@ html.dark .mc-scene .glow { filter: drop-shadow(0 0 6px rgba(127, 224, 255, 0.8)
   .mc-draw { animation: none; stroke-dashoffset: 0; }
   .mc-ping, .mc-spin, .mc-blink, .mc-wave, .mc-dash { animation: none; }
 }
+
+/* Sky calendar: its own look. A twilight sky on top, a pale lilac page below; night mode keeps it dark throughout. */
+.sky {
+  --page: #f4f3fc; --card: #ffffff; --ink: #1a1740; --soft: #56527f; --line: #dfdcf3; --accent: #4a42b8; --wash: #eceafa;
+  --gold-bg: #ffd27a; --warn: #a63f1f; --warn-bg: #fdeee7;
+  background: var(--page); color: var(--ink);
+}
+html.dark .sky {
+  --page: #0f0d29; --card: #1a1740; --ink: #f5f3ff; --soft: #b9b4e0; --line: #312c63; --accent: #b9b4ff; --wash: #26215a;
+  --warn: #ffb399; --warn-bg: #3a2140;
+}
+.sky > header { background: rgba(21, 18, 58, 0.92); }
+.sky > header > div > a > span:last-child { color: #fff; }
+.sky-dusk { background: linear-gradient(180deg, #15123a 0%, #2b2468 38%, #6355ad 68%, #c98aa8 88%, #f7b98c 100%); }
+.sky-streak { stroke-dasharray: 60 400; stroke-dashoffset: 60; animation: sky-streak 7s linear infinite; }
+@keyframes sky-streak { 0%, 80% { stroke-dashoffset: 60; opacity: 0; } 82% { opacity: 1; } 92%, 100% { stroke-dashoffset: -320; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sky-streak { animation: none; opacity: 0; } }

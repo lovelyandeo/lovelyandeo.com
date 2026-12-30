@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import SiteHeader from "@/components/site-header"
 import SkyCalendar from "@/components/sky-calendar"
-import { Panel, sub } from "@/components/console"
+import SkyArt from "@/components/sky-art"
 import { moons, PAGE_URL } from "@/lib/sky-2027"
 import { Instagram } from "lucide-react"
 
@@ -17,57 +17,63 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description, images: ["https://www.lovelyandeo.com/tools/sky-calendar-og.png"] },
 }
 
-const link = "text-[#f2b64a] underline underline-offset-4 decoration-[#f2b64a]/40 hover:decoration-[#f2b64a]"
+const link = "text-[var(--accent)] underline underline-offset-4 hover:no-underline"
 
 export default function SkyPage() {
   return (
-    <div className="orbital min-h-screen bg-desk text-[#141a4d] font-body flex flex-col">
+    <div className="orbital sky min-h-screen font-body flex flex-col">
       <SiteHeader />
-      <main className="flex-1 pt-6 sm:pt-10 pb-14 sm:pb-20">
-        <Panel
-          title="2027 Sky Calendar"
-          intro="The space events you can see from Earth in 2027, with the best times to look. Most need no telescope."
-        >
-          <SkyCalendar />
+      <main className="flex-1 pb-14 sm:pb-20">
+        <SkyCalendar />
 
-          <div className="mt-4 sm:mt-5">
-            <section id="iss" className={`${sub} p-5 sm:p-7 scroll-mt-24`}>
-              <h2 className="font-display text-2xl sm:text-3xl text-[#f6f1ea] mb-3">All year: the space station</h2>
-              <p className="text-[#c9cdea] leading-relaxed mb-3">
-                The International Space Station looks like a very bright star moving steadily across the sky, with no blinking lights. A pass
-                lasts a few minutes at most.
+        <div className="max-w-5xl mx-auto px-4 sm:px-8">
+          <section id="iss" className="mt-12 sm:mt-20 grid sm:grid-cols-[240px_minmax(0,1fr)] gap-5 sm:gap-10 items-center scroll-mt-24">
+            <SkyArt id="iss" className="w-full aspect-[4/3] sm:aspect-square rounded-3xl" />
+            <div>
+              <h2 className="font-display text-[28px] leading-tight sm:text-4xl">Any time of year: the space station</h2>
+              <p className="mt-3 leading-relaxed">
+                It looks like a very bright star moving steadily across the sky, with no blinking lights. A pass lasts a few minutes at
+                most, in the few hours after sunset or before sunrise.
               </p>
-              <p className="text-[#c9cdea] leading-relaxed mb-3">
-                You can only see it in the few hours after sunset or before sunrise, when your sky is dark but the station is still in
-                sunlight. It doesn't pass over every night, so check the times for your city first.
-              </p>
-              <a className={link} href="https://www.nasa.gov/spot-the-station/" target="_blank" rel="noopener noreferrer">
+              <p className="mt-2 leading-relaxed">It doesn't fly over every night, so check the times for your city first.</p>
+              <a className={`${link} inline-block mt-2 py-1.5`} href="https://www.nasa.gov/spot-the-station/" target="_blank" rel="noopener noreferrer">
                 Get pass times from NASA's Spot the Station app
               </a>
-            </section>
-          </div>
-
-          <section id="moon" className={`${sub} p-5 sm:p-7 mt-4 sm:mt-5 scroll-mt-24`}>
-            <h2 className="font-display text-2xl sm:text-3xl text-[#f6f1ea] mb-2">Darkest and brightest nights</h2>
-            <p className="text-[#c9cdea] leading-relaxed mb-5 max-w-3xl">
-              Plan stargazing around the new Moon, when the sky is darkest. Dates are in UTC, so some fall a day earlier in the Americas.
-            </p>
-            <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
-              {moons.map((m) => (
-                <div key={m.month} className="rounded-xl bg-[#141a4d] ring-1 ring-[#2a3170] p-3 sm:p-4">
-                  <dt className="text-[#f6f1ea] font-medium mb-1.5">{m.month}</dt>
-                  <dd className="flex items-center gap-2 text-sm text-[#c9cdea]">
-                    <span className="w-3 h-3 rounded-full ring-1 ring-[#8f97cf]" aria-hidden="true" /> New: {m.dark}
-                  </dd>
-                  <dd className="flex items-center gap-2 text-sm text-[#c9cdea] mt-1">
-                    <span className="w-3 h-3 rounded-full bg-[#f6f1ea]" aria-hidden="true" /> Full: {m.full}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            </div>
           </section>
 
-          <div className="mt-6 sm:mt-8 px-2 sm:px-3 text-sm text-[#aab0dd] leading-relaxed max-w-3xl">
+          <section id="moon" className="mt-12 sm:mt-20 scroll-mt-24">
+            <h2 className="font-display text-[28px] sm:text-4xl">Darkest and brightest nights</h2>
+            <p className="mt-1.5 text-[var(--soft)] leading-relaxed max-w-3xl">
+              For stargazing, go near a new Moon, when the sky is darkest. Dates are in UTC, so some fall a day earlier in the Americas.
+            </p>
+            <table className="mt-4 w-full max-w-xl text-left">
+              <thead className="text-[15px] text-[var(--soft)]">
+                <tr>
+                  <th scope="col" className="font-normal py-2">Month</th>
+                  <th scope="col" className="font-normal py-2">
+                    <span className="inline-block align-[-2px] w-3.5 h-3.5 mr-2 rounded-full bg-[#1a1740] ring-1 ring-[var(--soft)]" aria-hidden="true" />
+                    New, darkest
+                  </th>
+                  <th scope="col" className="font-normal py-2">
+                    <span className="inline-block align-[-2px] w-3.5 h-3.5 mr-2 rounded-full bg-[#ffe9ae] ring-1 ring-[#c9a94f]" aria-hidden="true" />
+                    Full, brightest
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {moons.map((m) => (
+                  <tr key={m.month} className="border-t border-[var(--line)]">
+                    <th scope="row" className="font-normal py-2.5">{m.month}</th>
+                    <td className="py-2.5 font-medium">{m.dark.replace(", ", " and ")}</td>
+                    <td className="py-2.5 font-medium">{m.full}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+
+          <div className="mt-12 pt-6 border-t border-[var(--line)] text-[15px] text-[var(--soft)] leading-relaxed max-w-3xl">
             <p>
               Meteor counts are for a perfect dark sky with the shower overhead, so expect fewer in real life. Sources: the{" "}
               <a className={link} href="https://www.imo.net/resources/calendar/" target="_blank" rel="noopener noreferrer">International Meteor Organization</a>,{" "}
@@ -81,7 +87,7 @@ export default function SkyPage() {
               <Instagram className="w-4 h-4" /> Follow @lovelyinorbit for more space
             </a>
           </div>
-        </Panel>
+        </div>
       </main>
       <footer className="bg-[#0d1238] text-[#9aa1cf] py-6 sm:py-8 px-4 sm:px-8">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 text-sm">
