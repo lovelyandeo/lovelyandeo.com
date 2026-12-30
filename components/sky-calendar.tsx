@@ -6,15 +6,13 @@ import SkyArt from "@/components/sky-art"
 import { dayAfter, details, events, type Kind, type SkyEvent } from "@/lib/sky-2027"
 import { cityFor, localTime, noteFor, placeAt, placeName, T0, timeFor, type Country, type Places } from "@/lib/sky-visibility"
 
-type Filter = Kind | "all"
-const filters: { key: Filter; label: string }[] = [
-  { key: "all", label: "Everything" },
+const kinds: { key: Kind; label: string }[] = [
   { key: "meteors", label: "Meteor showers" },
   { key: "planets", label: "Planets" },
   { key: "eclipse", label: "Eclipses" },
   { key: "moon", label: "Moon and seasons" },
 ]
-const matches = (e: SkyEvent, f: Filter) => f === "all" || e.kind === f || (f === "moon" && e.kind === "seasons")
+const matches = (e: SkyEvent, k: Kind) => e.kind === k || (k === "moon" && e.kind === "seasons")
 const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 const monthOf = (e: SkyEvent) => +e.start.slice(5, 7) - 1
 const weekday = (e: SkyEvent) =>
@@ -66,13 +64,13 @@ function Safety({ total }: { total: boolean }) {
 }
 
 export default function SkyCalendar() {
-  const [filter, setFilter] = useState<Filter>("all")
+  // The open tab: a month (0 to 11), or one kind of event for the whole year. Null until someone picks.
+  const [picked, setPicked] = useState<number | Kind | null>(null)
   const [places, setPlaces] = useState<Country[]>([])
   const [code, setCode] = useState("ALL")
   const [city, setCity] = useState(0)
   const [now, setNow] = useState<Date | null>(null) // set in the browser only
   const [zone, setZone] = useState("UTC")
-  const [current, setCurrent] = useState(-1) // month on screen
 
   useEffect(() => {
     const own = Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -93,7 +91,7 @@ export default function SkyCalendar() {
       setPlaces(data.places)
       setCode(c)
       if (country) setCity(c === saved[0] && saved[1] ? Math.min(+saved[1] || 0, country.z.length - 1) : cityFor(country, own))
-      if (location.hash.length > 1) setTimeout(() => show(location.hash.slice(1)), 100)
+      if (location.hash.length > 1) setTimeout(() => open(location.hash.slice(1)), 100)
     })
     return () => clearInterval(timer)
   }, [])
@@ -103,7 +101,6 @@ export default function SkyCalendar() {
   const notes = Object.fromEntries(events.map((e) => [e.id, place ? noteFor(e, place) : { visible: true, text: "" }]))
   const visible = events.filter((e) => notes[e.id].visible)
   const hidden = events.filter((e) => !notes[e.id].visible)
-  const shown = visible.filter((e) => matches(e, filter))
 
   // Best window here, when there is one
   const windowOf = (e: SkyEvent) => {
@@ -117,6 +114,9 @@ export default function SkyCalendar() {
   }
   const isPast = (e: SkyEvent) => !!now && endOf(e) < now.getTime()
   const next = now ? visible.find((e) => !isPast(e)) : undefined
+
+  // Opens on the month of the next event
+  const view = picked ?? (next ? monthOf(next) : now && now.getTime() > endOf(events[events.length - 1]) ? 11 : 0)
 
   const choose = (c: string, z?: number) => {
     const p = places.find((x) => x.c === c)
@@ -136,26 +136,18 @@ export default function SkyCalendar() {
     if (box) box.open = true
     el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })
   }
-  const go = (id: string) => (ev: React.MouseEvent) => {
-    ev.preventDefault()
-    setFilter("all") // make sure it isn't filtered out
-    history.replaceState(null, "", `#${id}`)
+  // Switch to the event's month first, then open it
+  function open(id: string) {
+    const e = events.find((x) => x.id === id)
+    const m = e ? monthOf(e) : /^m-([0-9]|1[01])$/.test(id) ? +id.slice(2) : undefined
+    if (m !== undefined) setPicked(m)
     requestAnimationFrame(() => requestAnimationFrame(() => show(id)))
   }
-
-  // Which month is on screen, for the month bar
-  useEffect(() => {
-    const seen = new IntersectionObserver(
-      (list) => list.forEach((x) => x.isIntersecting && setCurrent(+x.target.id.slice(2))),
-      { rootMargin: "-25% 0px -65% 0px" },
-    )
-    document.querySelectorAll("[id^='m-']").forEach((el) => seen.observe(el))
-    return () => seen.disconnect()
-  }, [filter, code, city])
-  useEffect(() => {
-    const bar = document.getElementById("month-bar"), b = bar?.children[current] as HTMLElement | undefined
-    if (bar && b) bar.scrollTo({ left: b.offsetLeft - bar.clientWidth / 2 + b.clientWidth / 2, behavior: "smooth" })
-  }, [current])
+  const go = (id: string) => (ev: React.MouseEvent) => {
+    ev.preventDefault()
+    history.replaceState(null, "", `#${id}`)
+    open(id)
+  }
 
   const query = place ? `c=${place.c}&z=${city}` : ""
   const addButtons = (e: SkyEvent, onSky = false) => (
@@ -233,7 +225,7 @@ export default function SkyCalendar() {
       { icon: e.gear.startsWith("Small") ? Telescope : Eye, label: "You need", text: e.gear },
     ]
     return (
-      <details key={e.id} id={e.id} className={`group rounded-2xl bg-[var(--card)] ring-1 ring-[var(--line)] scroll-mt-[124px] lg:scroll-mt-[84px] ${past ? "opacity-60" : ""}`}>
+      <details key={e.id} id={e.id} className={`group rounded-2xl bg-[var(--card)] ring-1 ring-[var(--line)] scroll-mt-[84px] ${past ? "opacity-60" : ""}`}>
         <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-2xl p-3 sm:p-4 grid grid-cols-[44px_minmax(0,1fr)_72px] sm:grid-cols-[60px_minmax(0,1fr)_96px_20px] gap-3 sm:gap-5 items-center">
           <span className="text-center self-start sm:self-center pt-0.5">
             <span className="block font-display text-[30px] sm:text-4xl leading-none">{+e.start.slice(8)}</span>
@@ -341,63 +333,56 @@ export default function SkyCalendar() {
         </section>
 
         <section aria-labelledby="year" className="pt-10 sm:pt-16">
-          <h2 id="year" className="font-display text-[28px] sm:text-4xl">The whole year</h2>
+          <h2 id="year" className="font-display text-[28px] sm:text-4xl">Month by month</h2>
           <p className="mt-1.5 text-[var(--soft)] leading-relaxed" aria-live="polite">
             {place
               ? `${visible.length} of ${events.length} events are visible from ${placeName(place)}. Times are for ${place.cap}. Tap one for details.`
               : "Pick your country at the top to see what's visible from there. Tap an event for details."}
           </p>
-          <div className="flex gap-2 mt-4 overflow-x-auto -mx-4 px-4 py-1 sm:mx-0 sm:px-0.5 sm:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Show">
-            {filters.map((k) => (
+          <div className="grid grid-cols-6 sm:grid-cols-12 gap-1 sm:gap-1.5 mt-5" role="group" aria-label="Months">
+            {months.map((m, i) => (
+              <button
+                key={m}
+                onClick={() => setPicked(i)}
+                aria-label={m}
+                aria-pressed={view === i}
+                className={`min-h-[46px] rounded-xl transition-colors ${view === i ? "bg-[var(--ink)] text-[var(--page)] font-medium" : "bg-[var(--card)] ring-1 ring-[var(--line)] hover:ring-[var(--accent)]"}`}
+              >
+                {m.slice(0, 3)}
+              </button>
+            ))}
+          </div>
+          <p className="mt-5 text-[15px] text-[var(--soft)]" id="kinds">Or see one kind for the whole year</p>
+          <div className="flex flex-wrap gap-2 mt-2" role="group" aria-labelledby="kinds">
+            {kinds.map((k) => (
               <button
                 key={k.key}
-                onClick={() => setFilter(k.key)}
-                aria-pressed={filter === k.key}
-                className={`shrink-0 min-h-[44px] px-4 rounded-full transition-colors ${
-                  filter === k.key ? "bg-[var(--ink)] text-[var(--page)]" : "bg-[var(--card)] ring-1 ring-[var(--line)] hover:ring-[var(--accent)]"
-                }`}
+                onClick={() => setPicked(k.key)}
+                aria-pressed={view === k.key}
+                className={`min-h-[44px] px-4 rounded-full transition-colors ${view === k.key ? "bg-[var(--ink)] text-[var(--page)] font-medium" : "bg-[var(--card)] ring-1 ring-[var(--line)] hover:ring-[var(--accent)]"}`}
               >
                 {k.label}
               </button>
             ))}
           </div>
 
-          <div className="lg:grid lg:grid-cols-[112px_minmax(0,1fr)] lg:gap-10 mt-3 lg:mt-6">
-            <nav aria-label="Months" className="sticky top-[56px] sm:top-[64px] lg:top-[88px] z-20 self-start -mx-4 sm:mx-0 bg-[var(--page)] border-b border-[var(--line)] lg:border-0">
-              <div id="month-bar" className="relative flex lg:flex-col gap-0.5 overflow-x-auto px-3 sm:px-0 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {months.map((m, i) => {
-                  const any = shown.some((e) => monthOf(e) === i)
-                  return (
-                    <button
-                      key={m}
-                      disabled={!any}
-                      onClick={() => show(`m-${i}`)}
-                      aria-label={m}
-                      aria-current={current === i ? "true" : undefined}
-                      className={`shrink-0 flex-1 lg:flex-none lg:text-left lg:px-4 min-w-[52px] min-h-[44px] rounded-full transition-colors disabled:opacity-35 ${
-                        current === i && any ? "bg-[var(--wash)] text-[var(--accent)] font-medium" : "text-[var(--soft)] hover:text-[var(--ink)]"
-                      }`}
-                    >
-                      <span className="lg:hidden">{m.slice(0, 3)}</span>
-                      <span className="hidden lg:inline">{m}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            </nav>
-
             <div>
               {months.map((m, i) => {
-                const list = shown.filter((e) => monthOf(e) === i)
-                if (!list.length) return null
+                const list = visible.filter((e) => monthOf(e) === i && (typeof view === "number" || matches(e, view)))
                 return (
-                  <section key={m} id={`m-${i}`} className="pt-6 lg:first:pt-1 lg:pt-9 scroll-mt-[108px] sm:scroll-mt-[118px] lg:scroll-mt-[64px]" aria-label={m}>
+                  <section key={m} id={`m-${i}`} hidden={typeof view === "number" ? view !== i : !list.length} className="pt-7 scroll-mt-[60px]" aria-label={m}>
                     <h3 className="font-display text-2xl sm:text-3xl mb-3">{m}</h3>
-                    <div className="grid gap-2.5 sm:gap-3">{list.map(row)}</div>
+                    {list.length > 0 ? (
+                      <div className="grid gap-2.5 sm:gap-3">{list.map(row)}</div>
+                    ) : (
+                      <p className="text-[var(--soft)] leading-relaxed">None of this month's events are visible{place && ` from ${placeName(place)}`}. Try another month.</p>
+                    )}
                   </section>
                 )
               })}
-              {shown.length === 0 && <p className="py-10 text-[var(--soft)]">Nothing of this kind is visible from there in 2027.</p>}
+              {typeof view !== "number" && !visible.some((e) => matches(e, view)) && (
+                <p className="pt-7 text-[var(--soft)]">Nothing of this kind is visible from there in 2027.</p>
+              )}
 
               {place && hidden.length > 0 && (
                 <details className="group mt-8 rounded-2xl ring-1 ring-[var(--line)] px-4 sm:px-6 py-2">
@@ -407,7 +392,7 @@ export default function SkyCalendar() {
                   </summary>
                   <ul className="divide-y divide-[var(--line)]">
                     {hidden.map((e) => (
-                      <li key={e.id} id={e.id} className="py-4 scroll-mt-[124px]">
+                      <li key={e.id} id={e.id} className="py-4 scroll-mt-[84px]">
                         <p className="font-medium">{e.title}</p>
                         <p className="text-[15px] text-[var(--soft)] mb-1">{e.when}</p>
                         <p className="leading-relaxed">{notes[e.id].text}</p>
@@ -430,7 +415,6 @@ export default function SkyCalendar() {
                 </a>
               </div>
             </div>
-          </div>
         </section>
       </div>
     </>
