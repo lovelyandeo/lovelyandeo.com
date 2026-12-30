@@ -90,3 +90,22 @@ export function noteFor(e: SkyEvent, p: Place): Note {
   const nights = v.w === 2 ? " The next night is about as good." : ""
   return { visible: true, text: `Best time in ${p.cap}: ${span(v, p.tz)}.${nights}${missed}${moon}${low}` }
 }
+
+// The short version for a closed card: just when to look
+export function timeFor(e: SkyEvent, p?: Place): string {
+  const v = p?.v[e.id]
+  if (!p || !v) return e.time
+  const parts = `parts of ${placeName(p)}`
+  if (e.id === "penumbral") return v.s === "p" ? `Only from ${parts}` : `Deepest on ${localTime(e.at!, p.tz)}`
+  if (e.kind === "eclipse") {
+    const when = v.t !== undefined ? hour(at(v.t), p.tz) : ""
+    if (v.c) return `${e.id === "annular" ? "Full ring" : "Total"} in ${p.cap} at ${when}`
+    if (v.f) return `${e.id === "annular" ? "Full ring" : "Total"} from ${parts}`
+    if (when) return `Partial in ${p.cap}, deepest at ${when}`
+    if (v.g) return `Partial, only right ${v.g === "r" ? "after sunrise" : "before sunset"}`
+    return `Partial, only from ${parts}`
+  }
+  if (v.a === undefined) return `Only from ${parts}`
+  if (e.id === "leonids") return `${hour(at(v.a), p.tz)} to ${hour(at(v.b!), p.tz)}, any of these nights`
+  return span(v, p.tz)
+}

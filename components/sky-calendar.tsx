@@ -1,33 +1,25 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { CalendarPlus, ChevronDown, MapPin, ShieldAlert } from "lucide-react"
-import { screen, sub } from "@/components/console"
+import { CalendarPlus, ChevronDown, Clock, Eye, MapPin, ShieldAlert, Telescope } from "lucide-react"
+import SkyArt from "@/components/sky-art"
 import { dayAfter, details, events, type Kind, type SkyEvent } from "@/lib/sky-2027"
-import { cityFor, localTime, noteFor, placeAt, placeName, T0, type Country, type Places } from "@/lib/sky-visibility"
+import { cityFor, localTime, noteFor, placeAt, placeName, T0, timeFor, type Country, type Places } from "@/lib/sky-visibility"
 
-const kinds: { key: Kind; label: string; color: string; r: number }[] = [
-  { key: "meteors", label: "Meteor showers", color: "#9aa6ff", r: 166 },
-  { key: "planets", label: "Planets", color: "#f2b64a", r: 134 },
-  { key: "eclipse", label: "Eclipses", color: "#e8957e", r: 102 },
-  { key: "moon", label: "Moon", color: "#f6f1ea", r: 74 },
-  { key: "seasons", label: "Seasons", color: "#7fd1c0", r: 74 },
+type Filter = Kind | "all"
+const filters: { key: Filter; label: string }[] = [
+  { key: "all", label: "Everything" },
+  { key: "meteors", label: "Meteor showers" },
+  { key: "planets", label: "Planets" },
+  { key: "eclipse", label: "Eclipses" },
+  { key: "moon", label: "Moon and seasons" },
 ]
-const kindOf = (k: Kind) => kinds.find((x) => x.key === k)!
+const matches = (e: SkyEvent, f: Filter) => f === "all" || e.kind === f || (f === "moon" && e.kind === "seasons")
 const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 const monthOf = (e: SkyEvent) => +e.start.slice(5, 7) - 1
-
-// Day of the year to a point on the ring: January at the top, clockwise. Rounded so server and browser agree.
-const angle = (iso: string) => ((Date.parse(iso + "T00:00:00Z") - T0) / 864e5 / 365) * 360 - 90
-const pt = (deg: number, r: number) => {
-  const a = (deg * Math.PI) / 180
-  return [+(220 + r * Math.cos(a)).toFixed(1), +(220 + r * Math.sin(a)).toFixed(1)]
-}
-const wedge = (i: number) => {
-  const a = i * 30 - 90
-  const [x1, y1] = pt(a, 40), [x2, y2] = pt(a, 216), [x3, y3] = pt(a + 30, 216), [x4, y4] = pt(a + 30, 40)
-  return `M${x1} ${y1} L${x2} ${y2} A216 216 0 0 1 ${x3} ${y3} L${x4} ${y4} A40 40 0 0 0 ${x1} ${y1} Z`
-}
+const weekday = (e: SkyEvent) =>
+  // Several nights in a row: say where it ends instead
+  e.id === "leonids" || e.id === "geminids" ? `to ${+e.end.slice(8)}` : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][new Date(e.start + "T00:00:00Z").getUTCDay()]
 
 const gcal = (e: SkyEvent, note: string) =>
   "https://calendar.google.com/calendar/render?" +
@@ -38,16 +30,6 @@ const gcal = (e: SkyEvent, note: string) =>
     details: (note ? note + "\n\n" : "") + details(e),
   }).toString()
 
-const ratingStyle: Record<string, string> = {
-  "Must see": "bg-[#f2b64a] text-[#1f1400]",
-  Great: "ring-1 ring-[#f2b64a] text-[#f2b64a]",
-  Good: "ring-1 ring-[#6b76c9] text-[#c9cdea]",
-  "Tricky this year": "ring-1 ring-[#3a4290] text-[#aab0dd]",
-}
-const badge = "px-2.5 py-0.5 rounded-full text-sm whitespace-nowrap"
-const select =
-  "w-full min-h-[48px] rounded-xl bg-[#0b0f2e] text-[#f6f1ea] text-base px-4 ring-1 ring-[#6b76c9] focus:ring-2 focus:ring-[#f2b64a]"
-
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 
 function countdown(ms: number) {
@@ -57,13 +39,17 @@ function countdown(ms: number) {
   return (d ? [part(d, "day"), part(h, "hour")] : [part(h, "hour"), part(min, "minute")]).filter(Boolean).join(", ")
 }
 
+const badge = "inline-block px-2.5 py-0.5 rounded-full text-[13px] font-medium whitespace-nowrap"
+const pill =
+  "min-h-[44px] max-w-full rounded-full bg-white/10 text-white text-base pl-4 pr-2 ring-1 ring-white/35 focus:ring-2 focus:ring-[#ffd27a] [&>option]:text-black"
+
 function Safety({ total }: { total: boolean }) {
   return (
-    <div className="mt-4 rounded-xl bg-[#e8957e]/10 ring-1 ring-[#e8957e]/60 p-4">
-      <h4 className="flex items-center gap-2 text-[#f6f1ea] font-medium mb-2">
-        <ShieldAlert className="w-5 h-5 text-[#e8957e]" aria-hidden="true" /> Protect your eyes
+    <div className="mt-5 rounded-2xl bg-[var(--warn-bg)] p-4 sm:p-5">
+      <h4 className="flex items-center gap-2 font-medium text-[var(--warn)] mb-2">
+        <ShieldAlert className="w-5 h-5" aria-hidden="true" /> Protect your eyes
       </h4>
-      <ul className="space-y-2 text-[#e1e4f5] leading-relaxed list-disc pl-5 marker:text-[#e8957e]">
+      <ul className="space-y-1.5 leading-relaxed list-disc pl-5 marker:text-[var(--warn)]">
         <li>Never look at the Sun without eclipse glasses marked ISO 12312-2. Sunglasses are not enough.</li>
         <li>
           {total
@@ -72,7 +58,7 @@ function Safety({ total }: { total: boolean }) {
         </li>
         <li>Never look through a camera, binoculars or a telescope without a proper solar filter on the front, even with eclipse glasses on.</li>
       </ul>
-      <a className="inline-block mt-2 py-1.5 text-[#f2b64a] underline underline-offset-4" href="https://science.nasa.gov/eclipses/safety/" target="_blank" rel="noopener noreferrer">
+      <a className="inline-block mt-1.5 py-1.5 text-[var(--accent)] underline underline-offset-4" href="https://science.nasa.gov/eclipses/safety/" target="_blank" rel="noopener noreferrer">
         NASA's eclipse safety guide
       </a>
     </div>
@@ -80,7 +66,7 @@ function Safety({ total }: { total: boolean }) {
 }
 
 export default function SkyCalendar() {
-  const [filter, setFilter] = useState<Kind | "all">("all")
+  const [filter, setFilter] = useState<Filter>("all")
   const [places, setPlaces] = useState<Country[]>([])
   const [code, setCode] = useState("ALL")
   const [city, setCity] = useState(0)
@@ -117,7 +103,7 @@ export default function SkyCalendar() {
   const notes = Object.fromEntries(events.map((e) => [e.id, place ? noteFor(e, place) : { visible: true, text: "" }]))
   const visible = events.filter((e) => notes[e.id].visible)
   const hidden = events.filter((e) => !notes[e.id].visible)
-  const shown = visible.filter((e) => filter === "all" || e.kind === filter)
+  const shown = visible.filter((e) => matches(e, filter))
 
   // Best window here, when there is one
   const windowOf = (e: SkyEvent) => {
@@ -172,13 +158,13 @@ export default function SkyCalendar() {
   }, [current])
 
   const query = place ? `c=${place.c}&z=${city}` : ""
-  const addButtons = (e: SkyEvent, main = false) => (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-4">
+  const addButtons = (e: SkyEvent, onSky = false) => (
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 mt-5">
       <a
         href={`/tools/sky-calendar/calendar.ics?e=${e.id}${query && "&" + query}`}
         aria-label={`Add ${e.title} to my calendar`}
-        className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-full transition-colors ${
-          main ? "bg-[#c78b22] hover:bg-[#b37b1b] text-[#1f1400] font-medium" : "ring-1 ring-[#f2b64a] text-[#f2b64a] hover:bg-[#f2b64a]/10"
+        className={`inline-flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-full font-medium transition-opacity hover:opacity-85 ${
+          onSky ? "bg-[#ffd27a] text-[#1a1740]" : "bg-[var(--accent)] text-[var(--card)]"
         }`}
       >
         <CalendarPlus className="w-4 h-4" aria-hidden="true" /> Add to calendar
@@ -188,295 +174,265 @@ export default function SkyCalendar() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Add ${e.title} to Google Calendar`}
-        className="inline-flex items-center min-h-[44px] text-[#f2b64a] underline underline-offset-4 decoration-[#f2b64a]/40"
+        className={`inline-flex items-center min-h-[44px] underline underline-offset-4 ${onSky ? "text-white" : "text-[var(--accent)]"}`}
       >
         Google Calendar
       </a>
     </div>
   )
 
-  const nextCard = () => {
-    if (!now) return <div className={`${sub} p-5 sm:p-6 min-h-[250px]`} aria-hidden="true" />
-    if (!next)
-      return (
-        <div className={`${sub} p-5 sm:p-6`}>
-          <h2 className="font-display text-2xl text-[#f6f1ea]">That's all for 2027</h2>
-          <p className="mt-2 text-[#c9cdea]">Every event in this calendar has passed.</p>
-        </div>
-      )
+  const nextUp = () => {
+    if (!now) return <div className="min-h-[300px]" aria-hidden="true" />
+    if (!next) return <h2 className="font-display text-3xl py-10">That's all for 2027. Every event has passed.</h2>
     const w = windowOf(next)
     const days = Math.round((Date.parse(next.start) - Date.parse(ymd(now))) / 864e5)
     const when = days <= 0 ? (next.day ? "Today" : "Tonight") : days === 1 ? (next.day ? "Tomorrow" : "Tomorrow night") : `In ${days} days`
     const v = place?.v[next.id]
     const start = w?.a ?? (v && v.t !== undefined ? T0 + v.t * 6e4 : next.at ? Date.parse(next.at) : undefined)
     const live = w && now.getTime() >= w.a && now.getTime() < w.b
+    const missed = v && v.q
     return (
-      <div className={`${sub} p-5 sm:p-6 !ring-[#f2b64a]/70`}>
-        <p className="text-[#f2b64a] font-medium">Next up: {when}</p>
-        <h2 className="font-display text-[26px] leading-tight sm:text-3xl text-[#f6f1ea] mt-1">{next.title}</h2>
-        <p className="text-[#c9cdea] mt-1">{next.when}</p>
-        {live ? (
-          <p className="mt-3 text-[#f6f1ea] font-medium">This is the best time to look. Go outside now.</p>
-        ) : (
-          start !== undefined &&
-          start > now.getTime() && (
-            <p className="mt-3 text-[#c9cdea]">
-              {w ? "Best time starts in" : `${v && v.t !== undefined ? "Deepest point" : next.atLabel} in`}{" "}
-              <span className="text-[#f6f1ea] font-medium">{countdown(start - now.getTime())}</span>
-            </p>
-          )
-        )}
-        <p className="mt-1.5 text-[#e1e4f5] leading-relaxed">{notes[next.id].text || next.look}</p>
-        {next.kind === "eclipse" && next.gear === "Eclipse glasses" && <p className="mt-2 text-[#e8957e]">You need eclipse glasses.</p>}
-        {addButtons(next, true)}
+      <div className="grid grid-cols-[minmax(0,1fr)_92px] sm:grid-cols-[minmax(0,1fr)_240px] gap-x-4 sm:gap-x-10 items-start rounded-3xl bg-[#15123a]/70 ring-1 ring-white/20 p-5 sm:p-8 backdrop-blur-sm">
+        <div>
+          <p className="text-[#ffd27a] font-medium text-lg">Next up: {when}</p>
+          <h2 className="font-display text-[28px] leading-[1.12] sm:text-5xl mt-1.5">{next.title}</h2>
+        </div>
+        <SkyArt id={next.id} className="w-full aspect-square rounded-2xl ring-1 ring-white/20 sm:row-span-2" />
+        <div className="col-span-2 sm:col-span-1 mt-4">
+          <p className="flex items-start gap-2.5 text-lg sm:text-xl font-medium">
+            <Clock className="w-5 h-5 mt-1 shrink-0 text-[#ffd27a]" aria-hidden="true" />
+            <span>
+              {timeFor(next, place)}
+              {live ? (
+                <span className="block text-base font-normal text-[#ffd27a]">That's now. Go outside and look up.</span>
+              ) : (
+                start !== undefined && start > now.getTime() && <span className="block text-base font-normal text-white/80">{w ? "Starts" : v && v.t !== undefined ? "Deepest point" : next.atLabel} in {countdown(start - now.getTime())}</span>
+              )}
+            </span>
+          </p>
+          <p className="mt-3 text-white/90 leading-relaxed max-w-xl">
+            {next.kind === "eclipse" && notes[next.id].text ? notes[next.id].text : next.look}
+            {missed && " The peak itself comes at a bad time for you, so expect fewer meteors than the headlines say."}
+          </p>
+          {next.gear === "Eclipse glasses" && <p className="mt-2 font-medium text-[#ffb399]">You need eclipse glasses.</p>}
+          {addButtons(next, true)}
+        </div>
       </div>
     )
   }
 
+  // One event: the short answer when closed, everything else when opened
+  function row(e: SkyEvent) {
+    const past = isPast(e)
+    const v = place?.v[e.id]
+    const partialOnly = e.gear === "Eclipse glasses" && !!v && !v.f && !v.c
+    const must = e.rating === "Must see" && !partialOnly
+    const facts = [
+      { icon: Clock, label: "When to look", text: e.look },
+      ...(!notes[e.id].text || e.kind === "eclipse" ? [{ icon: MapPin, label: "Where", text: e.where }] : []),
+      { icon: e.gear.startsWith("Small") ? Telescope : Eye, label: "You need", text: e.gear },
+    ]
+    return (
+      <details key={e.id} id={e.id} className={`group rounded-2xl bg-[var(--card)] ring-1 ring-[var(--line)] scroll-mt-[124px] lg:scroll-mt-[84px] ${past ? "opacity-60" : ""}`}>
+        <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-2xl p-3 sm:p-4 grid grid-cols-[44px_minmax(0,1fr)_72px] sm:grid-cols-[60px_minmax(0,1fr)_96px_20px] gap-3 sm:gap-5 items-center">
+          <span className="text-center self-start sm:self-center pt-0.5">
+            <span className="block font-display text-[30px] sm:text-4xl leading-none">{+e.start.slice(8)}</span>
+            <span className="block text-sm text-[var(--soft)] mt-1">{weekday(e)}</span>
+          </span>
+          <span className="min-w-0">
+            <span role="heading" aria-level={4} className="block font-medium text-[17px] sm:text-xl leading-snug">{e.title}</span>
+            <span className="block text-[15px] sm:text-base text-[var(--accent)] font-medium leading-snug mt-0.5">{timeFor(e, place)}</span>
+            <span className="block text-[15px] sm:text-base text-[var(--soft)] leading-snug mt-0.5">{partialOnly ? "The Moon takes a bite out of the Sun. Eclipse glasses needed." : e.line}</span>
+            {(next?.id === e.id || past || must || e.rating === "Tricky this year") && (
+              <span className="flex flex-wrap gap-1.5 mt-2">
+                {next?.id === e.id && <span className={`${badge} bg-[var(--ink)] text-[var(--page)]`}>Next up</span>}
+                {past && <span className={`${badge} ring-1 ring-[var(--line)] text-[var(--soft)]`}>Passed</span>}
+                {must && <span className={`${badge} bg-[var(--gold-bg)] text-[#1a1740]`}>Must see</span>}
+                {e.rating === "Tricky this year" && <span className={`${badge} bg-[var(--wash)] text-[var(--soft)]`}>Hard to see this year</span>}
+              </span>
+            )}
+          </span>
+          <SkyArt id={e.id} className="w-full aspect-square rounded-xl" />
+          <ChevronDown className="hidden sm:block w-5 h-5 text-[var(--soft)] transition-transform group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="px-4 sm:px-6 pb-5 sm:pb-6 pt-1 sm:pl-[96px]">
+          <p className="leading-relaxed">{e.what}</p>
+          {notes[e.id].text && (
+            <p className="mt-4 rounded-2xl bg-[var(--wash)] px-4 py-3 leading-relaxed">{notes[e.id].text}</p>
+          )}
+          <dl className="mt-4 space-y-3.5">
+            {facts.map((f) => (
+              <div key={f.label} className="grid grid-cols-[20px_minmax(0,1fr)] gap-x-3">
+                <f.icon className="w-5 h-5 mt-0.5 text-[var(--accent)]" aria-hidden="true" />
+                <div>
+                  <dt className="text-[15px] text-[var(--soft)]">{f.label}</dt>
+                  <dd className="leading-relaxed">{f.text}</dd>
+                </div>
+              </div>
+            ))}
+            {e.at && !notes[e.id].text && (
+              <div className="pl-8">
+                <dt className="text-[15px] text-[var(--soft)]">{e.atLabel}</dt>
+                <dd>{place ? `${localTime(e.at, place.tz)} in ${place.cap}` : now ? `${localTime(e.at, zone)} your time` : `${localTime(e.at, "UTC")} UTC`}</dd>
+              </div>
+            )}
+          </dl>
+          {e.gear === "Eclipse glasses" && <Safety total={e.id === "total-eclipse"} />}
+          {addButtons(e)}
+        </div>
+      </details>
+    )
+  }
+
+  const picks = events.filter((e) => e.pick)
+
   return (
     <>
-      <div className="grid lg:grid-cols-2 gap-4 sm:gap-5 mb-4 sm:mb-5 items-stretch">
-        {nextCard()}
-        <div className={`${sub} p-5 sm:p-6`}>
-          <label htmlFor="sky-country" className="font-display text-xl sm:text-2xl text-[#f6f1ea] flex items-center gap-2.5 mb-3">
-            <MapPin className="w-5 h-5 text-[#f2b64a] shrink-0" aria-hidden="true" /> Watching from
-          </label>
-          <select id="sky-country" value={code} onChange={(ev) => choose(ev.target.value)} className={select}>
-            <option value="ALL">Everywhere</option>
-            {places.map((p) => (
-              <option key={p.c} value={p.c}>{p.n}</option>
-            ))}
-          </select>
-          {country && country.z.length > 1 && (
-            <select aria-label="Nearest city on your clock" value={city} onChange={(ev) => choose(code, +ev.target.value)} className={`${select} mt-2.5`}>
-              {country.z.map((z, i) => (
-                <option key={z.cap} value={i}>{`${z.cap} time`}</option>
+      <section className="sky-dusk relative overflow-hidden text-white">
+        <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMin slice" className="absolute inset-0 w-full h-full" aria-hidden="true">
+          {Array.from({ length: 70 }, (_, i) => (
+            <circle key={i} cx={(i * 397) % 1200} cy={(i * i * 31 + i * 53) % 380} r={i % 9 === 0 ? 1.8 : 1} fill="#fff" opacity={i % 3 ? 0.4 : 0.8} />
+          ))}
+          <path className="sky-streak" d="M880 20 L560 230" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+        </svg>
+        <div className="relative max-w-5xl mx-auto px-4 sm:px-8 pt-7 sm:pt-14 pb-24 sm:pb-36">
+          <h1 className="font-display text-[34px] leading-tight sm:text-6xl">2027 Sky Calendar</h1>
+          <div className="flex sm:flex-wrap items-center gap-2 sm:gap-2.5 mt-3 sm:mt-5 mb-5 sm:mb-8">
+            <label htmlFor="sky-country" className="flex items-center gap-1.5 text-white/90">
+              <MapPin className="w-5 h-5 text-[#ffd27a]" aria-hidden="true" /> <span className="sr-only sm:not-sr-only">The sky from</span>
+            </label>
+            <select id="sky-country" value={code} onChange={(ev) => choose(ev.target.value)} className={`${pill} min-w-0 flex-1 sm:flex-none sm:w-[190px]`}>
+              <option value="ALL">Everywhere</option>
+              {places.map((p) => (
+                <option key={p.c} value={p.c}>{p.n}</option>
               ))}
             </select>
-          )}
-          <p className="text-[#c9cdea] leading-relaxed mt-3" aria-live="polite">
-            {place
-              ? `${visible.length} of these ${events.length} events are visible from ${placeName(place)}. Best times are for ${place.cap}, on its local clock.`
-              : "Pick your country to see what's visible from there. Until then, times are on your own clock."}
-          </p>
+            {country && country.z.length > 1 && (
+              <select aria-label="Nearest city on your clock" value={city} onChange={(ev) => choose(code, +ev.target.value)} className={`${pill} min-w-0 flex-1 sm:flex-none sm:w-[190px]`}>
+                {country.z.map((z, i) => (
+                  <option key={z.cap} value={i}>{`${z.cap} time`}</option>
+                ))}
+              </select>
+            )}
+          </div>
+          {nextUp()}
         </div>
-      </div>
+        <svg viewBox="0 0 1200 120" preserveAspectRatio="none" className="absolute bottom-[-1px] inset-x-0 w-full h-16 sm:h-28" aria-hidden="true">
+          <path d="M0 70 C160 10 300 60 470 44 C660 24 780 78 930 48 C1040 26 1120 40 1200 20 V120 H0 Z" fill="#3a3078" opacity=".55" />
+          <path d="M0 96 C180 50 330 104 540 82 C760 58 900 110 1200 66 V120 H0 Z" fill="var(--page)" />
+        </svg>
+      </section>
 
-      <div className="grid lg:grid-cols-2 gap-4 sm:gap-5">
-        {/* The year as an orbit. The dots show where events fall; each month is one big button. */}
-        <div className={`${screen} m-1.5 p-3 sm:p-5 flex flex-col justify-center`}>
-          <svg viewBox="0 0 440 440" className="w-full max-w-[520px] mx-auto block" role="group" aria-label="The year as a ring, January at the top. Choose a month to jump to it.">
-            {[166, 134, 102, 74].map((r) => (
-              <circle key={r} cx="220" cy="220" r={r} fill="none" stroke="#9aa6ff" strokeOpacity=".22" strokeDasharray="2 6" />
-            ))}
-            {months.map((m, i) => {
-              const start = i * 30 - 90
-              const [x1, y1] = pt(start, 56)
-              const [x2, y2] = pt(start, 184)
-              const [tx, ty] = pt(start + 15, 200)
-              const n = visible.filter((e) => monthOf(e) === i).length
-              const inside = (
-                <>
-                  <path d={wedge(i)} fill="#9aa6ff" fillOpacity="0" className={n ? "group-hover:[fill-opacity:.12] group-focus-visible:[fill-opacity:.2] transition-all" : ""} />
-                  <text x={tx} y={ty} textAnchor="middle" dominantBaseline="middle" fontSize="16" fill="#c9cdea" opacity={n ? 1 : 0.4}>
-                    {m.slice(0, 3)}
-                  </text>
-                </>
-              )
-              return (
-                <g key={m}>
-                  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#9aa6ff" strokeOpacity=".14" />
-                  {n ? (
-                    <a href={`#m-${i}`} onClick={go(`m-${i}`)} aria-label={`${m}, ${n} event${n > 1 ? "s" : ""}`} className="group outline-none">
-                      {inside}
-                    </a>
-                  ) : (
-                    inside
-                  )}
-                </g>
-              )
-            })}
-            <g className="pointer-events-none" aria-hidden="true">
-              <circle cx="220" cy="220" r="34" fill="#f2b64a" opacity=".12" />
-              <circle cx="220" cy="220" r="21" fill="#f2b64a" />
-              {events.map((e) => {
-                const k = kindOf(e.kind)
-                // Months are drawn as equal slices, so place each day inside its own slice
-                const i = monthOf(e)
-                const size = new Date(Date.UTC(2027, i + 1, 0)).getUTCDate()
-                const [x, y] = pt(i * 30 - 90 + ((+e.start.slice(8) - 0.5) / size) * 30, k.r)
-                const big = e.rating === "Must see"
-                const off = (filter !== "all" && filter !== e.kind) || !notes[e.id].visible
-                return (
-                  <g key={e.id} opacity={off ? 0.2 : 1}>
-                    {(big || next?.id === e.id) && <circle cx={x} cy={y} r="11" fill="none" stroke={k.color} strokeOpacity=".7" />}
-                    <circle cx={x} cy={y} r={big ? 7 : 5.5} fill={k.color} />
-                  </g>
-                )
-              })}
-            </g>
-          </svg>
-          <p className="text-center text-sm text-[#aab0dd] mt-1">Tap a month to jump to it</p>
-        </div>
-
-        <div className={`${sub} p-5 sm:p-7 flex flex-col`}>
-          <h2 className="font-display text-2xl sm:text-3xl text-[#f6f1ea] mb-2">If you only watch a few</h2>
-          <ul className="divide-y divide-[#2f3777] flex-1">
-            {events.filter((e) => e.pick).map((e) => (
-              <li key={e.id}>
-                <a href={`#${e.id}`} onClick={go(e.id)} className="group block py-3">
-                  <span className="block text-sm" style={{ color: kindOf(e.kind).color }}>{e.when}</span>
-                  <span className="block font-display text-xl text-[#f6f1ea] group-hover:underline underline-offset-4">{e.title}</span>
-                  {place && !notes[e.id].visible && <span className="block text-sm text-[#e8957e] mt-0.5">Not visible from {placeName(place)}</span>}
+      <div className="max-w-5xl mx-auto px-4 sm:px-8">
+        <section aria-labelledby="big" className="pt-4 sm:pt-6">
+          <h2 id="big" className="font-display text-[28px] sm:text-4xl">The ones worth planning for</h2>
+          <ul className="flex gap-3 sm:gap-4 mt-4 overflow-x-auto snap-x scroll-pl-4 -mx-4 px-4 pb-2 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-5 sm:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {[...picks.map((e) => ({ id: e.id, date: e.when.replace("Night of ", ""), title: e.title, no: !!place && !notes[e.id].visible })), { id: "iss", date: "All year", title: "The space station flying over", no: false }].map((x) => (
+              <li key={x.id} className="snap-start shrink-0 w-[158px] sm:w-auto">
+                <a href={`#${x.id}`} onClick={x.id === "iss" ? undefined : go(x.id)} className="group block">
+                  <SkyArt id={x.id} className={`w-full aspect-square rounded-2xl transition-transform group-hover:-translate-y-1 ${x.no ? "opacity-45" : ""}`} />
+                  <span className="block mt-2.5 text-[15px] text-[var(--soft)]">{x.date}</span>
+                  <span className="block font-medium text-[17px] leading-snug group-hover:underline underline-offset-4">{x.title}</span>
+                  {x.no && place && <span className="block text-sm text-[var(--warn)] mt-0.5">Not visible from {placeName(place)}</span>}
                 </a>
               </li>
             ))}
-            <li>
-              <a href="#iss" className="group block py-3">
-                <span className="block text-sm text-[#7fd1c0]">All year</span>
-                <span className="block font-display text-xl text-[#f6f1ea] group-hover:underline underline-offset-4">The space station flying over</span>
-              </a>
-            </li>
           </ul>
-          <a
-            href={`/tools/sky-calendar/calendar.ics${query && "?" + query}`}
-            className="mt-4 inline-flex items-center justify-center gap-2 min-h-[48px] bg-[#c78b22] hover:bg-[#b37b1b] text-[#1f1400] font-medium px-6 py-3 rounded-full transition-colors"
-          >
-            <CalendarPlus className="w-5 h-5" aria-hidden="true" /> Add all {visible.length} to my calendar
-          </a>
-          <p className="mt-2.5 text-sm text-[#aab0dd] leading-relaxed">
-            For Apple Calendar and Outlook. If nothing happens inside Instagram or TikTok, open this page in Safari or Chrome.
+        </section>
+
+        <section aria-labelledby="year" className="pt-10 sm:pt-16">
+          <h2 id="year" className="font-display text-[28px] sm:text-4xl">The whole year</h2>
+          <p className="mt-1.5 text-[var(--soft)] leading-relaxed" aria-live="polite">
+            {place
+              ? `${visible.length} of ${events.length} events are visible from ${placeName(place)}. Times are for ${place.cap}. Tap one for details.`
+              : "Pick your country at the top to see what's visible from there. Tap an event for details."}
           </p>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap gap-2 mt-7 sm:mt-9 mb-3 px-1" role="group" aria-label="Show">
-        {[{ key: "all" as const, label: "Everything", color: "" }, ...kinds].map((k) => (
-          <button
-            key={k.key}
-            onClick={() => setFilter(k.key)}
-            aria-pressed={filter === k.key}
-            className={`inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full text-sm sm:text-base transition-colors ${
-              filter === k.key ? "bg-[#f6f1ea] text-[#0b0f2e]" : "ring-1 ring-[#3a4290] text-[#c9cdea] hover:ring-[#f2b64a]"
-            }`}
-          >
-            {k.color && <span className="w-2.5 h-2.5 rounded-full ring-1 ring-black/20" style={{ background: k.color }} aria-hidden="true" />}
-            {k.label}
-          </button>
-        ))}
-      </div>
-
-      <div>
-        <nav aria-label="Months" className="sticky top-[56px] sm:top-[64px] z-20 -mx-3 sm:-mx-6 lg:-mx-8 bg-[#141a4d] border-y border-[#2f3777]">
-          <div id="month-bar" className="relative flex gap-1 overflow-x-auto px-3 sm:px-6 lg:px-8 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {months.map((m, i) => {
-              const any = shown.some((e) => monthOf(e) === i)
-              return (
-                <button
-                  key={m}
-                  disabled={!any}
-                  onClick={() => show(`m-${i}`)}
-                  aria-label={m}
-                  aria-current={current === i ? "true" : undefined}
-                  className={`shrink-0 flex-1 min-w-[52px] min-h-[44px] rounded-full text-sm sm:text-base transition-colors disabled:opacity-35 ${
-                    current === i && any ? "bg-[#f6f1ea] text-[#0b0f2e]" : "text-[#c9cdea] hover:text-[#f2b64a]"
-                  }`}
-                >
-                  {m.slice(0, 3)}
-                </button>
-              )
-            })}
+          <div className="flex gap-2 mt-4 overflow-x-auto -mx-4 px-4 py-1 sm:mx-0 sm:px-0.5 sm:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Show">
+            {filters.map((k) => (
+              <button
+                key={k.key}
+                onClick={() => setFilter(k.key)}
+                aria-pressed={filter === k.key}
+                className={`shrink-0 min-h-[44px] px-4 rounded-full transition-colors ${
+                  filter === k.key ? "bg-[var(--ink)] text-[var(--page)]" : "bg-[var(--card)] ring-1 ring-[var(--line)] hover:ring-[var(--accent)]"
+                }`}
+              >
+                {k.label}
+              </button>
+            ))}
           </div>
-        </nav>
 
-        {months.map((m, i) => {
-          const list = shown.filter((e) => monthOf(e) === i)
-          if (!list.length) return null
-          return (
-            <section key={m} id={`m-${i}`} className="pt-5 sm:pt-7 scroll-mt-[112px] sm:scroll-mt-[120px]" aria-label={m}>
-              <h2 className="font-display text-2xl sm:text-3xl text-[#f6f1ea] mb-2.5 px-1">{m}</h2>
-              <div className="grid lg:grid-cols-2 gap-2.5 sm:gap-3 items-start">
-                {list.map((e) => {
-                  const past = isPast(e)
-                  const color = kindOf(e.kind).color
+          <div className="lg:grid lg:grid-cols-[112px_minmax(0,1fr)] lg:gap-10 mt-3 lg:mt-6">
+            <nav aria-label="Months" className="sticky top-[56px] sm:top-[64px] lg:top-[88px] z-20 self-start -mx-4 sm:mx-0 bg-[var(--page)] border-b border-[var(--line)] lg:border-0">
+              <div id="month-bar" className="relative flex lg:flex-col gap-0.5 overflow-x-auto px-3 sm:px-0 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {months.map((m, i) => {
+                  const any = shown.some((e) => monthOf(e) === i)
                   return (
-                    <details key={e.id} id={e.id} className={`group ${sub} scroll-mt-[124px] ${past ? "opacity-60" : ""}`}>
-                      <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden p-4 sm:p-5 flex items-start gap-3 rounded-2xl">
-                        <span className="flex-1 min-w-0">
-                          <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[15px]">
-                            <span className="font-medium" style={{ color }}>{e.when}</span>
-                            <span className="flex items-center gap-1.5">
-                            {e.rating && <span className={`${badge} ${ratingStyle[e.rating]}`}>{e.rating}</span>}
-                            {next?.id === e.id && <span className={`${badge} bg-[#f6f1ea] text-[#0b0f2e]`}>Next up</span>}
-                            {past && <span className={`${badge} ring-1 ring-[#3a4290] text-[#c9cdea]`}>Passed</span>}
-                            </span>
-                          </span>
-                          <span role="heading" aria-level={3} className="block font-display text-xl text-[#f6f1ea] mt-1">{e.title}</span>
-                          <span className="block text-[#c9cdea] text-[15px] leading-snug mt-0.5">{e.line}</span>
-                        </span>
-                        <ChevronDown className="w-5 h-5 mt-1 shrink-0 text-[#8f97cf] transition-transform group-open:rotate-180" aria-hidden="true" />
-                      </summary>
-                      <div className="px-4 sm:px-5 pb-5">
-                        {notes[e.id].text && (
-                          <p className="mb-4 flex gap-2.5 rounded-xl bg-[#141a4d] ring-1 ring-[#3a4290] px-4 py-3 text-[#f6f1ea] leading-relaxed">
-                            <MapPin className="w-4 h-4 mt-1 shrink-0 text-[#f2b64a]" aria-hidden="true" />
-                            <span>{notes[e.id].text}</span>
-                          </p>
-                        )}
-                        <p className="text-[#c9cdea] leading-relaxed">{e.what}</p>
-                        <dl className="mt-4 text-[#e1e4f5] leading-relaxed space-y-3">
-                          <div>
-                            <dt className="text-sm text-[#aab0dd]">When to look</dt>
-                            <dd>{e.look}</dd>
-                          </div>
-                          {/* With a country picked, its own note answers this. Eclipses keep the full list. */}
-                          {(!notes[e.id].text || e.kind === "eclipse") && (
-                            <div>
-                              <dt className="text-sm text-[#aab0dd]">Where</dt>
-                              <dd>{e.where}</dd>
-                            </div>
-                          )}
-                          <div>
-                            <dt className="text-sm text-[#aab0dd]">You need</dt>
-                            <dd>{e.gear}</dd>
-                          </div>
-                          {e.at && !notes[e.id].text && (
-                            <div>
-                              <dt className="text-sm text-[#aab0dd]">{e.atLabel}</dt>
-                              <dd>{place ? `${localTime(e.at, place.tz)} in ${place.cap}` : now ? `${localTime(e.at, zone)} your time` : `${localTime(e.at, "UTC")} UTC`}</dd>
-                            </div>
-                          )}
-                        </dl>
-                        {e.gear === "Eclipse glasses" && <Safety total={e.id === "total-eclipse"} />}
-                        {addButtons(e)}
-                      </div>
-                    </details>
+                    <button
+                      key={m}
+                      disabled={!any}
+                      onClick={() => show(`m-${i}`)}
+                      aria-label={m}
+                      aria-current={current === i ? "true" : undefined}
+                      className={`shrink-0 flex-1 lg:flex-none lg:text-left lg:px-4 min-w-[52px] min-h-[44px] rounded-full transition-colors disabled:opacity-35 ${
+                        current === i && any ? "bg-[var(--wash)] text-[var(--accent)] font-medium" : "text-[var(--soft)] hover:text-[var(--ink)]"
+                      }`}
+                    >
+                      <span className="lg:hidden">{m.slice(0, 3)}</span>
+                      <span className="hidden lg:inline">{m}</span>
+                    </button>
                   )
                 })}
               </div>
-            </section>
-          )
-        })}
+            </nav>
+
+            <div>
+              {months.map((m, i) => {
+                const list = shown.filter((e) => monthOf(e) === i)
+                if (!list.length) return null
+                return (
+                  <section key={m} id={`m-${i}`} className="pt-6 lg:first:pt-1 lg:pt-9 scroll-mt-[108px] sm:scroll-mt-[118px] lg:scroll-mt-[64px]" aria-label={m}>
+                    <h3 className="font-display text-2xl sm:text-3xl mb-3">{m}</h3>
+                    <div className="grid gap-2.5 sm:gap-3">{list.map(row)}</div>
+                  </section>
+                )
+              })}
+              {shown.length === 0 && <p className="py-10 text-[var(--soft)]">Nothing of this kind is visible from there in 2027.</p>}
+
+              {place && hidden.length > 0 && (
+                <details className="group mt-8 rounded-2xl ring-1 ring-[var(--line)] px-4 sm:px-6 py-2">
+                  <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden min-h-[48px] flex items-center justify-between gap-3 text-[var(--soft)]">
+                    {hidden.length} not visible from {placeName(place)}
+                    <ChevronDown className="w-5 h-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <ul className="divide-y divide-[var(--line)]">
+                    {hidden.map((e) => (
+                      <li key={e.id} id={e.id} className="py-4 scroll-mt-[124px]">
+                        <p className="font-medium">{e.title}</p>
+                        <p className="text-[15px] text-[var(--soft)] mb-1">{e.when}</p>
+                        <p className="leading-relaxed">{notes[e.id].text}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+
+              <div className="mt-8 rounded-3xl bg-[var(--wash)] p-5 sm:p-8">
+                <h3 className="font-display text-2xl sm:text-3xl">Save the whole year</h3>
+                <p className="mt-1.5 text-[var(--soft)] leading-relaxed">
+                  For Apple Calendar and Outlook. If nothing happens inside Instagram or TikTok, open this page in Safari or Chrome.
+                </p>
+                <a
+                  href={`/tools/sky-calendar/calendar.ics${query && "?" + query}`}
+                  className="mt-4 inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-full bg-[var(--accent)] text-[var(--card)] font-medium hover:opacity-85 transition-opacity"
+                >
+                  <CalendarPlus className="w-5 h-5" aria-hidden="true" /> Add all {visible.length} events
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
-
-      {shown.length === 0 && <p className="mt-6 px-1 text-[#c9cdea]">Nothing of this kind is visible from there in 2027.</p>}
-
-      {place && hidden.length > 0 && (
-        <details className={`${sub} mt-6 p-4 sm:p-6`}>
-          <summary className="cursor-pointer font-display text-xl text-[#f6f1ea] min-h-[44px] content-center">
-            Not visible from {placeName(place)} ({hidden.length})
-          </summary>
-          <ul className="mt-3 divide-y divide-[#2f3777]">
-            {hidden.map((e) => (
-              <li key={e.id} id={e.id} className="py-4 scroll-mt-[124px]">
-                <p className="text-[#f6f1ea] font-medium">{e.title}</p>
-                <p className="text-sm text-[#aab0dd] mb-1">{e.when}</p>
-                <p className="text-[#c9cdea] leading-relaxed">{notes[e.id].text}</p>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
     </>
   )
 }
